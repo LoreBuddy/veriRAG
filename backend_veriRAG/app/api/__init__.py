@@ -9,8 +9,10 @@ from app.api.documents import docRou
 from app.api.evaluations import evaRou
 from app.api.health import healthRou
 from app.api.models import modelRou
+from app.api.chat_stream import chatRou
 
 router = APIRouter()
+router.include_router(chatRou)
 router.include_router(authRou)
 router.include_router(capRou)
 router.include_router(threads_router)

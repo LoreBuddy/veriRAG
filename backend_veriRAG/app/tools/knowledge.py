@@ -5,7 +5,17 @@ from langchain_core.tools import tool
 
 from app.rag.evidence import agent_evidence_character_budget, pack_evidence
 from app.runs.request_context import RunRequestContext
+from app.rag.pipeline import run_rag_graph
 
+def make_search_knowledge_base(ctx: RunRequestContext):
+    @tool("search_knowledge_base")
+    def search_knowledge_base(query: str) -> str:
+        """Search the knowledge base."""
+        if not ctx.acquire_knowledge_tool_slot():
+            return ("TOOL_CALL_LIMIT_REACHED: search_knowledge_base has already been "
+                    "called once in this turn. Use the existing retrieval result.")
+        return _render_rag_result(ctx, run_rag_graph(query, ctx))
+    return search_knowledge_base
 
 def _render_rag_result(
     ctx: RunRequestContext,
