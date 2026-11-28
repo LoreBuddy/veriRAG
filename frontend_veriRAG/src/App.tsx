@@ -30,7 +30,7 @@ import emptyHistory from '@/assets/images/empty-history.webp';
 const CapabilityAdminPage = lazy(() => import('@/components/Capabilities/CapabilityAdminPage'));
 const KnowledgeBasePage = lazy(() => import('@/components/Documents/KnowledgeBasePage'));
 const ModelCenterPage = lazy(() => import('@/components/Models/ModelCenterPage'));
-const EvaluationsPage = lazy(() => import('@/too/admin/EvaluationsPage'));
+const EvaluationsPage = lazy(() => import('@/too_/admin/EvaluationsPage'));
 
 type Theme = 'dark' | 'light';
 type Nav = 'chat' | 'history' | 'settings' | 'models' | 'capabilities' | 'evaluations';
