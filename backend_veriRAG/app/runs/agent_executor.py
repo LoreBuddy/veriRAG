@@ -382,18 +382,11 @@ class RunAgentExecutor:
             return frozenset(str(name) for name in ceiling)
         return frozenset()
 
-    async def spawn_once(
-        self,
-        *,
-        username: str,
-        run_id: str,
-    ) -> asyncio.Task[None] | None:
+    async def spawn_once(self,*,    username: str,        run_id: str,) -> asyncio.Task[None] | None:
         async with self._lock:
-            if self._closing:
-                return None
+            if self._closing:                return None
             existing = self._tasks.get(run_id)
-            if existing is not None and not existing.done():
-                return existing
+            if existing is not None and not existing.done():                return existing
 
             async def managed() -> None:
                 pending_resume = None
@@ -812,12 +805,7 @@ class RunAgentExecutor:
             name=f"run-trace-events:{snapshot.run.id}",
         )
         try:
-            async for runtime_event in runtime.astream(
-                AgentRuntimeInput(
-                    history=_history_messages(snapshot),
-                    user_text=effective_user_text,
-                )
-            ):
+            async for runtime_event in runtime.astream(AgentRuntimeInput(history=_history_messages(snapshot),user_text=effective_user_text,)):
                 await token.checkpoint()
                 if runtime_event.type == "content" and runtime_event.content:
                     token.append_partial(runtime_event.content)
