@@ -20,7 +20,7 @@
           >
             <i class="fa-solid fa-wand-magic-sparkles"></i>
           </button>
-          <button type="button" title="历史对话" aria-label="打开历史对话" @click="openHistory">
+          <button type="button" title="History" aria-label="打开History" @click="openHistory">
             <i class="fa-solid fa-clock-rotate-left"></i>
           </button>
           <button

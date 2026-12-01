@@ -32,8 +32,8 @@ export default function Composer({ onSend }: ComposerProps) {
                 <div className="selected-mode-banner">
                     <i className="fa-solid fa-globe" aria-hidden="true" />
                     <span>网络研究 · 查询公开来源</span>
-                    <button type="button" onClick={() => select(false)} aria-label="切回智能对话">
-                        切回智能对话
+                    <button type="button" onClick={() => select(false)} aria-label="切回Smart Chat">
+                        切回Smart Chat
                     </button>
                 </div>
             )}

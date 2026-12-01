@@ -146,7 +146,7 @@ const resultItems = computed<CommandItem[]>(() => {
   const general: CommandItem = {
     key: 'mode:general',
     kind: 'mode',
-    label: '智能对话',
+    label: 'Smart Chat',
     description: '自动选择合适的工具回答',
     icon: 'fa-regular fa-message',
     skillName: null,

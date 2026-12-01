@@ -37,7 +37,7 @@ export default function ChatPage({ chat, caps, onOpenHistory }: ChatPageProps) {
                         </span>
                     </div>
                     <div className="chat-header-actions">
-                        <button type="button" title="历史对话" aria-label="打开历史对话" onClick={onOpenHistory}>
+                        <button type="button" title="History" aria-label="打开History" onClick={onOpenHistory}>
                             <i className="fa-solid fa-clock-rotate-left" />
                         </button>
                     </div>

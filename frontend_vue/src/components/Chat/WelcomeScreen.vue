@@ -12,7 +12,7 @@
         @click="selectMode(null)"
       >
         <span><i class="fa-regular fa-message"></i></span>
-        <strong>智能对话</strong>
+        <strong>Smart Chat</strong>
         <small>自动选择合适工具</small>
       </button>
       <button

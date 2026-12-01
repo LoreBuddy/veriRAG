@@ -41,8 +41,8 @@ export default function ChatInput({ caps, hasMessages, input, onInputChange, sen
                 <ModeBanner
                     icon="fa-solid fa-book-open"
                     text="Knowledge Base问答 · 检索私有知识"
-                    actionLabel="切回智能对话"
-                    actionAriaLabel="切回智能对话"
+                    actionLabel="切回Smart Chat"
+                    actionAriaLabel="切回Smart Chat"
                     onAction={backToChat}
                 />
             )}
@@ -50,8 +50,8 @@ export default function ChatInput({ caps, hasMessages, input, onInputChange, sen
                 <ModeBanner
                     icon="fa-solid fa-globe"
                     text="网络研究 · 查询公开来源"
-                    actionLabel="切回智能对话"
-                    actionAriaLabel="切回智能对话"
+                    actionLabel="切回Smart Chat"
+                    actionAriaLabel="切回Smart Chat"
                     onAction={backToChat}
                 />
             )}

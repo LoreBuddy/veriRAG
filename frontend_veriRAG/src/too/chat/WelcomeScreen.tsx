@@ -40,7 +40,7 @@ export default function WelcomeScreen() {
                     <span>
                         <i className="fa-regular fa-message" />
                     </span>
-                    <strong>智能对话</strong>
+                    <strong>Smart Chat</strong>
                     <small>自动选择工具</small>
                 </button>
 

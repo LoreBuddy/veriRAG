@@ -381,6 +381,6 @@ test('admin can enable web research from the capability control page', async ({ 
   await expect(page.getByText('Tavily Keyless Web Research 已启用')).toBeVisible();
   expect(updatePayload).toEqual({ enabled: true });
 
-  await page.getByRole('button', { name: '智能对话' }).click();
+  await page.getByRole('button', { name: 'Smart Chat' }).click();
   await expect(page.getByRole('button', { name: /网络研究/ })).toBeEnabled();
 });

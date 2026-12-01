@@ -62,11 +62,11 @@ export default function Sidebar({
                 <i className="fa-solid fa-chevron-down" aria-hidden="true" />
             </div>
  */}
-            <nav className="sidebar-nav" aria-label="主导航">
-                <NavButton icon="fa-regular fa-message" label="智能对话" onClick={() => onNavigate('chat')} />
+            <nav className="sidebar-nav" aria-label="Navigation">
+                <NavButton icon="fa-regular fa-message" label="Smart Chat" onClick={() => onNavigate('chat')} />
                 <NavButton
                     icon="fa-solid fa-clock-rotate-left"
-                    label="历史对话"
+                    label="History"
                     active={historyOpen}
                     count={threads.length}
                     onClick={onOpenHistory}
@@ -103,7 +103,7 @@ export default function Sidebar({
                             </button>
                         ))}
                         {!threads.length && (
-                            <div className="recent-empty">还没有历史对话，问喵喵一个问题吧。</div>
+                            <div className="recent-empty">还没有History，问喵喵一个问题吧。</div>
                         )}
                     </div>
                 </>

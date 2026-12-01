@@ -30,12 +30,12 @@ export default function HistoryDrawer() {
                 <div className="history-header">
                     <div>
                         <span className="panel-eyebrow">Conversation memory</span>
-                        <h2>历史对话</h2>
+                        <h2>History</h2>
                     </div>
                     <button
                         type="button"
                         className="close-btn"
-                        aria-label="关闭历史对话"
+                        aria-label="关闭History"
                         onClick={() => setOpen(false)}
                     >
                         <i className="fa-solid fa-xmark" />

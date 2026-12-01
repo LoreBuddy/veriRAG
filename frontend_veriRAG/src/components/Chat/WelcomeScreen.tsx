@@ -31,7 +31,7 @@ export default function WelcomeScreen({ caps }: { caps: Capabilities }) {
             <div className="welcome-mode-grid" aria-label="快速选择能力">
                 <ModeCard
                     icon="fa-regular fa-message"
-                    title="智能对话"
+                    title="Smart Chat"
                     subtitle="自动选择合适工具"
                     active={!selectedMode}
                     pressed={!selectedMode}

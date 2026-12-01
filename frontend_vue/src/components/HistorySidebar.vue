@@ -4,9 +4,9 @@
       <div class="history-header">
         <div>
           <span class="panel-eyebrow">Conversation memory</span>
-          <h2>历史对话</h2>
+          <h2>History</h2>
         </div>
-        <button type="button" class="close-btn" aria-label="关闭历史对话" @click="closeHistory">
+        <button type="button" class="close-btn" aria-label="关闭History" @click="closeHistory">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -22,7 +22,7 @@
       </div>
 
       <p v-if="threadStore.historyError" class="operation-notice" role="status" aria-live="polite">
-        历史对话同步失败：{{ threadStore.historyError }}
+        History同步失败：{{ threadStore.historyError }}
       </p>
 
       <div class="history-list">
@@ -98,7 +98,7 @@ const refreshThreads = async () => {
     await threadStore.fetchThreads();
     chatStore.mergeCachedThreadsIntoHistory();
   } catch {
-    threadStore.historyError ||= '历史对话同步失败，请稍后重试';
+    threadStore.historyError ||= 'History同步失败，请稍后重试';
   }
 };
 

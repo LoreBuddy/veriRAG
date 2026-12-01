@@ -113,7 +113,7 @@
                 <div class="skill-title-row">
                   <div>
                     <span>默认模式</span>
-                    <h3>智能对话</h3>
+                    <h3>Smart Chat</h3>
                   </div>
                   <span class="availability-badge is-available">可用</span>
                 </div>
@@ -272,7 +272,7 @@ const matchesGeneralMode = computed(() => {
   const query = store.searchQuery.trim().toLocaleLowerCase();
   return (
     !query ||
-    ['智能对话', '通用', 'general', 'chat', '自动路由'].some((text) => text.includes(query))
+    ['Smart Chat', '通用', 'general', 'chat', '自动路由'].some((text) => text.includes(query))
   );
 });
 

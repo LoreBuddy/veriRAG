@@ -23,20 +23,20 @@
       <button
         type="button"
         :class="['nav-btn', { active: chatStore.activeNav === 'newChat' }]"
-        aria-label="智能对话"
+        aria-label="Smart Chat"
         @click="onNewChat"
       >
         <i class="fa-regular fa-message"></i>
-        <span>智能对话</span>
+        <span>Smart Chat</span>
       </button>
       <button
         type="button"
         :class="['nav-btn', { active: chatStore.activeNav === 'history' }]"
-        aria-label="历史对话"
+        aria-label="History"
         @click="onHistory"
       >
         <i class="fa-solid fa-clock-rotate-left"></i>
-        <span>历史对话</span>
+        <span>History</span>
         <small v-if="threadStore.threads.length" class="nav-count">
           {{ threadStore.threads.length }}
         </small>
@@ -119,7 +119,7 @@
         </p>
 
         <div v-if="!recentThreads.length" class="recent-empty">
-          还没有历史对话，问喵喵一个问题吧。
+          还没有History，问喵喵一个问题吧。
         </div>
       </div>
     </template>

@@ -128,7 +128,7 @@ export function useChat({
         } catch (error: unknown) {
             if (generation === threadLoadGeneration.current) {
                 setEventError(
-                    error instanceof Error ? error.message : '历史对话加载失败，请稍后重试。'
+                    error instanceof Error ? error.message : 'History加载失败，请稍后重试。'
                 );
             }
         }

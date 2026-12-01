@@ -264,13 +264,13 @@ test('returns from history to the chat draft without creating an empty Thread', 
   });
 
   await page.goto('/');
-  await expect(page.getByRole('button', { name: '历史对话', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '历史对话', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '历史对话' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'History', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'History' })).toBeVisible();
 
-  await page.getByRole('button', { name: '智能对话', exact: true }).click();
+  await page.getByRole('button', { name: 'Smart Chat', exact: true }).click();
 
-  await expect(page.getByRole('heading', { name: '历史对话' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'History' })).toBeHidden();
   await expect(page.getByPlaceholder(/和喵喵说点什么/)).toBeVisible();
   expect(createThreadCalls).toBe(0);
 });

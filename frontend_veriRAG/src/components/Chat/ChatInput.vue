@@ -197,7 +197,7 @@ const selectedModeUnavailable = computed(() => capabilityStore.selectedModeUnava
 
 const modeLabel = computed(() => {
   const name = capabilityStore.selectedSkillName;
-  if (!name) return '智能对话';
+  if (!name) return 'Smart Chat';
   return skillDisplayName(name, capabilityStore.selectedSkill?.description);
 });
 

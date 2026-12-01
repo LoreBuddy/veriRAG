@@ -329,7 +329,7 @@ export default function App() {
         } catch (error: unknown) {
             if (generation === threadLoadGeneration.current) {
                 setEventError(
-                    error instanceof Error ? error.message : '历史对话加载失败，请稍后重试。'
+                    error instanceof Error ? error.message : 'History加载失败，请稍后重试。'
                 );
             }
         }
@@ -643,7 +643,7 @@ export default function App() {
                     <nav className="sidebar-nav" aria-label="主导航">
                         <button type="button" className="nav-btn" onClick={() => setNav('chat')}>
                             <i className="fa-regular fa-message" />
-                            <span>智能对话</span>
+                            <span>Smart Chat</span>
                         </button>
                         <button
                             type="button"
@@ -651,7 +651,7 @@ export default function App() {
                             onClick={() => setHistoryOpen(true)}
                         >
                             <i className="fa-solid fa-clock-rotate-left" />
-                            <span>历史对话</span>
+                            <span>History</span>
                             {threads.length > 0 && <small className="nav-count">{threads.length}</small>}
                         </button>
                         {session?.role === 'admin' && (
@@ -711,7 +711,7 @@ export default function App() {
                                     </button>
                                 ))}
                                 {!threads.length && (
-                                    <div className="recent-empty">还没有历史对话，问喵喵一个问题吧。</div>
+                                    <div className="recent-empty">还没有History，问喵喵一个问题吧。</div>
                                 )}
                             </div>
                         </>
@@ -775,12 +775,12 @@ export default function App() {
                                 <div className="history-header">
                                     <div>
                                         <span className="panel-eyebrow">Conversation memory</span>
-                                        <h2>历史对话</h2>
+                                        <h2>History</h2>
                                     </div>
                                     <button
                                         type="button"
                                         className="close-btn"
-                                        aria-label="关闭历史对话"
+                                        aria-label="关闭History"
                                         onClick={() => setHistoryOpen(false)}
                                     >
                                         <i className="fa-solid fa-xmark" />
@@ -971,8 +971,8 @@ export default function App() {
                                     <div className="chat-header-actions">
                                         <button
                                             type="button"
-                                            title="历史对话"
-                                            aria-label="打开历史对话"
+                                            title="History"
+                                            aria-label="打开History"
                                             onClick={() => setHistoryOpen(true)}
                                         >
                                             <i className="fa-solid fa-clock-rotate-left" />
@@ -998,7 +998,7 @@ export default function App() {
                                                     <span>
                                                         <i className="fa-regular fa-message" />
                                                     </span>
-                                                    <strong>智能对话</strong>
+                                                    <strong>Smart Chat</strong>
                                                     <small>自动选择合适工具</small>
                                                 </button>
                                                 <button
@@ -1176,9 +1176,9 @@ export default function App() {
                                             <button
                                                 type="button"
                                                 onClick={() => setSelectedMode(null)}
-                                                aria-label="切回智能对话"
+                                                aria-label="切回Smart Chat"
                                             >
-                                                切回智能对话
+                                                切回Smart Chat
                                             </button>
                                         </div>
                                     )}
@@ -1189,9 +1189,9 @@ export default function App() {
                                             <button
                                                 type="button"
                                                 onClick={() => setSelectedMode(null)}
-                                                aria-label="切回智能对话"
+                                                aria-label="切回Smart Chat"
                                             >
-                                                切回智能对话
+                                                切回Smart Chat
                                             </button>
                                         </div>
                                     )}

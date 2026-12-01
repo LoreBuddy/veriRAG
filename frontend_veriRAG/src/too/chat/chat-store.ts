@@ -121,7 +121,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
             }
         } catch (error: unknown) {
             if (!isStale()) {
-                set({ eventError: errorMessage(error, '历史对话加载失败，请稍后重试。') });
+                set({ eventError: errorMessage(error, 'History加载失败，请稍后重试。') });
             }
         }
     },

@@ -58,7 +58,7 @@ export default function Sidebar() {
                     onClick={() => navigate('/chat')}
                 >
                     <i className="fa-regular fa-message" />
-                    <span>智能对话</span>
+                    <span>Smart Chat</span>
                 </button>
                 <button
                     type="button"
@@ -66,7 +66,7 @@ export default function Sidebar() {
                     onClick={() => setHistoryOpen(true)}
                 >
                     <i className="fa-solid fa-clock-rotate-left" />
-                    <span>历史对话</span>
+                    <span>History</span>
                     {threads.length > 0 && <small className="nav-count">{threads.length}</small>}
                 </button>
                 {session?.role === 'admin' &&
@@ -102,7 +102,7 @@ export default function Sidebar() {
                             </button>
                         ))}
                         {!threads.length && (
-                            <div className="recent-empty">还没有历史对话，问喵喵一个问题吧。</div>
+                            <div className="recent-empty">还没有History，问喵喵一个问题吧。</div>
                         )}
                     </div>
                 </>
