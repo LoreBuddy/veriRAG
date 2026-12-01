@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { getPublicError } from '@/utils/api';
 import { wikiApi, wikiApiBaseUrl } from '@/utils/wikiApi';
-import './learning-page.css';
+import './css/learning-page.css';
 
 interface WikiNode {
   id: number;

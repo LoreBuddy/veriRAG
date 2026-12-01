@@ -24,7 +24,7 @@ import type {
   ManagedSkill,
   SqlAssistantConfig,
 } from '@/types/capabilities';
-import './capability-admin-page.css';
+import './css/capability-admin-page.css';
 
 interface CapabilityAdminPageProps {
   onWebResearchUpdated: () => Promise<void>;
