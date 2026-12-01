@@ -85,7 +85,7 @@ export default function Sidebar({
                     ))}
             </nav>
 
-            {session && (
+            {/* {session && (
                 <>
                     <div className="sidebar-section-label">Recent</div>
                     <div className="sidebar-recents">
@@ -109,7 +109,7 @@ export default function Sidebar({
                     </div>
                 </>
             )}
-
+ */}
             <div className="sidebar-bottom">
                 <ThemeToggle theme={theme} onToggle={onToggleTheme} />
                 {session && (
