@@ -1,0 +1,8 @@
+import type { EvidenceMessage } from '@/components/Chat/LiveEvidencePanel';
+
+export type Theme = 'dark' | 'light';
+export type Nav = 'chat' | 'history' | 'settings' | 'models' | 'capabilities' | 'evaluations';
+export type AdminNav = Exclude<Nav, 'chat' | 'history'>;
+export type SelectedMode = 'web-research' | 'knowledge-base' | null;
+export type CapabilityStatus = 'idle' | 'loading' | 'ready' | 'error';
+export type Message = EvidenceMessage;

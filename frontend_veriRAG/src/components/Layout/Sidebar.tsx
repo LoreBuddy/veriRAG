@@ -1,0 +1,131 @@
+import type { AuthSession } from '@/auth/session';
+import type { ThreadSummary } from '@/types/threads';
+import type { AdminNav, Nav, Theme } from '@/types/app';
+import superMewMark from '@/assets/images/supermew-mark.png';
+import NavButton from './NavButton';
+import ThemeToggle from './ThemeToggle';
+
+interface SidebarProps {
+    session: AuthSession | null;
+    threads: ThreadSummary[];
+    threadId: string;
+    nav: Nav;
+    historyOpen: boolean;
+    theme: Theme;
+    onNavigate: (nav: Nav) => void;
+    onOpenHistory: () => void;
+    onOpenThread: (threadId: string) => void;
+    onToggleTheme: () => void;
+    onLogout: () => void;
+}
+
+const ADMIN_NAV: { nav: AdminNav; icon: string; label: string; ariaLabel?: string }[] = [
+    { nav: 'settings', icon: 'fa-regular fa-bookmark', label: 'Knowledge Base', ariaLabel: '知识库' },
+    { nav: 'models', icon: 'fa-solid fa-microchip', label: '模型中心' },
+    { nav: 'capabilities', icon: 'fa-solid fa-puzzle-piece', label: 'Skill / Tool' },
+    { nav: 'evaluations', icon: 'fa-solid fa-flask-vial', label: 'RAG 评估' },
+];
+
+const RECENT_LIMIT = 8;
+
+export default function Sidebar({
+    session,
+    threads,
+    threadId,
+    nav,
+    historyOpen,
+    theme,
+    onNavigate,
+    onOpenHistory,
+    onOpenThread,
+    onToggleTheme,
+    onLogout,
+}: SidebarProps) {
+    return (
+        <aside className="sidebar">
+            <div className="sidebar-header">
+                <div className="logo-icon">
+                    <img src={superMewMark} className="brand-mark-image" alt="" />
+                </div>
+                <div className="brand-copy">
+                    <h1>veriRAG</h1>
+                    <span>Knowledge Copilot</span>
+                </div>
+            </div>
+
+            <div className="workspace-switcher">
+                <span className="workspace-orb" aria-hidden="true" />
+                <span className="workspace-copy">
+                    <strong>SuperMew 知识空间</strong>
+                    <small>{session ? `${threads.length} 个对话 · 私有` : '登录后连接私有知识'}</small>
+                </span>
+                <i className="fa-solid fa-chevron-down" aria-hidden="true" />
+            </div>
+
+            <nav className="sidebar-nav" aria-label="主导航">
+                <NavButton icon="fa-regular fa-message" label="智能对话" onClick={() => onNavigate('chat')} />
+                <NavButton
+                    icon="fa-solid fa-clock-rotate-left"
+                    label="历史对话"
+                    active={historyOpen}
+                    count={threads.length}
+                    onClick={onOpenHistory}
+                />
+                {session?.role === 'admin' &&
+                    ADMIN_NAV.map((item) => (
+                        <NavButton
+                            key={item.nav}
+                            icon={item.icon}
+                            label={item.label}
+                            ariaLabel={item.ariaLabel}
+                            active={nav === item.nav}
+                            onClick={() => onNavigate(item.nav)}
+                        />
+                    ))}
+            </nav>
+
+            {session && (
+                <>
+                    <div className="sidebar-section-label">最近对话</div>
+                    <div className="sidebar-recents">
+                        {threads.slice(0, RECENT_LIMIT).map((thread) => (
+                            <button
+                                key={thread.thread_id}
+                                type="button"
+                                className={`recent-thread ${thread.thread_id === threadId ? 'active' : ''}`}
+                                onClick={() => onOpenThread(thread.thread_id)}
+                            >
+                                <span className="recent-dot" aria-hidden="true" />
+                                <span className="recent-copy">
+                                    <strong>{thread.title || '未命名对话'}</strong>
+                                    <small>{thread.message_count} 条消息</small>
+                                </span>
+                            </button>
+                        ))}
+                        {!threads.length && (
+                            <div className="recent-empty">还没有历史对话，问喵喵一个问题吧。</div>
+                        )}
+                    </div>
+                </>
+            )}
+
+            <div className="sidebar-bottom">
+                <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+                {session && (
+                    <div className="user-panel">
+                        <span className="user-avatar">{session.username.slice(0, 2).toUpperCase()}</span>
+                        <span className="user-copy">
+                            <strong>{session.username}</strong>
+                            <small>{session.role === 'admin' ? '管理员' : '普通用户'}</small>
+                        </span>
+                        <span className="user-actions">
+                            <button type="button" title="退出登录" aria-label="退出登录" onClick={onLogout}>
+                                <i className="fa-solid fa-arrow-right-from-bracket" />
+                            </button>
+                        </span>
+                    </div>
+                )}
+            </div>
+        </aside>
+    );
+}
