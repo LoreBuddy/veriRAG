@@ -1,22 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { getPublicError } from '@/utils/api';
 import { wikiApi, wikiApiBaseUrl } from '@/utils/wikiApi';
 import './css/learning-page.css';
 
 interface WikiNode {
-    id: number;
-    parent_id: number | null;
+    id: string;
+    parentId: string | null;
     level: number;
     name: string;
     icon: string | null;
     content: string | null;
     tag: string | null;
-    sort_order: number;
-}
-
-interface WikiTreeResponse {
-    nodes: WikiNode[];
+    sortOrder: number;
 }
 
 interface LearningArticle {
@@ -26,24 +22,6 @@ interface LearningArticle {
     tag: string;
 }
 
-interface LearningTopic {
-    id: string;
-    name: string;
-    articles: LearningArticle[];
-}
-
-interface LearningSubcategory {
-    id: string;
-    name: string;
-    topics: LearningTopic[];
-}
-
-interface LearningCategory {
-    id: string;
-    name: string;
-    subcategories: LearningSubcategory[];
-}
-
 interface WikiNodeUpdateResponse {
     node?: {
         name?: string;
@@ -51,36 +29,62 @@ interface WikiNodeUpdateResponse {
     };
 }
 
-function buildLearningTree(nodes: WikiNode[]): LearningCategory[] {
-    const childrenByParent = new Map<number | null, WikiNode[]>();
-    for (const node of nodes) {
-        const siblings = childrenByParent.get(node.parent_id) ?? [];
-        siblings.push(node);
-        childrenByParent.set(node.parent_id, siblings);
-    }
-    for (const siblings of childrenByParent.values()) {
-        siblings.sort((left, right) => left.sort_order - right.sort_order || left.id - right.id);
+type ChildLoadResult = { ok: true; nodes: WikiNode[] } | { ok: false; error: string };
+
+const ROOT_PARENT_KEY = '__root__';
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null;
+}
+
+function normalizeWikiNode(value: unknown): WikiNode {
+    if (!isRecord(value)) throw new Error('The knowledge node response is invalid.');
+    const { _id, parentId, level, name, icon, content, tag, sortOrder } = value;
+    const normalizedParentId = parentId === undefined && level === 1 ? null : parentId;
+    const normalizeNullableString = (field: unknown) => {
+        if (field == null) return null;
+        if (typeof field === 'string') return field;
+        throw new Error('The knowledge node response is invalid.');
+    };
+    if (
+        typeof _id !== 'string' ||
+        (normalizedParentId !== null && typeof normalizedParentId !== 'string') ||
+        typeof level !== 'number' ||
+        typeof name !== 'string' ||
+        typeof sortOrder !== 'number' ||
+        !Number.isFinite(sortOrder) ||
+        !Number.isInteger(level) ||
+        level < 1 ||
+        level > 4
+    ) {
+        throw new Error('The knowledge node response is invalid.');
     }
 
-    const childrenOf = (parentId: number) => childrenByParent.get(parentId) ?? [];
-    return (childrenByParent.get(null) ?? []).map((category) => ({
-        id: String(category.id),
-        name: category.name,
-        subcategories: childrenOf(category.id).map((subcategory) => ({
-            id: String(subcategory.id),
-            name: subcategory.name,
-            topics: childrenOf(subcategory.id).map((topic) => ({
-                id: String(topic.id),
-                name: topic.name,
-                articles: childrenOf(topic.id).map((article) => ({
-                    id: String(article.id),
-                    title: article.name,
-                    content: article.content ?? '',
-                    tag: article.tag ?? '',
-                })),
-            })),
-        })),
-    }));
+    return {
+        id: _id,
+        parentId: normalizedParentId,
+        level,
+        name,
+        icon: normalizeNullableString(icon),
+        content: normalizeNullableString(content),
+        tag: normalizeNullableString(tag),
+        sortOrder,
+    };
+}
+
+function normalizeWikiNodes(value: unknown): WikiNode[] {
+    if (!Array.isArray(value)) throw new Error('The knowledge nodes response is invalid.');
+    return value
+        .map(normalizeWikiNode)
+        .sort((left, right) => left.sortOrder - right.sortOrder || left.id.localeCompare(right.id));
+}
+
+async function fetchChildren(parentId: string | null): Promise<WikiNode[]> {
+    const response =
+        parentId === null
+            ? await wikiApi.get<unknown>('/nodes', { params: { parentId: 'null' } })
+            : await wikiApi.get<unknown>(`/nodes/${encodeURIComponent(parentId)}/children`);
+    return normalizeWikiNodes(response.data);
 }
 
 function errorMessage(error: unknown): string {
@@ -89,7 +93,9 @@ function errorMessage(error: unknown): string {
 }
 
 export default function LearningPage() {
-    const [categories, setCategories] = useState<LearningCategory[]>([]);
+    const [childrenByParent, setChildrenByParent] = useState<Map<string, WikiNode[]>>(new Map());
+    const [loadingParents, setLoadingParents] = useState<Set<string>>(new Set());
+    const [parentLoadErrors, setParentLoadErrors] = useState<Map<string, string>>(new Map());
     const [selectedCategoryId, setSelectedCategoryId] = useState('');
     const [selectedSubcategoryId, setSelectedSubcategoryId] = useState('');
     const [selectedTopicId, setSelectedTopicId] = useState('');
@@ -104,29 +110,89 @@ export default function LearningPage() {
     const [error, setError] = useState('');
     const [saveError, setSaveError] = useState('');
     const [loadAttempt, setLoadAttempt] = useState(0);
+    const childrenCache = useRef(new Map<string, WikiNode[]>());
+    const pendingChildren = useRef(new Map<string, Promise<ChildLoadResult>>());
+    const selectionAttempt = useRef(0);
+
+    const loadChildren = useCallback(async (parentId: string | null, force = false): Promise<ChildLoadResult> => {
+        const key = parentId ?? ROOT_PARENT_KEY;
+        const cached = childrenCache.current.get(key);
+        if (!force && cached) return { ok: true, nodes: cached };
+
+        const pending = pendingChildren.current.get(key);
+        if (pending) return pending;
+
+        setLoadingParents((current) => new Set(current).add(key));
+        setParentLoadErrors((current) => {
+            const next = new Map(current);
+            next.delete(key);
+            return next;
+        });
+
+        const request = (async (): Promise<ChildLoadResult> => {
+            try {
+                const nodes = await fetchChildren(parentId);
+                childrenCache.current.set(key, nodes);
+                setChildrenByParent((current) => new Map(current).set(key, nodes));
+                return { ok: true, nodes };
+            } catch (reason: unknown) {
+                const message = errorMessage(reason);
+                setParentLoadErrors((current) => new Map(current).set(key, message));
+                return { ok: false, error: message };
+            } finally {
+                pendingChildren.current.delete(key);
+                setLoadingParents((current) => {
+                    const next = new Set(current);
+                    next.delete(key);
+                    return next;
+                });
+            }
+        })();
+        pendingChildren.current.set(key, request);
+        return request;
+    }, []);
 
     useEffect(() => {
         let stale = false;
 
-        const loadTree = async () => {
+        const loadInitialBranch = async () => {
             setLoading(true);
             setError('');
             try {
-                const response = await wikiApi.get<WikiTreeResponse>('/wiki/tree');
-                if (!Array.isArray(response.data?.nodes)) {
-                    throw new Error('The knowledge hierarchy response is invalid.');
+                if (loadAttempt > 0) {
+                    childrenCache.current.clear();
+                    setChildrenByParent(new Map());
+                    setParentLoadErrors(new Map());
                 }
-                const tree = buildLearningTree(response.data.nodes);
-                if (stale) return;
 
-                setCategories(tree);
-                const firstCategory = tree[0];
-                const firstSubcategory = firstCategory?.subcategories[0];
-                const firstTopic = firstSubcategory?.topics[0];
+                const roots = await loadChildren(null, loadAttempt > 0);
+                if (stale) return;
+                if (!roots.ok) throw new Error(roots.error);
+
+                const firstCategory = roots.nodes[0];
                 setSelectedCategoryId(firstCategory?.id ?? '');
+                if (!firstCategory) return;
+
+                setExpandedCategories(new Set([firstCategory.id]));
+                const subcategories = await loadChildren(firstCategory.id, loadAttempt > 0);
+                if (stale) return;
+                if (!subcategories.ok) throw new Error(subcategories.error);
+
+                const firstSubcategory = subcategories.nodes[0];
                 setSelectedSubcategoryId(firstSubcategory?.id ?? '');
+                if (!firstSubcategory) return;
+
+                const topics = await loadChildren(firstSubcategory.id, loadAttempt > 0);
+                if (stale) return;
+                if (!topics.ok) throw new Error(topics.error);
+
+                const firstTopic = topics.nodes[0];
                 setSelectedTopicId(firstTopic?.id ?? '');
-                setExpandedCategories(firstCategory ? new Set([firstCategory.id]) : new Set());
+                if (firstTopic) {
+                    const articles = await loadChildren(firstTopic.id, loadAttempt > 0);
+                    if (stale) return;
+                    if (!articles.ok) throw new Error(articles.error);
+                }
             } catch (reason: unknown) {
                 if (!stale) setError(errorMessage(reason));
             } finally {
@@ -142,50 +208,53 @@ export default function LearningPage() {
             };
         }
 
-        void loadTree();
+        void loadInitialBranch();
         return () => {
             stale = true;
         };
-    }, [loadAttempt]);
+    }, [loadAttempt, loadChildren]);
 
-    const selectedCategory = categories.find((category) => category.id === selectedCategoryId);
-    const selectedSubcategory = selectedCategory?.subcategories.find(
-        (subcategory) => subcategory.id === selectedSubcategoryId
-    );
-    const selectedTopic = selectedSubcategory?.topics.find((topic) => topic.id === selectedTopicId);
-    const articleCount = useMemo(
+    const rootNodes = childrenByParent.get(ROOT_PARENT_KEY) ?? [];
+    const selectedCategory = rootNodes.find((category) => category.id === selectedCategoryId);
+    const subcategories = selectedCategory ? childrenByParent.get(selectedCategory.id) ?? [] : [];
+    const selectedSubcategory = subcategories.find((subcategory) => subcategory.id === selectedSubcategoryId);
+    const topics = selectedSubcategory ? childrenByParent.get(selectedSubcategory.id) ?? [] : [];
+    const selectedTopic = topics.find((topic) => topic.id === selectedTopicId);
+    const articles = selectedTopic ? childrenByParent.get(selectedTopic.id) ?? [] : [];
+    const loadedArticleCount = useMemo(
         () =>
-            categories.reduce(
-                (total, category) =>
-                    total +
-                    category.subcategories.reduce(
-                        (subcategoryTotal, subcategory) =>
-                            subcategoryTotal +
-                            subcategory.topics.reduce((topicTotal, topic) => topicTotal + topic.articles.length, 0),
-                        0
-                    ),
+            Array.from(childrenByParent.values()).reduce(
+                (total, nodes) => total + nodes.filter((node) => node.level === 4).length,
                 0
             ),
-        [categories]
+        [childrenByParent]
     );
 
-    const selectSubcategory = (categoryId: string, subcategoryId: string) => {
-        const category = categories.find((item) => item.id === categoryId);
-        const subcategory = category?.subcategories.find((item) => item.id === subcategoryId);
+    const selectSubcategory = async (categoryId: string, subcategoryId: string, force = false) => {
+        const attempt = ++selectionAttempt.current;
         setSelectedCategoryId(categoryId);
         setSelectedSubcategoryId(subcategoryId);
-        setSelectedTopicId(subcategory?.topics[0]?.id ?? '');
+        setSelectedTopicId('');
         setExpandedCategories((current) => new Set(current).add(categoryId));
         setSelectedArticle(null);
         setEditing(false);
         setSaveError('');
+
+        const result = await loadChildren(subcategoryId, force);
+        if (!result.ok || selectionAttempt.current !== attempt) return;
+
+        const firstTopic = result.nodes[0];
+        setSelectedTopicId(firstTopic?.id ?? '');
+        if (firstTopic) await loadChildren(firstTopic.id, force);
     };
 
     const selectTopic = (topicId: string) => {
+        selectionAttempt.current += 1;
         setSelectedTopicId(topicId);
         setSelectedArticle(null);
         setEditing(false);
         setSaveError('');
+        void loadChildren(topicId);
     };
 
     const openArticle = (article: LearningArticle) => {
@@ -222,20 +291,23 @@ export default function LearningPage() {
                 title: savedNode.name,
                 content: savedNode.content ?? '',
             };
-            setCategories((current) =>
-                current.map((category) => ({
-                    ...category,
-                    subcategories: category.subcategories.map((subcategory) => ({
-                        ...subcategory,
-                        topics: subcategory.topics.map((topic) => ({
-                            ...topic,
-                            articles: topic.articles.map((article) =>
-                                article.id === savedArticle.id ? savedArticle : article
-                            ),
-                        })),
-                    })),
-                }))
-            );
+            setChildrenByParent((current) => {
+                const next = new Map(current);
+                for (const [parentKey, nodes] of current) {
+                    const articleIndex = nodes.findIndex((node) => node.id === savedArticle.id);
+                    if (articleIndex === -1) continue;
+
+                    const updatedNodes = [...nodes];
+                    updatedNodes[articleIndex] = {
+                        ...updatedNodes[articleIndex],
+                        name: savedArticle.title,
+                        content: savedArticle.content,
+                    };
+                    next.set(parentKey, updatedNodes);
+                    childrenCache.current.set(parentKey, updatedNodes);
+                }
+                return next;
+            });
             setSelectedArticle(savedArticle);
             setTitleDraft(savedArticle.title);
             setContentDraft(savedArticle.content);
@@ -289,7 +361,7 @@ export default function LearningPage() {
                         {!sidebarCollapsed && (
                             <span>
                                 <strong>Learning</strong>
-                                <small>{articleCount} 篇知识文章</small>
+                                <small>{loadedArticleCount} 篇已加载文章</small>
                             </span>
                         )}
                     </div>
@@ -308,9 +380,11 @@ export default function LearningPage() {
                 </div>
 
                 <nav className="learning-tree" aria-label="知识分类">
-                    {categories.map((category) => {
+                    {rootNodes.map((category) => {
                         const expanded = expandedCategories.has(category.id);
                         const activeCategory = category.id === selectedCategoryId;
+                        const categorySubcategories = childrenByParent.get(category.id) ?? [];
+                        const categoryLoadError = parentLoadErrors.get(category.id);
                         return (
                             <section className="learning-tree-group" key={category.id}>
                                 <button
@@ -322,14 +396,17 @@ export default function LearningPage() {
                                         if (sidebarCollapsed) {
                                             setSidebarCollapsed(false);
                                             setExpandedCategories((current) => new Set(current).add(category.id));
+                                            void loadChildren(category.id);
                                             return;
                                         }
+                                        const willExpand = !expandedCategories.has(category.id);
                                         setExpandedCategories((current) => {
                                             const next = new Set(current);
-                                            if (next.has(category.id)) next.delete(category.id);
-                                            else next.add(category.id);
+                                            if (willExpand) next.add(category.id);
+                                            else next.delete(category.id);
                                             return next;
                                         });
+                                        if (willExpand) void loadChildren(category.id);
                                     }}
                                 >
                                     <i className="fa-solid fa-folder-tree" aria-hidden="true" />
@@ -346,7 +423,18 @@ export default function LearningPage() {
 
                                 {expanded && !sidebarCollapsed && (
                                     <div className="learning-subcategories">
-                                        {category.subcategories.map((subcategory) => {
+                                        {loadingParents.has(category.id) && (
+                                            <p className="learning-tree-empty" role="status">加载中…</p>
+                                        )}
+                                        {categoryLoadError && (
+                                            <p className="learning-tree-empty" role="alert">
+                                                {categoryLoadError}{' '}
+                                                <button type="button" onClick={() => void loadChildren(category.id, true)}>
+                                                    重试
+                                                </button>
+                                            </p>
+                                        )}
+                                        {categorySubcategories.map((subcategory) => {
                                             const active = subcategory.id === selectedSubcategoryId;
                                             return (
                                                 <button
@@ -354,14 +442,16 @@ export default function LearningPage() {
                                                     className={`learning-subcategory${active ? ' is-active' : ''}`}
                                                     key={subcategory.id}
                                                     aria-current={active ? 'page' : undefined}
-                                                    onClick={() => selectSubcategory(category.id, subcategory.id)}
+                                                    onClick={() => void selectSubcategory(category.id, subcategory.id)}
                                                 >
                                                     <i className="fa-regular fa-folder-open" aria-hidden="true" />
                                                     <span>{subcategory.name}</span>
                                                 </button>
                                             );
                                         })}
-                                        {category.subcategories.length === 0 && (
+                                        {childrenByParent.has(category.id) &&
+                                            categorySubcategories.length === 0 &&
+                                            !categoryLoadError && (
                                             <p className="learning-tree-empty">暂无子分类</p>
                                         )}
                                     </div>
@@ -369,7 +459,7 @@ export default function LearningPage() {
                             </section>
                         );
                     })}
-                    {categories.length === 0 && (
+                    {rootNodes.length === 0 && (
                         <p className="learning-tree-empty">暂时没有可展示的知识层级</p>
                     )}
                 </nav>
@@ -382,13 +472,13 @@ export default function LearningPage() {
                             <div>
                                 <span className="learning-eyebrow">KNOWLEDGE LIBRARY</span>
                                 <h1>{selectedSubcategory.name}</h1>
-                                <p>{selectedCategory?.name ?? '知识库'} · {selectedSubcategory.topics.length} 个主题</p>
+                                <p>{selectedCategory?.name ?? '知识库'} · {topics.length} 个主题</p>
                             </div>
                         </header>
 
-                        {selectedSubcategory.topics.length > 0 && (
+                        {topics.length > 0 && (
                             <nav className="learning-topic-tabs" aria-label="主题">
-                                {selectedSubcategory.topics.map((topic) => {
+                                {topics.map((topic) => {
                                     const active = topic.id === selectedTopicId;
                                     return (
                                         <button
@@ -488,19 +578,42 @@ export default function LearningPage() {
                                         </p>
                                     )}
                                 </article>
-                            ) : selectedTopic ? (
+                            ) : selectedTopic && loadingParents.has(selectedTopic.id) ? (
+                                <div className="learning-state" role="status">
+                                    <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />
+                                    <span>正在加载文章…</span>
+                                </div>
+                            ) : selectedTopic && parentLoadErrors.has(selectedTopic.id) ? (
+                                <div className="learning-empty" role="alert">
+                                    <p>{parentLoadErrors.get(selectedTopic.id)}</p>
+                                    <button
+                                        type="button"
+                                        className="learning-button is-secondary"
+                                        onClick={() => void loadChildren(selectedTopic.id, true)}
+                                    >
+                                        重试
+                                    </button>
+                                </div>
+                            ) : selectedTopic && childrenByParent.has(selectedTopic.id) ? (
                                 <>
                                     <div className="learning-article-grid">
-                                        {selectedTopic.articles.map((article) => (
+                                        {articles.map((article) => (
                                             <button
                                                 type="button"
                                                 className="learning-article-card"
                                                 key={article.id}
-                                                onClick={() => openArticle(article)}
+                                                onClick={() =>
+                                                    openArticle({
+                                                        id: article.id,
+                                                        title: article.name,
+                                                        content: article.content ?? '',
+                                                        tag: article.tag ?? '',
+                                                    })
+                                                }
                                             >
                                                 <span className="learning-card-title">
                                                     <i className="fa-regular fa-file-lines" aria-hidden="true" />
-                                                    <strong>{article.title}</strong>
+                                                    <strong>{article.name}</strong>
                                                 </span>
                                                 <span className="learning-card-excerpt">
                                                     {article.content || '暂无文章摘要'}
@@ -508,7 +621,7 @@ export default function LearningPage() {
                                                 {article.tag && <span className="learning-card-tag">{article.tag}</span>}
                                             </button>
                                         ))}
-                                        {selectedTopic.articles.length === 0 && (
+                                        {articles.length === 0 && (
                                             <div className="learning-empty">
                                                 <i className="fa-regular fa-folder-open" aria-hidden="true" />
                                                 <p>这个主题下还没有文章</p>
@@ -518,18 +631,39 @@ export default function LearningPage() {
                                     <div className="learning-topic-summary">
                                         <span>
                                             <i className="fa-regular fa-file-lines" aria-hidden="true" />
-                                            {selectedTopic.articles.length} 篇文章
+                                            {articles.length} 篇文章
                                         </span>
                                         <span>
                                             <i className="fa-regular fa-bookmark" aria-hidden="true" />
-                                            {selectedSubcategory.topics.length} 个主题
+                                            {topics.length} 个主题
                                         </span>
                                     </div>
                                 </>
-                            ) : (
+                            ) : loadingParents.has(selectedSubcategory.id) ? (
+                                <div className="learning-state" role="status">
+                                    <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />
+                                    <span>正在加载主题…</span>
+                                </div>
+                            ) : parentLoadErrors.has(selectedSubcategory.id) ? (
+                                <div className="learning-empty" role="alert">
+                                    <p>{parentLoadErrors.get(selectedSubcategory.id)}</p>
+                                    <button
+                                        type="button"
+                                        className="learning-button is-secondary"
+                                        onClick={() => void selectSubcategory(selectedCategory?.id ?? '', selectedSubcategory.id, true)}
+                                    >
+                                        重试
+                                    </button>
+                                </div>
+                            ) : childrenByParent.has(selectedSubcategory.id) && topics.length === 0 ? (
                                 <div className="learning-empty">
                                     <i className="fa-solid fa-book-open" aria-hidden="true" />
                                     <p>这个分类下还没有主题</p>
+                                </div>
+                            ) : (
+                                <div className="learning-empty">
+                                    <i className="fa-solid fa-book-open" aria-hidden="true" />
+                                    <p>选择一个主题查看文章</p>
                                 </div>
                             )}
                         </div>

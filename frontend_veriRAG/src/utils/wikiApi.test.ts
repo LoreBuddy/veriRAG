@@ -17,7 +17,7 @@ describe('configured wiki API origin', () => {
     axios.defaults.adapter = async (config) => {
       requests.push(config);
       return {
-        data: { nodes: [] },
+        data: [],
         status: 200,
         statusText: 'OK',
         headers: new AxiosHeaders(),
@@ -26,10 +26,12 @@ describe('configured wiki API origin', () => {
     };
 
     const { wikiApi } = await import('./wikiApi');
-    await wikiApi.get('/wiki/tree');
+    await wikiApi.get('/nodes', { params: { parentId: 'null' } });
 
     expect(requests).toHaveLength(1);
     expect(requests[0].baseURL).toBe('https://wiki.example.test');
+    expect(requests[0].url).toBe('/nodes');
+    expect(requests[0].params).toEqual({ parentId: 'null' });
     expect(requests[0].withCredentials).toBe(false);
     expect(AxiosHeaders.from(requests[0].headers).has('Authorization')).toBe(false);
   });
