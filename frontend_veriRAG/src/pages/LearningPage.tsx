@@ -1,765 +1,588 @@
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from 'react';
-import {
-  cancelRagEvaluationJob,
-  createRagEvaluationDataset,
-  createRagEvaluationJob,
-  getRagEvaluationJob,
-  listRagEvaluationCases,
-  listRagEvaluationDatasets,
-  listRagEvaluationJobs,
-} from '@/evaluations/evaluationClient';
-import { normalizeRagEvaluationDataset } from '@/evaluations/datasetValidation';
-import { getModelControlPlane } from '@/models/modelClient';
-import type { ModelControlPlane } from '@/types/models';
-import type {
-  RagEvaluationCaseResult,
-  RagEvaluationDataset,
-  RagEvaluationDatasetRecord,
-  RagEvaluationJob,
-  RagEvaluationJobStatus,
-} from '@/types/evaluations';
+import { useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { getPublicError } from '@/utils/api';
-import './evaluations-page.css';
+import { wikiApi, wikiApiBaseUrl } from '@/utils/wikiApi';
+import './learning-page.css';
 
-type JobFilter = 'all' | 'active' | 'succeeded' | 'failed';
-
-const ACTIVE_STATUSES = new Set<RagEvaluationJobStatus>(['queued', 'running', 'cancelling']);
-const FILTERS: Array<{ value: JobFilter; label: string }> = [
-  { value: 'all', label: '全部' },
-  { value: 'active', label: '运行中' },
-  { value: 'succeeded', label: '已完成' },
-  { value: 'failed', label: '异常' },
-];
-
-const STATUS_LABELS: Record<RagEvaluationJobStatus, string> = {
-  queued: '排队中',
-  running: '运行中',
-  cancelling: '取消中',
-  cancelled: '已取消',
-  succeeded: '已完成',
-  failed: '失败',
-};
-
-const STATUS_ICONS: Record<RagEvaluationJobStatus, string> = {
-  queued: 'fa-regular fa-clock',
-  running: 'fa-solid fa-spinner fa-spin',
-  cancelling: 'fa-solid fa-spinner fa-spin',
-  cancelled: 'fa-solid fa-ban',
-  succeeded: 'fa-solid fa-check',
-  failed: 'fa-solid fa-xmark',
-};
-
-const METRIC_LABELS: Record<string, string> = {
-  answer_correctness: 'Answer correctness',
-  groundedness: 'Groundedness',
-  answer_relevance: 'Answer relevance',
-  completeness: 'Completeness',
-  context_relevance: 'Context relevance',
-  unsupported_claim_rate: 'Unsupported claims',
-  conflict_disclosure_rate: 'Conflict disclosure',
-  route_accuracy: 'Route accuracy',
-  outcome_accuracy: 'Outcome accuracy',
-  case_pass_rate: 'Case pass rate',
-  latency_p95_ms: 'Latency p95',
-  recall_at_5: 'Recall@5',
-  recall_at_10: 'Recall@10',
-  hit_at_5: 'Hit@5',
-  hit_at_10: 'Hit@10',
-  gold_chunk_coverage: 'Gold chunk coverage',
-};
-
-function formatDate(value: string | null): string {
-  if (!value) return '尚未开始';
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return value;
-  return new Intl.DateTimeFormat('zh-CN', {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date);
+interface WikiNode {
+  id: number;
+  parent_id: number | null;
+  level: number;
+  name: string;
+  icon: string | null;
+  content: string | null;
+  tag: string | null;
+  sort_order: number;
 }
 
-function formatMetric(name: string, value: number | null | undefined): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
-  if (name.includes('duration') || name.includes('latency') || name.endsWith('_ms')) {
-    return value >= 1000 ? `${(value / 1000).toFixed(2)}s` : `${Math.round(value)}ms`;
+interface WikiTreeResponse {
+  nodes: WikiNode[];
+}
+
+interface LearningArticle {
+  id: string;
+  title: string;
+  content: string;
+  tag: string;
+}
+
+interface LearningTopic {
+  id: string;
+  name: string;
+  articles: LearningArticle[];
+}
+
+interface LearningSubcategory {
+  id: string;
+  name: string;
+  topics: LearningTopic[];
+}
+
+interface LearningCategory {
+  id: string;
+  name: string;
+  subcategories: LearningSubcategory[];
+}
+
+interface WikiNodeUpdateResponse {
+  node?: {
+    name?: string;
+    content?: string | null;
+  };
+}
+
+function buildLearningTree(nodes: WikiNode[]): LearningCategory[] {
+  const childrenByParent = new Map<number | null, WikiNode[]>();
+  for (const node of nodes) {
+    const siblings = childrenByParent.get(node.parent_id) ?? [];
+    siblings.push(node);
+    childrenByParent.set(node.parent_id, siblings);
   }
-  if (Math.abs(value) <= 1.000001) return `${Math.round(value * 100)}%`;
-  return value.toFixed(2);
+  for (const siblings of childrenByParent.values()) {
+    siblings.sort((left, right) => left.sort_order - right.sort_order || left.id - right.id);
+  }
+
+  const childrenOf = (parentId: number) => childrenByParent.get(parentId) ?? [];
+  return (childrenByParent.get(null) ?? []).map((category) => ({
+    id: String(category.id),
+    name: category.name,
+    subcategories: childrenOf(category.id).map((subcategory) => ({
+      id: String(subcategory.id),
+      name: subcategory.name,
+      topics: childrenOf(subcategory.id).map((topic) => ({
+        id: String(topic.id),
+        name: topic.name,
+        articles: childrenOf(topic.id).map((article) => ({
+          id: String(article.id),
+          title: article.name,
+          content: article.content ?? '',
+          tag: article.tag ?? '',
+        })),
+      })),
+    })),
+  }));
 }
 
-function metricLabel(name: string): string {
-  return METRIC_LABELS[name] ?? name.replaceAll('_', ' ');
+function errorMessage(error: unknown): string {
+  if (error instanceof Error && !('response' in error)) return error.message;
+  return getPublicError(error).message;
 }
 
-function isActive(job: RagEvaluationJob): boolean {
-  return ACTIVE_STATUSES.has(job.status);
-}
-
-export default function EvaluationsPage() {
-  const [datasets, setDatasets] = useState<RagEvaluationDatasetRecord[]>([]);
-  const [jobs, setJobs] = useState<RagEvaluationJob[]>([]);
-  const [cases, setCases] = useState<RagEvaluationCaseResult[]>([]);
-  const [modelPlane, setModelPlane] = useState<ModelControlPlane | null>(null);
-  const [selectedJobId, setSelectedJobId] = useState('');
-  const [selectedDatasetId, setSelectedDatasetId] = useState('');
-  const [baselineJobId, setBaselineJobId] = useState('');
-  const [filter, setFilter] = useState<JobFilter>('all');
+export default function LearningPage() {
+  const [categories, setCategories] = useState<LearningCategory[]>([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const [selectedSubcategoryId, setSelectedSubcategoryId] = useState('');
+  const [selectedTopicId, setSelectedTopicId] = useState('');
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [selectedArticle, setSelectedArticle] = useState<LearningArticle | null>(null);
+  const [titleDraft, setTitleDraft] = useState('');
+  const [contentDraft, setContentDraft] = useState('');
+  const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-  const [importOpen, setImportOpen] = useState(false);
-  const [datasetText, setDatasetText] = useState('');
-  const [datasetPreview, setDatasetPreview] = useState<RagEvaluationDataset | null>(null);
-  const [importError, setImportError] = useState('');
-
-  const refresh = useCallback(async (showLoading = true) => {
-    if (showLoading) setLoading(true);
-    setError('');
-    try {
-      const [nextDatasets, nextJobs] = await Promise.all([
-        listRagEvaluationDatasets(),
-        listRagEvaluationJobs(),
-      ]);
-      setDatasets(nextDatasets);
-      setJobs(nextJobs);
-      setSelectedDatasetId((current) => current || nextDatasets[0]?.id || '');
-      setSelectedJobId((current) =>
-        current && nextJobs.some((job) => job.id === current) ? current : nextJobs[0]?.id || ''
-      );
-      const plane = await getModelControlPlane().catch(() => null);
-      setModelPlane(plane);
-    } catch (reason: unknown) {
-      setError(getPublicError(reason).message);
-    } finally {
-      if (showLoading) setLoading(false);
-    }
-  }, []);
+  const [saveError, setSaveError] = useState('');
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  const selectedJob = jobs.find((job) => job.id === selectedJobId) ?? null;
-  const activeJobCount = jobs.filter(isActive).length;
-  const completedJobs = jobs.filter((job) => job.status === 'succeeded' && job.report);
-  const readyForEvaluation = Boolean(
-    modelPlane?.api_key_configured &&
-    (['answer', 'fast', 'grader', 'evaluator'] as const).every(
-      (role) => modelPlane.assignments[role]?.enabled
-    )
-  );
-  const selectedDataset = datasets.find((dataset) => dataset.id === selectedDatasetId);
-  const baselines = completedJobs.filter(
-    (job) => job.dataset_fingerprint === selectedDataset?.fingerprint
-  );
-  const filteredJobs = useMemo(() => {
-    if (filter === 'active') return jobs.filter(isActive);
-    if (filter === 'succeeded') return jobs.filter((job) => job.status === 'succeeded');
-    if (filter === 'failed')
-      return jobs.filter((job) => ['failed', 'cancelled'].includes(job.status));
-    return jobs;
-  }, [filter, jobs]);
-  const gatePassRate = completedJobs.length
-    ? `${Math.round((completedJobs.filter((job) => job.report?.passed).length / completedJobs.length) * 100)}%`
-    : '—';
-
-  useEffect(() => {
-    if (!selectedJobId) {
-      setCases([]);
-      return;
-    }
     let stale = false;
-    Promise.all([getRagEvaluationJob(selectedJobId), listRagEvaluationCases(selectedJobId)])
-      .then(([job, nextCases]) => {
+
+    const loadTree = async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const response = await wikiApi.get<WikiTreeResponse>('/wiki/tree');
+        if (!Array.isArray(response.data?.nodes)) {
+          throw new Error('The knowledge hierarchy response is invalid.');
+        }
+        const tree = buildLearningTree(response.data.nodes);
         if (stale) return;
-        setJobs((current) => [job, ...current.filter((item) => item.id !== job.id)]);
-        setCases(nextCases);
-      })
-      .catch((reason: unknown) => {
-        if (!stale) setError(getPublicError(reason).message);
-      });
+
+        setCategories(tree);
+        const firstCategory = tree[0];
+        const firstSubcategory = firstCategory?.subcategories[0];
+        const firstTopic = firstSubcategory?.topics[0];
+        setSelectedCategoryId(firstCategory?.id ?? '');
+        setSelectedSubcategoryId(firstSubcategory?.id ?? '');
+        setSelectedTopicId(firstTopic?.id ?? '');
+        setExpandedCategories(firstCategory ? new Set([firstCategory.id]) : new Set());
+      } catch (reason: unknown) {
+        if (!stale) setError(errorMessage(reason));
+      } finally {
+        if (!stale) setLoading(false);
+      }
+    };
+
+    if (!wikiApiBaseUrl) {
+      setError('VITE_WIKI_API is not configured.');
+      setLoading(false);
+      return () => {
+        stale = true;
+      };
+    }
+
+    void loadTree();
     return () => {
       stale = true;
     };
-  }, [selectedJobId]);
+  }, [loadAttempt]);
 
-  useEffect(() => {
-    if (!activeJobCount) return;
-    const timer = window.setInterval(() => void refresh(false), 1800);
-    return () => window.clearInterval(timer);
-  }, [activeJobCount, refresh]);
+  const selectedCategory = categories.find((category) => category.id === selectedCategoryId);
+  const selectedSubcategory = selectedCategory?.subcategories.find(
+    (subcategory) => subcategory.id === selectedSubcategoryId
+  );
+  const selectedTopic = selectedSubcategory?.topics.find((topic) => topic.id === selectedTopicId);
+  const articleCount = useMemo(
+    () =>
+      categories.reduce(
+        (total, category) =>
+          total +
+          category.subcategories.reduce(
+            (subcategoryTotal, subcategory) =>
+              subcategoryTotal +
+              subcategory.topics.reduce((topicTotal, topic) => topicTotal + topic.articles.length, 0),
+            0
+          ),
+        0
+      ),
+    [categories]
+  );
 
-  const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    try {
-      setDatasetText(await file.text());
-      setDatasetPreview(null);
-      setImportError('');
-    } catch {
-      setImportError('无法读取所选 JSON 文件');
-    }
-    event.target.value = '';
+  const selectSubcategory = (categoryId: string, subcategoryId: string) => {
+    const category = categories.find((item) => item.id === categoryId);
+    const subcategory = category?.subcategories.find((item) => item.id === subcategoryId);
+    setSelectedCategoryId(categoryId);
+    setSelectedSubcategoryId(subcategoryId);
+    setSelectedTopicId(subcategory?.topics[0]?.id ?? '');
+    setExpandedCategories((current) => new Set(current).add(categoryId));
+    setSelectedArticle(null);
+    setEditing(false);
+    setSaveError('');
   };
 
-  const previewDataset = () => {
-    setImportError('');
-    setDatasetPreview(null);
-    try {
-      setDatasetPreview(normalizeRagEvaluationDataset(JSON.parse(datasetText)));
-    } catch (reason: unknown) {
-      setImportError(reason instanceof Error ? reason.message : 'Dataset JSON 无效');
-    }
+  const selectTopic = (topicId: string) => {
+    setSelectedTopicId(topicId);
+    setSelectedArticle(null);
+    setEditing(false);
+    setSaveError('');
   };
 
-  const importDataset = async () => {
-    if (!datasetPreview) return;
+  const openArticle = (article: LearningArticle) => {
+    setSelectedArticle(article);
+    setTitleDraft(article.title);
+    setContentDraft(article.content);
+    setEditing(false);
+    setSaveError('');
+  };
+
+  const closeArticle = () => {
+    setSelectedArticle(null);
+    setEditing(false);
+    setSaveError('');
+  };
+
+  const saveArticle = async () => {
+    if (!selectedArticle || !titleDraft.trim()) return;
+
     setSaving(true);
-    setError('');
+    setSaveError('');
     try {
-      const created = await createRagEvaluationDataset(datasetPreview);
-      setDatasets((current) => [created, ...current.filter((item) => item.id !== created.id)]);
-      setSelectedDatasetId(created.id);
-      setNotice(`已导入评估数据集「${created.name}」`);
-      setImportOpen(false);
-      setDatasetText('');
-      setDatasetPreview(null);
+      const response = await wikiApi.put<WikiNodeUpdateResponse>(
+        `/wiki/node/${encodeURIComponent(selectedArticle.id)}`,
+        { name: titleDraft.trim(), content: contentDraft }
+      );
+      const savedNode = response.data?.node;
+      if (!savedNode || typeof savedNode.name !== 'string') {
+        throw new Error('The server did not return the saved article.');
+      }
+
+      const savedArticle = {
+        ...selectedArticle,
+        title: savedNode.name,
+        content: savedNode.content ?? '',
+      };
+      setCategories((current) =>
+        current.map((category) => ({
+          ...category,
+          subcategories: category.subcategories.map((subcategory) => ({
+            ...subcategory,
+            topics: subcategory.topics.map((topic) => ({
+              ...topic,
+              articles: topic.articles.map((article) =>
+                article.id === savedArticle.id ? savedArticle : article
+              ),
+            })),
+          })),
+        }))
+      );
+      setSelectedArticle(savedArticle);
+      setTitleDraft(savedArticle.title);
+      setContentDraft(savedArticle.content);
+      setEditing(false);
     } catch (reason: unknown) {
-      setError(getPublicError(reason).message);
+      setSaveError(errorMessage(reason));
     } finally {
       setSaving(false);
     }
   };
 
-  const startEvaluation = async () => {
-    if (!selectedDatasetId || !readyForEvaluation || saving) return;
-    setSaving(true);
-    setError('');
-    setNotice('');
-    try {
-      const job = await createRagEvaluationJob({
-        dataset_id: selectedDatasetId,
-        baseline_job_id: baselineJobId || null,
-      });
-      setJobs((current) => [job, ...current.filter((item) => item.id !== job.id)]);
-      setSelectedJobId(job.id);
-      setCases([]);
-      setNotice(`Evaluation Job ${job.id.slice(-8)} 已排队`);
-    } catch (reason: unknown) {
-      setError(getPublicError(reason).message);
-    } finally {
-      setSaving(false);
-    }
-  };
+  if (loading) {
+    return (
+      <div className="learning-state">
+        <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />
+        <span>正在加载知识层级…</span>
+      </div>
+    );
+  }
 
-  const cancelSelectedJob = async () => {
-    if (!selectedJob || !isActive(selectedJob) || saving) return;
-    setSaving(true);
-    setError('');
-    try {
-      const updated = await cancelRagEvaluationJob(selectedJob.id);
-      setJobs((current) => current.map((job) => (job.id === updated.id ? updated : job)));
-      setNotice('已请求取消 Evaluation Job');
-    } catch (reason: unknown) {
-      setError(getPublicError(reason).message);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <div className="evaluation-page">
-      <header className="evaluation-heading">
-        <div>
-          <span className="evaluation-kicker">RAG OBSERVABILITY / 01</span>
-          <h1>Evaluation</h1>
-          <p>管理评估数据集，追踪运行结果与质量门禁。</p>
-        </div>
-        <div className="evaluation-heading-actions">
+  if (error) {
+    return (
+      <div className="learning-state">
+        <div className="learning-state-card" role="alert">
+          <i className="fa-solid fa-triangle-exclamation" aria-hidden="true" />
+          <h1>无法加载学习内容</h1>
+          <p>{error}</p>
           <button
             type="button"
-            className="evaluation-button is-secondary"
-            onClick={() => void refresh()}
-            disabled={loading}
+            className="learning-button is-primary"
+            onClick={() => setLoadAttempt((attempt) => attempt + 1)}
           >
-            <i className={`fa-solid fa-rotate${loading ? ' fa-spin' : ''}`} aria-hidden="true" />
-            刷新
-          </button>
-          <button
-            type="button"
-            className="evaluation-button is-primary"
-            onClick={() => setImportOpen(true)}
-          >
-            <i className="fa-solid fa-file-arrow-up" aria-hidden="true" />
-            导入 Dataset
-          </button>
-        </div>
-      </header>
-
-      {error && (
-        <div className="evaluation-alert is-error" role="alert">
-          {error}
-          <button type="button" onClick={() => void refresh()}>
             重试
           </button>
         </div>
-      )}
-      {notice && (
-        <div className="evaluation-alert is-success" role="status">
-          {notice}
-          <button type="button" aria-label="关闭提示" onClick={() => setNotice('')}>
-            ×
+      </div>
+    );
+  }
+
+  return (
+    <div className="learning-page">
+      <aside
+        className={`learning-tree-sidebar${sidebarCollapsed ? ' is-collapsed' : ''}`}
+        aria-label="学习内容层级"
+      >
+        <div className="learning-tree-header">
+          <div className="learning-tree-brand">
+            <span className="learning-tree-brand-icon">
+              <i className="fa-solid fa-book-open" aria-hidden="true" />
+            </span>
+            {!sidebarCollapsed && (
+              <span>
+                <strong>Learning</strong>
+                <small>{articleCount} 篇知识文章</small>
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            className="learning-collapse-button"
+            aria-label={sidebarCollapsed ? '展开层级侧栏' : '折叠层级侧栏'}
+            title={sidebarCollapsed ? '展开层级侧栏' : '折叠层级侧栏'}
+            onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+          >
+            <i
+              className={`fa-solid ${sidebarCollapsed ? 'fa-angles-right' : 'fa-angles-left'}`}
+              aria-hidden="true"
+            />
           </button>
         </div>
-      )}
 
-      <section className="evaluation-summary" aria-label="Evaluation概览">
-        <article>
-          <span>DATASETS</span>
-          <strong>{datasets.length}</strong>
-          <small>{datasets.reduce((sum, item) => sum + item.case_count, 0)} 个标注 Case</small>
-        </article>
-        <article>
-          <span>ACTIVE JOBS</span>
-          <strong>{activeJobCount}</strong>
-          <small>{activeJobCount ? 'Worker 正在自动评估' : '当前没有运行任务'}</small>
-        </article>
-        <article>
-          <span>GATE PASS RATE</span>
-          <strong>{gatePassRate}</strong>
-          <small>最近 {completedJobs.length} 次成功运行</small>
-        </article>
-        <article className={readyForEvaluation ? 'is-ready' : 'is-warning'}>
-          <span>EVALUATION RUNTIME</span>
-          <strong>{readyForEvaluation ? '已就绪' : '需要配置'}</strong>
-          <small>
-            {modelPlane?.api_key_configured ? '检查四个模型角色分配' : '检查服务端密钥与模型角色'}
-          </small>
-        </article>
-      </section>
-
-      <section className="evaluation-launch">
-        <div className="evaluation-launch-copy">
-          <span className="evaluation-kicker">NEW EXPERIMENT</span>
-          <h2>启动自动评估</h2>
-          <p>新任务会固定 Dataset、Baseline 与模型配置快照。</p>
-        </div>
-        <label>
-          <span>Evaluation Dataset</span>
-          <select
-            value={selectedDatasetId}
-            onChange={(event) => {
-              setSelectedDatasetId(event.target.value);
-              setBaselineJobId('');
-            }}
-          >
-            <option value="">选择 Dataset</option>
-            {datasets.map((dataset) => (
-              <option key={dataset.id} value={dataset.id}>
-                {dataset.name} · {dataset.case_count} cases
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Baseline（可选）</span>
-          <select
-            value={baselineJobId}
-            onChange={(event) => setBaselineJobId(event.target.value)}
-            disabled={!selectedDatasetId}
-          >
-            <option value="">不比较 baseline</option>
-            {baselines.map((job) => (
-              <option key={job.id} value={job.id}>
-                #{job.id.slice(-8)} · {formatDate(job.finished_at || job.created_at)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          type="button"
-          className="evaluation-button is-primary evaluation-run-button"
-          disabled={!selectedDatasetId || !readyForEvaluation || saving}
-          title={
-            !selectedDatasetId
-              ? '请先选择 Dataset'
-              : !readyForEvaluation
-                ? '请先配置 Evaluation Runtime'
-                : '创建持久化 Evaluation Job'
-          }
-          onClick={() => void startEvaluation()}
-        >
-          <i
-            className={`fa-solid ${saving ? 'fa-spinner fa-spin' : 'fa-play'}`}
-            aria-hidden="true"
-          />
-          启动 Job
-        </button>
-      </section>
-
-      <section className="evaluation-workbench" aria-label="Evaluation Jobs 工作区">
-        <aside className="evaluation-job-sidebar">
-          <div className="evaluation-job-heading">
-            <div>
-              <span className="evaluation-kicker">EXPERIMENT HISTORY</span>
-              <h2>Evaluation Jobs</h2>
-            </div>
-            <strong>{filteredJobs.length}</strong>
-          </div>
-          <div className="evaluation-filters" role="group" aria-label="Job 状态筛选">
-            {FILTERS.map((item) => (
-              <button
-                key={item.value}
-                type="button"
-                className={filter === item.value ? 'is-active' : ''}
-                onClick={() => setFilter(item.value)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-          <div className="evaluation-job-list">
-            {loading && !jobs.length ? (
-              <div className="evaluation-empty">
-                <i className="fa-solid fa-spinner fa-spin" />
-                <strong>正在读取历史 Job</strong>
-              </div>
-            ) : null}
-            {!loading && !filteredJobs.length ? (
-              <div className="evaluation-empty">
-                <i className="fa-regular fa-folder-open" />
-                <strong>没有匹配的 Job</strong>
-                <p>导入 Dataset 并启动第一次自动评估。</p>
-              </div>
-            ) : null}
-            {filteredJobs.map((job) => (
-              <button
-                key={job.id}
-                type="button"
-                className={`evaluation-job-item${job.id === selectedJobId ? ' is-selected' : ''}`}
-                onClick={() => setSelectedJobId(job.id)}
-              >
-                <span className="evaluation-job-meta">
-                  <span className={`evaluation-status is-${job.status}`}>
-                    <i className={STATUS_ICONS[job.status]} aria-hidden="true" />
-                    {STATUS_LABELS[job.status]}
-                  </span>
-                  <small>#{job.id.slice(-8)}</small>
-                </span>
-                <strong>{job.dataset_name}</strong>
-                <span className="evaluation-progress">
-                  <i style={{ width: `${Math.round(job.progress * 100)}%` }} />
-                </span>
-                <span className="evaluation-job-meta">
-                  <small>
-                    {job.completed_cases}/{job.total_cases} cases
-                  </small>
-                  <small>{formatDate(job.created_at)}</small>
-                </span>
-              </button>
-            ))}
-          </div>
-        </aside>
-
-        <main className="evaluation-report">
-          {!selectedJob ? (
-            <div className="evaluation-report-empty">
-              <span>
-                <i className="fa-solid fa-chart-line" />
-              </span>
-              <h2>选择一个 Evaluation Job</h2>
-              <p>运行进度、质量门禁与 Case 级评分证据会显示在这里。</p>
-            </div>
-          ) : (
-            <>
-              <header className="evaluation-report-heading">
-                <div>
-                  <div className="evaluation-report-identity">
-                    <span className={`evaluation-status is-${selectedJob.status}`}>
-                      <i className={STATUS_ICONS[selectedJob.status]} aria-hidden="true" />
-                      {STATUS_LABELS[selectedJob.status]}
-                    </span>
-                    <code>{selectedJob.id}</code>
-                  </div>
-                  <h2>{selectedJob.dataset_name}</h2>
-                  <p>
-                    Dataset {selectedJob.dataset_fingerprint.slice(0, 10)} · Catalog{' '}
-                    {selectedJob.model_catalog_hash.slice(0, 10)} ·{' '}
-                    {selectedJob.created_by || 'system'}
-                  </p>
-                </div>
-                <div className="evaluation-report-actions">
-                  <button
-                    type="button"
-                    className="evaluation-icon-button"
-                    aria-label="刷新当前 Job"
-                    title="刷新当前 Job"
-                    onClick={() => void refresh(false)}
-                  >
-                    <i className="fa-solid fa-rotate" />
-                  </button>
-                  {isActive(selectedJob) && (
-                    <button
-                      type="button"
-                      className="evaluation-button is-danger"
-                      disabled={saving || selectedJob.status === 'cancelling'}
-                      onClick={() => void cancelSelectedJob()}
-                    >
-                      取消任务
-                    </button>
+        <nav className="learning-tree" aria-label="知识分类">
+          {categories.map((category) => {
+            const expanded = expandedCategories.has(category.id);
+            const activeCategory = category.id === selectedCategoryId;
+            return (
+              <section className="learning-tree-group" key={category.id}>
+                <button
+                  type="button"
+                  className={`learning-category${activeCategory ? ' is-active' : ''}`}
+                  aria-expanded={!sidebarCollapsed && expanded}
+                  title={sidebarCollapsed ? category.name : undefined}
+                  onClick={() => {
+                    if (sidebarCollapsed) {
+                      setSidebarCollapsed(false);
+                      setExpandedCategories((current) => new Set(current).add(category.id));
+                      return;
+                    }
+                    setExpandedCategories((current) => {
+                      const next = new Set(current);
+                      if (next.has(category.id)) next.delete(category.id);
+                      else next.add(category.id);
+                      return next;
+                    });
+                  }}
+                >
+                  <i className="fa-solid fa-folder-tree" aria-hidden="true" />
+                  {!sidebarCollapsed && (
+                    <>
+                      <span>{category.name}</span>
+                      <i
+                        className={`fa-solid fa-chevron-right learning-category-chevron${expanded ? ' is-open' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </>
                   )}
-                </div>
-              </header>
-              {selectedJob.status === 'failed' && (
-                <div className="evaluation-alert is-error">
-                  任务执行失败{selectedJob.error_code ? ` · ${selectedJob.error_code}` : ''}
-                </div>
-              )}
-              <div className="evaluation-progress-summary">
-                <div>
-                  <span>完成进度</span>
-                  <strong>
-                    {selectedJob.completed_cases} / {selectedJob.total_cases}
-                  </strong>
-                </div>
-                <span className="evaluation-progress is-large">
-                  <i style={{ width: `${Math.round(selectedJob.progress * 100)}%` }} />
-                </span>
-                <strong>{Math.round(selectedJob.progress * 100)}%</strong>
-              </div>
-              {selectedJob.report ? (
-                <>
-                  <div className="evaluation-report-summary">
-                    <div className={selectedJob.report.passed ? 'is-pass' : 'is-fail'}>
-                      <span>QUALITY GATE</span>
-                      <strong>{selectedJob.report.passed ? '全部通过' : '存在未通过项'}</strong>
-                      <small>
-                        {selectedJob.report.gates.filter((gate) => gate.status === 'failed').length}{' '}
-                        项门禁未通过
-                      </small>
-                    </div>
-                    <div>
-                      <span>OBSERVATIONS</span>
-                      <strong>{selectedJob.report.observation_count}</strong>
-                      <small>{selectedJob.report.case_count} 个评估 Case</small>
-                    </div>
-                    <div>
-                      <span>DATASET</span>
-                      <strong>{selectedJob.report.dataset_name}</strong>
-                      <small>{selectedJob.report.dataset_fingerprint.slice(0, 12)}</small>
-                    </div>
-                  </div>
-                  <section className="evaluation-detail-section">
-                    <div className="evaluation-section-heading">
-                      <div>
-                        <span className="evaluation-kicker">REPORT</span>
-                        <h3>核心指标</h3>
-                      </div>
-                    </div>
-                    <div className="evaluation-metrics">
-                      {Object.entries(selectedJob.report.metrics).map(([name, metric]) => (
-                        <article key={name}>
-                          <span>{metricLabel(name)}</span>
-                          <strong>{formatMetric(name, metric.value)}</strong>
-                          <small>{metric.eligible_cases} eligible cases</small>
-                        </article>
-                      ))}
-                    </div>
-                  </section>
-                  <section className="evaluation-detail-section">
-                    <div className="evaluation-section-heading">
-                      <div>
-                        <span className="evaluation-kicker">QUALITY GATES</span>
-                        <h3>质量门禁</h3>
-                      </div>
-                    </div>
-                    <div className="evaluation-gates">
-                      {selectedJob.report.gates.map((gate, index) => (
-                        <article key={`${gate.name}-${index}`}>
-                          <span className={`evaluation-gate-icon is-${gate.status}`}>
-                            <i
-                              className={
-                                gate.status === 'passed'
-                                  ? 'fa-solid fa-check'
-                                  : gate.status === 'failed'
-                                    ? 'fa-solid fa-xmark'
-                                    : 'fa-solid fa-minus'
-                              }
-                            />
-                          </span>
-                          <div>
-                            <strong>{gate.name}</strong>
-                            <p>{gate.detail}</p>
-                          </div>
-                          <span className={`evaluation-gate-result is-${gate.status}`}>
-                            {gate.status === 'passed'
-                              ? '通过'
-                              : gate.status === 'failed'
-                                ? '未通过'
-                                : '跳过'}
-                          </span>
-                        </article>
-                      ))}
-                    </div>
-                  </section>
-                </>
-              ) : (
-                <div className="evaluation-live-state">
-                  <span className="evaluation-live-indicator" />
-                  <div>
-                    <strong>
-                      {selectedJob.status === 'failed'
-                        ? 'Job 执行失败'
-                        : isActive(selectedJob)
-                          ? '评估正在运行'
-                          : '尚无评估报告'}
-                    </strong>
-                    <p>
-                      {selectedJob.status === 'failed'
-                        ? '请检查任务状态后重试。'
-                        : '任务完成后，指标与质量门禁将在此显示。'}
-                    </p>
-                  </div>
-                </div>
-              )}
-              <section className="evaluation-detail-section">
-                <div className="evaluation-section-heading">
-                  <div>
-                    <span className="evaluation-kicker">CASE RESULTS</span>
-                    <h3>
-                      Case 结果 <small>{cases.length}</small>
-                    </h3>
-                  </div>
-                </div>
-                {cases.length ? (
-                  <div className="evaluation-case-list">
-                    {cases.map((item) => (
-                      <article key={item.id}>
-                        <div>
-                          <strong>{item.case_id}</strong>
-                          <span
-                            className={`evaluation-status is-${item.status === 'completed' ? (selectedJob.report?.cases.find((result) => result.case_id === item.case_id)?.passed ? 'succeeded' : 'failed') : item.status}`}
-                          >
-                            <i
-                              className={
-                                item.status === 'completed'
-                                  ? 'fa-solid fa-check'
-                                  : 'fa-solid fa-circle'
-                              }
-                            />
-                            {item.status === 'completed' ? '已完成' : item.status}
-                          </span>
-                        </div>
-                        <p>{item.question}</p>
-                        {item.generated_answer && <small>{item.generated_answer}</small>}
-                      </article>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="evaluation-case-empty">
-                    {loading ? '正在读取 Case 结果…' : '暂无 Case 结果'}
+                </button>
+
+                {expanded && !sidebarCollapsed && (
+                  <div className="learning-subcategories">
+                    {category.subcategories.map((subcategory) => {
+                      const active = subcategory.id === selectedSubcategoryId;
+                      return (
+                        <button
+                          type="button"
+                          className={`learning-subcategory${active ? ' is-active' : ''}`}
+                          key={subcategory.id}
+                          aria-current={active ? 'page' : undefined}
+                          onClick={() => selectSubcategory(category.id, subcategory.id)}
+                        >
+                          <i className="fa-regular fa-folder-open" aria-hidden="true" />
+                          <span>{subcategory.name}</span>
+                        </button>
+                      );
+                    })}
+                    {category.subcategories.length === 0 && (
+                      <p className="learning-tree-empty">暂无子分类</p>
+                    )}
                   </div>
                 )}
               </section>
-            </>
+            );
+          })}
+          {categories.length === 0 && (
+            <p className="learning-tree-empty">暂时没有可展示的知识层级</p>
           )}
-        </main>
-      </section>
+        </nav>
+      </aside>
 
-      {importOpen && (
-        <div
-          className="evaluation-modal-backdrop"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget && !saving) setImportOpen(false);
-          }}
-        >
-          <section
-            className="evaluation-import-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="evaluation-import-title"
-          >
-            <header>
+      <main className="learning-content">
+        {selectedSubcategory ? (
+          <>
+            <header className="learning-heading">
               <div>
-                <span className="evaluation-kicker">DATASET LIBRARY</span>
-                <h2 id="evaluation-import-title">导入 Evaluation Dataset</h2>
+                <span className="learning-eyebrow">KNOWLEDGE LIBRARY</span>
+                <h1>{selectedSubcategory.name}</h1>
+                <p>{selectedCategory?.name ?? '知识库'} · {selectedSubcategory.topics.length} 个主题</p>
               </div>
-              <button
-                type="button"
-                className="evaluation-icon-button"
-                aria-label="关闭"
-                onClick={() => setImportOpen(false)}
-              >
-                <i className="fa-solid fa-xmark" />
-              </button>
             </header>
-            <label className="evaluation-file-picker">
-              <i className="fa-solid fa-file-arrow-up" />
-              <span>选择 JSON 文件</span>
-              <input
-                type="file"
-                accept="application/json,.json"
-                onChange={(event) => void handleImportFile(event)}
-              />
-            </label>
-            <label className="evaluation-json-input">
-              <span>Dataset JSON</span>
-              <textarea
-                value={datasetText}
-                onChange={(event) => {
-                  setDatasetText(event.target.value);
-                  setDatasetPreview(null);
-                }}
-                placeholder={
-                  '{\n  "schema_version": 1,\n  "name": "My evaluation",\n  "cases": [...]\n}'
-                }
-              />
-            </label>
-            {importError && (
-              <p className="evaluation-import-error" role="alert">
-                {importError}
-              </p>
+
+            {selectedSubcategory.topics.length > 0 && (
+              <nav className="learning-topic-tabs" aria-label="主题">
+                {selectedSubcategory.topics.map((topic) => {
+                  const active = topic.id === selectedTopicId;
+                  return (
+                    <button
+                      type="button"
+                      key={topic.id}
+                      className={`learning-topic-tab${active ? ' is-active' : ''}`}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => selectTopic(topic.id)}
+                    >
+                      <i className="fa-regular fa-bookmark" aria-hidden="true" />
+                      {topic.name}
+                    </button>
+                  );
+                })}
+              </nav>
             )}
-            {datasetPreview && (
-              <p className="evaluation-import-preview" role="status">
-                <i className="fa-solid fa-circle-check" />
-                {datasetPreview.name} · {datasetPreview.cases.length} cases，格式有效
-              </p>
-            )}
-            <footer>
-              <button
-                type="button"
-                className="evaluation-button is-secondary"
-                onClick={() => setImportOpen(false)}
-                disabled={saving}
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                className="evaluation-button is-secondary"
-                onClick={previewDataset}
-                disabled={!datasetText.trim() || saving}
-              >
-                验证 JSON
-              </button>
-              <button
-                type="button"
-                className="evaluation-button is-primary"
-                onClick={() => void importDataset()}
-                disabled={!datasetPreview || saving}
-              >
-                <i className={`fa-solid ${saving ? 'fa-spinner fa-spin' : 'fa-plus'}`} />
-                导入 Dataset
-              </button>
-            </footer>
-          </section>
-        </div>
-      )}
+
+            <div className="learning-scroll-area">
+              {selectedArticle ? (
+                <article className="learning-article">
+                  <div className="learning-article-actions">
+                    <button type="button" className="learning-text-button" onClick={closeArticle}>
+                      <i className="fa-solid fa-arrow-left" aria-hidden="true" />
+                      返回文章列表
+                    </button>
+                    {editing ? (
+                      <div className="learning-action-group">
+                        <button
+                          type="button"
+                          className="learning-button is-secondary"
+                          disabled={saving}
+                          onClick={() => {
+                            setEditing(false);
+                            setTitleDraft(selectedArticle.title);
+                            setContentDraft(selectedArticle.content);
+                            setSaveError('');
+                          }}
+                        >
+                          取消
+                        </button>
+                        <button
+                          type="button"
+                          className="learning-button is-primary"
+                          disabled={saving || !titleDraft.trim()}
+                          onClick={() => void saveArticle()}
+                        >
+                          {saving ? '保存中…' : '保存'}
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="learning-button is-secondary"
+                        onClick={() => setEditing(true)}
+                      >
+                        <i className="fa-solid fa-pen" aria-hidden="true" />
+                        编辑文章
+                      </button>
+                    )}
+                  </div>
+
+                  {editing ? (
+                    <div className="learning-editor">
+                      <label>
+                        文章标题
+                        <input
+                          value={titleDraft}
+                          maxLength={200}
+                          onChange={(event) => setTitleDraft(event.target.value)}
+                        />
+                      </label>
+                      <label>
+                        文章内容
+                        <textarea
+                          rows={18}
+                          value={contentDraft}
+                          onChange={(event) => setContentDraft(event.target.value)}
+                        />
+                      </label>
+                    </div>
+                  ) : (
+                    <>
+                      <header className="learning-article-heading">
+                        {selectedArticle.tag && <span>{selectedArticle.tag}</span>}
+                        <h2>{selectedArticle.title}</h2>
+                        <small>
+                          <i className="fa-regular fa-file-lines" aria-hidden="true" />
+                          知识库文章
+                        </small>
+                      </header>
+                      <ArticleBody content={selectedArticle.content || '这篇文章还没有内容。'} />
+                    </>
+                  )}
+                  {saveError && (
+                    <p className="learning-save-error" role="alert">
+                      {saveError}
+                    </p>
+                  )}
+                </article>
+              ) : selectedTopic ? (
+                <>
+                  <div className="learning-article-grid">
+                    {selectedTopic.articles.map((article) => (
+                      <button
+                        type="button"
+                        className="learning-article-card"
+                        key={article.id}
+                        onClick={() => openArticle(article)}
+                      >
+                        <span className="learning-card-title">
+                          <i className="fa-regular fa-file-lines" aria-hidden="true" />
+                          <strong>{article.title}</strong>
+                        </span>
+                        <span className="learning-card-excerpt">
+                          {article.content || '暂无文章摘要'}
+                        </span>
+                        {article.tag && <span className="learning-card-tag">{article.tag}</span>}
+                      </button>
+                    ))}
+                    {selectedTopic.articles.length === 0 && (
+                      <div className="learning-empty">
+                        <i className="fa-regular fa-folder-open" aria-hidden="true" />
+                        <p>这个主题下还没有文章</p>
+                      </div>
+                    )}
+                  </div>
+                  <div className="learning-topic-summary">
+                    <span>
+                      <i className="fa-regular fa-file-lines" aria-hidden="true" />
+                      {selectedTopic.articles.length} 篇文章
+                    </span>
+                    <span>
+                      <i className="fa-regular fa-bookmark" aria-hidden="true" />
+                      {selectedSubcategory.topics.length} 个主题
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <div className="learning-empty">
+                  <i className="fa-solid fa-book-open" aria-hidden="true" />
+                  <p>这个分类下还没有主题</p>
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className="learning-empty">
+            <i className="fa-solid fa-folder-tree" aria-hidden="true" />
+            <p>从左侧选择一个知识分类</p>
+          </div>
+        )}
+      </main>
     </div>
   );
+}
+
+function ArticleBody({ content }: { content: string }) {
+  const blocks = content.split(/\n{2,}/).filter((block) => block.length > 0);
+
+  return (
+    <div className="learning-article-body">
+      {blocks.map((block, blockIndex) => {
+        const lines = block.split('\n');
+        const isList = lines.every((line) => /^\s*[-*]\s+/.test(line));
+        if (isList) {
+          return (
+            <ul key={blockIndex}>
+              {lines.map((line, lineIndex) => (
+                <li key={lineIndex}>{renderInline(line.replace(/^\s*[-*]\s+/, ''))}</li>
+              ))}
+            </ul>
+          );
+        }
+
+        return (
+          <p key={blockIndex}>
+            {lines.map((line, lineIndex) => (
+              <span key={lineIndex}>
+                {renderInline(line)}
+                {lineIndex < lines.length - 1 && <br />}
+              </span>
+            ))}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+function renderInline(text: string): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>;
+    }
+    return part;
+  });
 }
