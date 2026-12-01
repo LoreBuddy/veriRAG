@@ -1,27 +1,26 @@
-import express, { type Express, type Request, type Response } from "express";
-import { db } from "./db/client.ts";
-import { createNode, deleteNode } from "./db/nodes.ts";
+// src/server.ts
+import { app } from "./app.ts";
+import { env } from "./config/env.ts";
+import { connectDB, disconnectDB } from "./db/mongoose.ts";
 
-const app: Express = express();
-app.use(express.json());
+async function main() {
+    await connectDB();
+    const server = app.listen(env.port, () =>
+        console.log(`Server running on http://localhost:${env.port}`)
+    );
 
-app.get("/", (req: Request, res: Response) => {
-  res.send("Hello, World!");
-});
+    const shutdown = async (signal: string) => {
+        console.log(`${signal} received, shutting down`);
+        server.close(async () => {
+            await disconnectDB();
+            process.exit(0);
+        });
+    };
+    process.on("SIGINT", shutdown);
+    process.on("SIGTERM", shutdown);
+}
 
-app.post("/nodes", async (req: Request, res: Response) => {
-  try {
-    res.status(201).json(await createNode(db, req.body));
-  } catch (e) {
-    res.status(400).json({ error: (e as Error).message });
-  }
-});
-
-app.delete("/nodes/:id", async (req: Request, res: Response) => {
-  const deleted = await deleteNode(db, String(req.params.id));
-  res.json({ deleted });
-});
-
-app.listen(3000, () => {
-  console.log("Server is running on http://localhost:3000");
+main().catch((err) => {
+    console.error("Startup failed:", err);
+    process.exit(1);
 });
