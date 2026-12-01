@@ -20,7 +20,7 @@
 
 ## SuperMew 是什么
 
-SuperMew 是知识库优先、面向真实运行与评测的 Agent 平台。它以持久化 **Thread**、可恢复 **Run**、版本化 **Event**、不可变 **Document Version**、冻结的 **Model Snapshot** 和可审计 **Tool** 执行为核心，让 RAG、HITL、Skill、Guardrail、Sandbox 与 RAG Evaluation 共享明确的生命周期和事实来源。
+SuperMew 是Knowledge Base优先、面向真实运行与评测的 Agent 平台。它以持久化 **Thread**、可恢复 **Run**、版本化 **Event**、不可变 **Document Version**、冻结的 **Model Snapshot** 和可审计 **Tool** 执行为核心，让 RAG、HITL、Skill、Guardrail、Sandbox 与 RAG Evaluation 共享明确的生命周期和事实来源。
 
 主要技术栈：
 

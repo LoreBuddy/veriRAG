@@ -3,7 +3,7 @@
     <header class="workspace-header">
       <div>
         <span class="panel-eyebrow">RAG observability & evaluation</span>
-        <h1>RAG 评估</h1>
+        <h1>Evaluation</h1>
         <p>
           像 LangSmith 一样管理 Dataset、运行全自动 RAG Evaluation Job，并持续观察质量门禁与 Case
           级证据。
@@ -39,7 +39,7 @@
       </button>
     </div>
 
-    <section class="overview-grid" aria-label="RAG 评估概览">
+    <section class="overview-grid" aria-label="Evaluation概览">
       <article>
         <span class="overview-icon"><i class="fa-solid fa-database"></i></span>
         <div>
@@ -965,7 +965,7 @@ const canStartEvaluation = computed(
 const startButtonTitle = computed(() => {
   if (!selectedDatasetId.value) return '请先选择 Evaluation Dataset';
   if (!modelStore.apiKeyConfigured) return '服务端 ARK_API_KEY 未配置';
-  if (!modelStore.readyForEvaluation) return '请先在模型中心完成四个模型角色分配';
+  if (!modelStore.readyForEvaluation) return '请先在LLM Models完成四个模型角色分配';
   return '创建持久化 Evaluation Job';
 });
 const filteredJobs = computed(() => {
@@ -1311,7 +1311,7 @@ const loadDatasetExample = () => {
         id: 'no-knowledge-001',
         tags: ['smoke', 'routing'],
         critical: true,
-        question: '知识库没有覆盖的问题应该如何回答？',
+        question: 'Knowledge Base没有覆盖的问题应该如何回答？',
         expected: {
           complexity: 'simple',
           route: 'no_knowledge',

@@ -1,6 +1,6 @@
 # SuperMew 项目说明
 
-SuperMew 是一个知识库优先、面向真实运行与评测的 Agent 平台。它以持久化 Thread、可恢复
+SuperMew 是一个Knowledge Base优先、面向真实运行与评测的 Agent 平台。它以持久化 Thread、可恢复
 Run、版本化 Event、不可变 Document Version 和明确的 Provider 失败语义为核心，提供 RAG、
 HITL、RAG 效果评测以及可审计的 Skill / Tool 执行。
 
@@ -13,16 +13,16 @@ SuperMew 不把一次聊天请求视为一个不可恢复的 HTTP 调用，而�
 
 - **对话与执行**：Thread 保存长期会话边界，Message 保存事实历史，Run 表示一次可恢复执行，
   Event Journal 保存执行过程，Checkpoint 支持 HITL 暂停后恢复同一个 Run。
-- **知识库与检索**：文档上传后由持久化 Index Job 构建不可变 Document Version；叶子分块写入
+- **Knowledge Base与检索**：文档上传后由持久化 Index Job 构建不可变 Document Version；叶子分块写入
   Milvus，父级分块与版本元数据写入 PostgreSQL。新版本通过两阶段发布切换，不会在构建中污染
   当前可检索版本。
 - **RAG 流水线**：Dense + Milvus 原生 BM25 双路召回，经 RRF、Auto-merging、可选 Rerank、
   证据评判以及最多一次 Step-back / HyDE 重写后生成回答，并在 `rag_trace` 中保留可观测信息。
-- **能力系统**：版本固定的 Skill / Tool Registry 管理知识库、天气、只读 SQL、Web Research、
+- **能力系统**：版本固定的 Skill / Tool Registry 管理Knowledge Base、天气、只读 SQL、Web Research、
   Sandbox 和受限 HTTPS JSON Tool；工具 schema 按当前 Run 的权限延迟披露。
 - **模型控制面**：管理员维护不含 Secret 的 Model Profile，并为 Answer、Fast、Grader、
   Evaluator 四类角色分配模型。Run 和 Evaluation Job 创建时冻结 Model Snapshot。
-- **RAG 评估**：既支持仓库内版本化 Dataset、Observation、baseline 与 CI Gate，也提供持久化
+- **Evaluation**：既支持仓库内版本化 Dataset、Observation、baseline 与 CI Gate，也提供持久化
   Dataset / Job / Case API、独立 Evaluation Worker 和前端评估工作台。
 - **认证与隔离**：浏览器 Access Token 只驻留内存，opaque Refresh Token 通过 HttpOnly Cookie
   轮换；RBAC、入口限流、Guardrail、SQL 只读边界和隔离 Sandbox 共同约束高风险能力。
@@ -82,13 +82,13 @@ SuperMew 不把一次聊天请求视为一个不可恢复的 HTTP 调用，而�
 
 - 侧边栏或欢迎页的“能力中心”：查看当前账号可见的 Skill 与 Tool，并按可用状态筛选；目录会
   展示角色要求、网络策略、资源范围、Tool 暴露方式和是否需要在创建 Run 前审批。
-- 输入区的模式选择器：切换智能对话、知识库问答或专业 Skill，并显示当前模式的约束和快捷提示。
+- 输入区的模式选择器：切换智能对话、Knowledge Base问答或专业 Skill，并显示当前模式的约束和快捷提示。
 - `⌘K`（Windows/Linux 使用 `Ctrl+K`）命令面板：搜索模式或 Skill，使用方向键选择、`Enter`
   确认、`Esc` 关闭。不可用能力会标记为权限不足或尚未配置，不会创建 Run。
 
 当前产品化入口包括：
 
-- **Knowledge Base**：管理员可在知识库页面上传、搜索和删除文档，并查看持久化索引与清理进度；
+- **Knowledge Base**：管理员可在Knowledge Base页面上传、搜索和删除文档，并查看持久化索引与清理进度；
   对话使用当前发布的 Document Version 进行 RAG 问答，展示检索、评判、重写、合并与引用信息。
 - **Web Research**：调查公开问题、时间范围或来源偏好。只有 feature flag、Tavily Keyless
   Runtime、角色与受限公网策略同时满足时才可用，外部事实使用当前 Run 的 Source ID 引用。
@@ -99,11 +99,11 @@ SuperMew 不把一次聊天请求视为一个不可恢复的 HTTP 调用，而�
 
 管理员侧栏提供三个全页控制面：
 
-- **模型中心**：维护 Model Profile，检查 Stream / Structured Output 能力，并分配 Answer、Fast、
+- **LLM Models**：维护 Model Profile，检查 Stream / Structured Output 能力，并分配 Answer、Fast、
   Grader、Evaluator 角色。API Key 只存在服务端，前端仅显示“已配置/未配置”。
 - **Skill / Tool**：配置 SQL Assistant、Tavily Keyless、内建与自定义 Skill，以及受限 HTTPS
   JSON Tool。Secret 值始终只保存在服务端环境中。
-- **RAG 评估**：导入版本化 Dataset、选择 baseline、启动持久 Evaluation Job，并查看历史趋势、
+- **Evaluation**：导入版本化 Dataset、选择 baseline、启动持久 Evaluation Job，并查看历史趋势、
   Gate、Case、Judge reason 与 Evidence identity。
 
 审批确认发生在 Run 创建之前。当前没有“Run 已开始后弹窗临时扩权，再恢复执行”的审批状态机；
@@ -127,9 +127,9 @@ SuperMew 不把一次聊天请求视为一个不可恢复的 HTTP 调用，而�
 | --------------- | -------------------------------------- | ------------------------------------------------------- |
 | API             | `uvicorn backend.app:app`              | HTTP、SSE、认证、Thread/Run 调度、控制面和生产静态资源  |
 | 索引 worker     | `python -m backend.workers.indexing`   | Document Version 构建、发布、重试、清理和 heartbeat     |
-| RAG 评估 worker | `python -m backend.workers.evaluation` | Evaluation Job 领取、Case 执行、Judge、报告和 heartbeat |
+| Evaluation worker | `python -m backend.workers.evaluation` | Evaluation Job 领取、Case 执行、Judge、报告和 heartbeat |
 
-文档上传返回 `202` 只表示任务已进入持久化队列，不代表索引已开始构建。若知识库显示任务排队，
+文档上传返回 `202` 只表示任务已进入持久化队列，不代表索引已开始构建。若Knowledge Base显示任务排队，
 请检查 `/health/ready` 中的 `indexing_worker` 状态，并在仓库根目录单独启动
 `uv run --no-sync python -m backend.workers.indexing`。
 
@@ -216,7 +216,7 @@ uv run --frozen python -m backend.tools.registry_cli validate
 
 - FastAPI API
 - 持久化索引 worker
-- RAG 评估 worker
+- Evaluation worker
 
 任一进程异常退出时，启动器会关闭其余进程，避免出现 API 可访问但后台任务无人消费的状态。
 关闭 Uvicorn 自动重载可使用：
@@ -238,7 +238,7 @@ uv run --frozen python -m backend.tools.registry_cli validate
 ## 生产部署
 
 生产 Compose 同样只管理 PostgreSQL、Redis、etcd、MinIO、Milvus 和 Attu。API、索引 worker
-和 RAG 评估 worker 必须由 systemd、Kubernetes 或等价 supervisor 分别管理，并使用同一版本
+和 Evaluation worker 必须由 systemd、Kubernetes 或等价 supervisor 分别管理，并使用同一版本
 代码与环境配置；API 和索引 worker 还必须共享持久化 `UPLOAD_DIR`。
 
 完整的 Secret、迁移、构建、三进程启动、健康检查、发布顺序和清理任务见
@@ -252,7 +252,7 @@ uv run --frozen python -m backend.tools.registry_cli validate
 - 启用 `AUTH_REFRESH_COOKIE_SECURE=true`、`RATE_LIMIT_BACKEND=redis` 和
   `INDEX_WORKER_REQUIRED=true`。
 - 发布前备份 PostgreSQL，执行 Alembic 迁移、schema current 校验、Registry 校验和前端构建。
-- 先启动索引 worker 与 RAG 评估 worker，再启动 API；通过 live、ready、登录、Thread/Run、知识库
+- 先启动索引 worker 与 Evaluation worker，再启动 API；通过 live、ready、登录、Thread/Run、Knowledge Base
   问答和最小 Evaluation Job 后再恢复入口。
 - Refresh ledger 清理不在 API 热路径执行，需要由 scheduler 周期运行
   `python -m backend.auth.cleanup`。
@@ -279,7 +279,7 @@ pin、回滚和 Secret 规则见 [Skill / Tool Registry Runbook](docs/runbooks/s
 
 ### 模型控制面
 
-模型中心将“模型配置”和“运行时 Secret”分离：
+LLM Models将“模型配置”和“运行时 Secret”分离：
 
 - `ARK_API_KEY` 与 Provider endpoint Secret 保留在服务端环境中。
 - `MODEL`、`FAST_MODEL`、`GRADE_MODEL`、`EVALUATION_MODEL` 与 `BASE_URL` 只用于数据库尚未初始化时
@@ -472,7 +472,7 @@ Supabase 身份交换、Thread Run、HITL resume、上传与 general API 使用�
 - `events/runEventReducer.ts`：按 schema version、Run 和 sequence 验证、去重并投影 Event。
 - `components/Chat/ThinkingTrace.vue` 与 `RetrievalTraceDetails.vue`：展示可公开的检索、评判、重写与
   合并步骤，不展示模型私有推理。
-- `components/Chat/References.vue`：展示知识库来源、RRF / Rerank 分数、层级、合并叶子块和页码。
+- `components/Chat/References.vue`：展示Knowledge Base来源、RRF / Rerank 分数、层级、合并叶子块和页码。
 - `components/Documents/UploadSection.vue` 与 `DocumentSettings.vue`：上传、发布和清理状态机。
 - `components/Models/ModelCenter.vue`：模型控制面。
 - `components/Capabilities/CapabilityCenter.vue` 与 `CapabilityAdmin.vue`：能力目录与配置。
@@ -511,7 +511,7 @@ npm run build
 3. Run Service 在同一事务中追加用户 Message、assistant placeholder、Run 和初始 Event，并返回
    durable `run_id` 与新的 `thread_version`。
 4. `RunAgentExecutor` 使用 owner lease 与 fencing token 领取执行，通过 `AgentRuntimeFactory` 构建固定中间件链和冻结的 Model Snapshot。
-5. Agent 根据当前 Skill 和问题决定是否调用知识库、天气、Web、SQL、Sandbox 或受限自定义 Tool。
+5. Agent 根据当前 Skill 和问题决定是否调用Knowledge Base、天气、Web、SQL、Sandbox 或受限自定义 Tool。
 6. Tool progress、检索状态、Message delta、HITL 和 terminal 结果先进入 PostgreSQL Event Journal。
 7. 客户端通过 `GET /v1/runs/{run_id}/stream` 观察 SSE；断线后使用 `Last-Event-ID` 重连，或通过
    `/events?after={sequence}` 补放。
@@ -656,7 +656,7 @@ npm run build
 - `GET /documents/delete/jobs`：列出最近的清理 Job。
 - `GET /documents/delete/jobs/{job_id}`：查询物理清理进度或 dead-letter。
 
-### RAG 评估
+### Evaluation
 
 - `GET/POST /v1/rag-evaluations/datasets`：列出或导入 Dataset。
 - `GET /v1/rag-evaluations/datasets/{dataset_id}`：读取版本化 Dataset 与 fingerprint。
@@ -716,7 +716,7 @@ fingerprint 会变化，旧 Observation 和 baseline 会被拒绝。生产门禁
 标注 Case，覆盖单事实、跨文档综合、多跳、时间/版本、表格、代码、歧义/HITL、无知识、来源冲突、
 近似实体、错别字、长问题和文档提示注入。
 
-前端 **RAG 评估** 工作台建立在同一评测契约之上，但使用 PostgreSQL 持久化 Dataset、Job 和
+前端 **Evaluation** 工作台建立在同一评测契约之上，但使用 PostgreSQL 持久化 Dataset、Job 和
 Case，并由独立 worker 执行。CLI 更适合仓库 Gate、分支比较与生成可归档报告；工作台更适合持续
 运行、历史趋势、Case 诊断和模型控制面联动。
 
@@ -914,7 +914,7 @@ SSE heartbeat。客户端遇到 sequence gap 时不能推进 cursor，应先补�
 
 ### 4. RAG 进度与前端投影
 
-知识库 Tool 由 `backend/rag/pipeline.py` 执行复杂度判断、检索、Rerank、证据评判、一次重写和
+Knowledge Base Tool 由 `backend/rag/pipeline.py` 执行复杂度判断、检索、Rerank、证据评判、一次重写和
 Synthesis。不同阶段通过 `tool.started`、`tool.progress`、`retrieval.*`、`message.*` 和 terminal
 Event 表达。
 
@@ -975,7 +975,7 @@ npm run test:e2e
 
 后端测试覆盖单元、HTTP 契约、迁移、PostgreSQL/Redis/Milvus 可选集成、故障注入、Provider 错误
 语义、RAG latency guard、索引 worker、Evaluation worker、认证并发和 Sandbox 安全。前端测试覆盖
-认证恢复、Store、Event reducer/stream、能力控制面、RAG 评估展示和 Playwright 浏览器链路。
+认证恢复、Store、Event reducer/stream、能力控制面、Evaluation展示和 Playwright 浏览器链路。
 
 非模型 Runtime 开销使用固定 fake Adapter 建立可复现门禁：
 

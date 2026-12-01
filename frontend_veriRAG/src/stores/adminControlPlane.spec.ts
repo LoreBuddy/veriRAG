@@ -93,7 +93,7 @@ const dataset: RagEvaluationDataset = {
   cases: [
     {
       id: 'case-1',
-      question: '知识库之外的问题',
+      question: 'Knowledge Base之外的问题',
       expected: {
         route: 'no_knowledge',
         outcome: 'NO_KNOWLEDGE',
@@ -200,7 +200,7 @@ function caseResult(): RagEvaluationCaseResult {
     position: 0,
     status: 'completed',
     question: dataset.cases[0].question,
-    generated_answer: '知识库暂无相关资料。',
+    generated_answer: 'Knowledge Base暂无相关资料。',
     judge_reason: '正确披露无知识。',
     observation: {
       case_id: 'case-1',

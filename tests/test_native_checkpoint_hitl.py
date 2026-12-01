@@ -29,7 +29,7 @@ from test_rag_short_circuit import FakeStructuredModel, _doc, _meta, load_pipeli
 
 class NativeCheckpointGraphTests(unittest.TestCase):
     QUESTION = (
-        "请基于当前知识库中关于角色设定的完整说明，确认文档里提到的那个角色"
+        "请基于当前Knowledge Base中关于角色设定的完整说明，确认文档里提到的那个角色"
         "在最新版本中的具体属性类型，并只返回对应属性名称"
     )
 

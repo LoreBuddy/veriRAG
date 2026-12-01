@@ -275,7 +275,7 @@ export default function EvaluationsPage() {
       <header className="evaluation-heading">
         <div>
           <span className="evaluation-kicker">RAG OBSERVABILITY / 01</span>
-          <h1>RAG 评估</h1>
+          <h1>Evaluation</h1>
           <p>管理评估数据集，追踪运行结果与质量门禁。</p>
         </div>
         <div className="evaluation-heading-actions">
@@ -316,7 +316,7 @@ export default function EvaluationsPage() {
         </div>
       )}
 
-      <section className="evaluation-summary" aria-label="RAG 评估概览">
+      <section className="evaluation-summary" aria-label="Evaluation概览">
         <article>
           <span>DATASETS</span>
           <strong>{datasets.length}</strong>

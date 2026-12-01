@@ -119,7 +119,7 @@ create/reserve Run
 
 `npm run build:check` 同时执行类型检查、Vite build 和 bundle budget。当前门禁限制入口 JS、单 chunk、stylesheet 和初始 gzip 总量。失败时优先修复静态 import、路由 ownership、代码分割或语言包；不要仅调高阈值。
 
-管理员控制面和重页面应继续按需加载；不要把模型中心、Capability 管理或 Evaluation Workbench 拉回首屏 bundle。
+管理员控制面和重页面应继续按需加载；不要把LLM Models、Capability 管理或 Evaluation Workbench 拉回首屏 bundle。
 
 ## 测试策略
 

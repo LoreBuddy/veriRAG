@@ -28,7 +28,7 @@ def _dataset_payload():
             "cases": [
                 {
                     "id": "case-1",
-                    "question": "知识库之外的问题",
+                    "question": "Knowledge Base之外的问题",
                     "expected": {
                         "route": "no_knowledge",
                         "outcome": "NO_KNOWLEDGE",

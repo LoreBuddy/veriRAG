@@ -71,7 +71,7 @@
       <div v-else class="context-no-sources">
         <i class="fa-solid fa-route"></i>
         <span>{{
-          trace?.tool_used === false ? '本次为直接回答，未调用知识库。' : '正在等待可引用证据。'
+          trace?.tool_used === false ? '本次为直接回答，未调用Knowledge Base。' : '正在等待可引用证据。'
         }}</span>
       </div>
     </template>
@@ -178,7 +178,7 @@ const runSteps = computed<RunStepView[]>(() => {
   if (currentTrace.tool_used || currentTrace.retrieval_mode) {
     result.push({
       key: 'retrieve',
-      label: currentTrace.retrieval_mode || '知识库检索',
+      label: currentTrace.retrieval_mode || 'Knowledge Base检索',
       detail: formatRetrievalFunnel(currentTrace),
     });
   }

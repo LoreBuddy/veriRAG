@@ -182,7 +182,7 @@ export const useDocumentStore = defineStore('documents', {
       );
       if (rejected) {
         const reason = rejected.reason;
-        throw reason instanceof Error ? reason : new Error(String(reason || '知识库同步失败'));
+        throw reason instanceof Error ? reason : new Error(String(reason || 'Knowledge Base同步失败'));
       }
     },
 

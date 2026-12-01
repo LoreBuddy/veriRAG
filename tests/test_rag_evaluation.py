@@ -254,7 +254,7 @@ def test_evaluator_judge_metrics_are_aggregated_and_become_available():
 def test_context_relevance_is_not_applicable_to_no_knowledge_without_context():
     case = RagEvalCase(
         id="no-knowledge",
-        question="知识库之外的问题",
+        question="Knowledge Base之外的问题",
         expected=RagExpectedBehavior(
             route="no_knowledge",
             outcome="NO_KNOWLEDGE",

@@ -3,7 +3,7 @@
     <header class="settings-header">
       <div>
         <span class="panel-eyebrow">Mew memory</span>
-        <h1>知识库</h1>
+        <h1>Knowledge Base</h1>
         <p>管理喵喵可以检索的文档、索引与数据源。</p>
       </div>
       <button
@@ -71,7 +71,7 @@
 
         <div v-if="documentStore.documentsLoading" class="loading-indicator">
           <span class="loading-orb"><i class="fa-solid fa-spinner fa-spin"></i></span>
-          <strong>正在同步知识库</strong>
+          <strong>正在同步Knowledge Base</strong>
           <p>正在读取 Document Catalog 与当前版本统计。</p>
         </div>
 
@@ -83,7 +83,7 @@
             alt=""
           />
           <span v-else class="empty-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
-          <h3>{{ searchQuery ? '没有匹配的文档' : '知识库还是空的' }}</h3>
+          <h3>{{ searchQuery ? '没有匹配的文档' : 'Knowledge Base还是空的' }}</h3>
           <p>{{ searchQuery ? '换一个关键词试试。' : '从右侧上传第一份资料，让喵喵开始学习。' }}</p>
         </div>
 

@@ -426,7 +426,7 @@ def _initial_state(
 
 def retrieve_initial(state: RAGState) -> RAGState:
     query = state["question"]
-    _emit(state, "🔍", "正在检索知识库...", "初始检索")
+    _emit(state, "🔍", "正在检索Knowledge Base...", "初始检索")
     retrieved = _retrieve_for_state(state, query)
     results = retrieved.get("docs", [])
     retrieve_meta = retrieved.get("meta", {})
@@ -510,7 +510,7 @@ def _default_hitl_prompt(route: str, grade: EvidenceGrade) -> str:
     if grade.hitl_prompt:
         return grade.hitl_prompt
     if route == "scope_select":
-        return "我在知识库中找到了多个可能相关的方向。你想问的是哪一个？"
+        return "我在Knowledge Base中找到了多个可能相关的方向。你想问的是哪一个？"
     if grade.missing_slots:
         return "我找到了相关内容，但还缺少关键信息：" + "、".join(grade.missing_slots)
     return "我找到了相关内容，但证据不足以确定答案。请补充一下你具体想问的条件。"
@@ -691,7 +691,7 @@ def grade_documents_node(state: RAGState) -> RAGState:
     elif route in ("clarify", "scope_select"):
         _emit(state, "❓", "需要用户补充信息", grade_update["hitl_prompt"])
     else:
-        _emit(state, "⛔", "知识库中未找到可用证据", grade.reason or "no_knowledge")
+        _emit(state, "⛔", "Knowledge Base中未找到可用证据", grade.reason or "no_knowledge")
 
     update = {
         "route": route,

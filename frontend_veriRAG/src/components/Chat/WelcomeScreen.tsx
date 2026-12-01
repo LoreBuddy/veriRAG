@@ -27,7 +27,7 @@ export default function WelcomeScreen({ caps }: { caps: Capabilities }) {
                 <i className="fa-solid fa-sparkles" /> 喵喵已准备好
             </span>
             <h2>你好，我是喵喵。</h2>
-            <p>我会检索知识库、展示处理过程，并把关键结论链接回原始证据。</p>
+            <p>我会检索Knowledge Base、展示处理过程，并把关键结论链接回原始证据。</p>
             <div className="welcome-mode-grid" aria-label="快速选择能力">
                 <ModeCard
                     icon="fa-regular fa-message"
@@ -39,12 +39,12 @@ export default function WelcomeScreen({ caps }: { caps: Capabilities }) {
                 />
                 <ModeCard
                     icon="fa-solid fa-book-open"
-                    title="知识库"
+                    title="Knowledge Base"
                     subtitle="检索私有知识"
                     active={selectedMode === 'knowledge-base'}
                     pressed={selectedMode === 'knowledge-base'}
                     disabled={loading || !knowledgeBaseSkill?.available}
-                    tooltip={knowledgeBaseSkill?.available ? '使用知识库问答' : '知识库能力尚未就绪'}
+                    tooltip={knowledgeBaseSkill?.available ? '使用Knowledge Base问答' : 'Knowledge Base能力尚未就绪'}
                     onClick={() => setSelectedMode('knowledge-base')}
                 />
                 <ModeCard

@@ -117,7 +117,7 @@
                   </div>
                   <span class="availability-badge is-available">可用</span>
                 </div>
-                <p>根据问题自动选择合适的工具，适合日常问答与知识库检索。</p>
+                <p>根据问题自动选择合适的工具，适合日常问答与Knowledge Base检索。</p>
                 <div class="skill-tags">
                   <span>自动路由</span>
                   <span>无需审批</span>
@@ -388,7 +388,7 @@ const scopeLabel = (scope: string) => {
     'public-web': '公开网页',
     'private-data-read': '私有数据只读',
     'code-execution': '隔离代码执行',
-    'knowledge-read': '知识库只读',
+    'knowledge-read': 'Knowledge Base只读',
   };
   return labels[scope] || scope;
 };

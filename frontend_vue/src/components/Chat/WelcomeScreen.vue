@@ -3,7 +3,7 @@
     <img :src="superMewMascot" class="welcome-avatar" alt="" aria-hidden="true" />
     <span class="welcome-eyebrow"><i class="fa-solid fa-sparkles"></i> 喵喵已准备好</span>
     <h2>你好，我是喵喵。</h2>
-    <p>我会在回答时检索你的知识库、展示处理过程，并把每个关键结论链接回原始证据。</p>
+    <p>我会在回答时检索你的Knowledge Base、展示处理过程，并把每个关键结论链接回原始证据。</p>
 
     <div class="welcome-mode-grid" aria-label="快速选择能力">
       <button

@@ -635,7 +635,7 @@ export default function App() {
                     <div className="workspace-switcher">
                         <span className="workspace-orb" aria-hidden="true" />
                         <span className="workspace-copy">
-                            <strong>SuperMew 知识空间</strong>
+                            <strong>veri Knowledge Base</strong>
                             <small>{session ? `${threads.length} 个对话 · 私有` : '登录后连接私有知识'}</small>
                         </span>
                         <i className="fa-solid fa-chevron-down" aria-hidden="true" />
@@ -659,7 +659,7 @@ export default function App() {
                                 <button
                                     type="button"
                                     className={`nav-btn ${nav === 'settings' ? 'active' : ''}`}
-                                    aria-label="知识库"
+                                    aria-label="Knowledge Base"
                                     onClick={() => setNav('settings')}
                                 >
                                     <i className="fa-regular fa-bookmark" />
@@ -671,7 +671,7 @@ export default function App() {
                                     onClick={() => setNav('models')}
                                 >
                                     <i className="fa-solid fa-microchip" />
-                                    <span>模型中心</span>
+                                    <span>LLM Models</span>
                                 </button>
                                 <button
                                     type="button"
@@ -687,7 +687,7 @@ export default function App() {
                                     onClick={() => setNav('evaluations')}
                                 >
                                     <i className="fa-solid fa-flask-vial" />
-                                    <span>RAG 评估</span>
+                                    <span>Evaluation</span>
                                 </button>
                             </>
                         )}
@@ -987,7 +987,7 @@ export default function App() {
                                                 <i className="fa-solid fa-sparkles" /> 喵喵已准备好
                                             </span>
                                             <h2>你好，我是喵喵。</h2>
-                                            <p>我会检索知识库、展示处理过程，并把关键结论链接回原始证据。</p>
+                                            <p>我会检索Knowledge Base、展示处理过程，并把关键结论链接回原始证据。</p>
                                             <div className="welcome-mode-grid" aria-label="快速选择能力">
                                                 <button
                                                     type="button"
@@ -1011,15 +1011,15 @@ export default function App() {
                                                     }
                                                     title={
                                                         knowledgeBaseSkill?.available
-                                                            ? '使用知识库问答'
-                                                            : '知识库能力尚未就绪'
+                                                            ? '使用Knowledge Base问答'
+                                                            : 'Knowledge Base能力尚未就绪'
                                                     }
                                                     onClick={() => setSelectedMode('knowledge-base')}
                                                 >
                                                     <span>
                                                         <i className="fa-solid fa-book-open" />
                                                     </span>
-                                                    <strong>知识库</strong>
+                                                    <strong>Knowledge Base</strong>
                                                     <small>检索私有知识</small>
                                                 </button>
                                                 <button
@@ -1172,7 +1172,7 @@ export default function App() {
                                     {selectedMode === 'knowledge-base' && (
                                         <div className="selected-mode-banner">
                                             <i className="fa-solid fa-book-open" aria-hidden="true" />
-                                            <span>知识库问答 · 检索私有知识</span>
+                                            <span>Knowledge Base问答 · 检索私有知识</span>
                                             <button
                                                 type="button"
                                                 onClick={() => setSelectedMode(null)}
@@ -1299,15 +1299,15 @@ export default function App() {
                                     />
                                 </Suspense>
                             ) : nav === 'settings' ? (
-                                <Suspense fallback={<div role="status">正在加载知识库…</div>}>
+                                <Suspense fallback={<div role="status">正在加载Knowledge Base…</div>}>
                                     <KnowledgeBasePage key={session?.username} />
                                 </Suspense>
                             ) : nav === 'models' ? (
-                                <Suspense fallback={<div role="status">正在加载模型中心…</div>}>
+                                <Suspense fallback={<div role="status">正在加载LLM Models…</div>}>
                                     <ModelCenterPage key={session?.username} />
                                 </Suspense>
                             ) : nav === 'evaluations' ? (
-                                <Suspense fallback={<div role="status">正在加载 RAG 评估…</div>}>
+                                <Suspense fallback={<div role="status">正在加载 Evaluation…</div>}>
                                     <EvaluationsPage key={session?.username} />
                                 </Suspense>
                             ) : (

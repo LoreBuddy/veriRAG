@@ -29,7 +29,7 @@ export default function WelcomeScreen() {
                 <i className="fa-solid fa-sparkles" /> 喵喵已准备好
             </span>
             <h2>你好，我是喵喵。</h2>
-            <p>我会检索知识库、展示处理过程，并把关键结论链接回原始证据。</p>
+            <p>我会检索Knowledge Base、展示处理过程，并把关键结论链接回原始证据。</p>
             <div className="welcome-mode-grid" aria-label="快速选择能力">
                 <button
                     type="button"
@@ -48,7 +48,7 @@ export default function WelcomeScreen() {
                     <span>
                         <i className="fa-solid fa-book-open" />
                     </span>
-                    <strong>知识库</strong>
+                    <strong>Knowledge Base</strong>
                     <small>检索私有知识</small>
                 </button>
                 

@@ -241,7 +241,7 @@ class RagEvaluationRuntime:
             return prompt.strip()
         if not documents:
             if route == RagRoute.NO_KNOWLEDGE.value:
-                return "知识库中没有足够可靠的信息来回答该问题。"
+                return "Knowledge Base中没有足够可靠的信息来回答该问题。"
             return "当前检索证据不足，无法给出可靠答案。"
 
         model = self.models.get(ModelRole.ANSWER, snapshot=model_snapshot)

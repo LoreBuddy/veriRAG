@@ -40,7 +40,7 @@ def _require_admin(user: User) -> None:
     if user.role != "admin":
         raise AppError(
             ErrorCode.PERMISSION_DENIED,
-            "只有管理员可以使用 RAG 评估工作台。",
+            "只有管理员可以使用 Evaluation工作台。",
             status_code=403,
             category="evaluation",
             stage="authorization",

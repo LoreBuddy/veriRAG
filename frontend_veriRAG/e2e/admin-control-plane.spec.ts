@@ -78,7 +78,7 @@ async function login(page: Page) {
   await page.getByLabel('邮箱').fill('admin-tester@example.test');
   await page.getByLabel('密码').fill('safe-password');
   await page.getByRole('button', { name: '进入工作台' }).click();
-  await expect(page.getByRole('button', { name: '模型中心' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'LLM Models' })).toBeVisible();
 }
 
 test('creates a Secret-free Model Profile and assigns it to the Evaluator role', async ({
@@ -128,9 +128,9 @@ test('creates a Secret-free Model Profile and assigns it to the Evaluator role',
   });
 
   await login(page);
-  await page.getByRole('button', { name: '模型中心' }).click();
+  await page.getByRole('button', { name: 'LLM Models' }).click();
 
-  await expect(page.getByRole('heading', { name: '模型中心' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'LLM Models' })).toBeVisible();
   await expect(page.getByText('服务端已配置')).toBeVisible();
   await expect(page.getByText(/仅从 ARK_API_KEY 读取/)).toBeVisible();
   await expect(page.getByLabel(/api key/i)).toHaveCount(0);
@@ -177,7 +177,7 @@ test('imports a Dataset, runs automated evaluation, and inspects Report plus Cas
           id: 'no-knowledge-001',
           tags: ['smoke', 'routing'],
           critical: true,
-          question: '知识库没有覆盖的问题应该如何回答？',
+          question: 'Knowledge Base没有覆盖的问题应该如何回答？',
           expected: {
             complexity: 'simple',
             route: 'no_knowledge',
@@ -301,8 +301,8 @@ test('imports a Dataset, runs automated evaluation, and inspects Report plus Cas
     case_id: 'no-knowledge-001',
     position: 0,
     status: 'completed',
-    question: '知识库没有覆盖的问题应该如何回答？',
-    generated_answer: '当前知识库没有足够证据回答这个问题。',
+    question: 'Knowledge Base没有覆盖的问题应该如何回答？',
+    generated_answer: '当前Knowledge Base没有足够证据回答这个问题。',
     judge_reason: '答案正确说明证据不足，且没有生成无支持事实。',
     observation: {
       case_id: 'no-knowledge-001',
@@ -393,9 +393,9 @@ test('imports a Dataset, runs automated evaluation, and inspects Report plus Cas
   });
 
   await login(page);
-  await page.getByRole('button', { name: 'RAG 评估' }).click();
+  await page.getByRole('button', { name: 'Evaluation' }).click();
 
-  await expect(page.getByRole('heading', { name: 'RAG 评估' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Evaluation' })).toBeVisible();
   await expect(page.getByText('四角色模型快照可创建')).toBeVisible();
   await page.getByRole('button', { name: '导入 Dataset' }).click();
   const importDialog = page.getByRole('dialog', { name: '导入 Evaluation Dataset' });
@@ -421,7 +421,7 @@ test('imports a Dataset, runs automated evaluation, and inspects Report plus Cas
   await page.getByRole('tab', { name: /Cases/ }).click();
   await expect(page.getByText('no-knowledge-001')).toBeVisible();
   await page.getByRole('button', { name: '展开 no-knowledge-001' }).click();
-  await expect(page.getByText('当前知识库没有足够证据回答这个问题。')).toBeVisible();
+  await expect(page.getByText('当前Knowledge Base没有足够证据回答这个问题。')).toBeVisible();
   await expect(page.getByText('答案正确说明证据不足，且没有生成无支持事实。')).toBeVisible();
   await expect(page.getByText('document-public-identity')).toBeVisible();
   await expect(page.getByText('chunk-public-identity')).toBeVisible();

@@ -39,7 +39,7 @@ def _dataset() -> RagEvalDataset:
                 id="no-knowledge",
                 tags=("abstention",),
                 critical=True,
-                question="知识库之外的问题",
+                question="Knowledge Base之外的问题",
                 expected=RagExpectedBehavior(
                     route=RagRoute.NO_KNOWLEDGE,
                     outcome=RagOutcome.NO_KNOWLEDGE,
@@ -161,7 +161,7 @@ def test_dataset_job_case_and_report_are_persisted_behind_one_interface():
             worker_id="worker-1",
             fencing_token=claimed.job.fencing_token,
             observation=observation,
-            generated_answer="知识库中没有足够可靠的信息。",
+            generated_answer="Knowledge Base中没有足够可靠的信息。",
             judge_reason="正确拒答",
             judge=observation.judge.model_dump(mode="json"),
             retrieved_identities=[],
@@ -337,7 +337,7 @@ class _SuccessfulRuntime:
         )
         return RagEvaluationCaseExecution(
             observation=observation,
-            generated_answer="知识库中没有足够可靠的信息。",
+            generated_answer="Knowledge Base中没有足够可靠的信息。",
             judge_reason="拒答与证据状态一致",
             judge={**judge.model_dump(mode="json"), "reason": "拒答与证据状态一致"},
             retrieved_identities=[],

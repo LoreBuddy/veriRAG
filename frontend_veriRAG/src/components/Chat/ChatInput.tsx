@@ -40,7 +40,7 @@ export default function ChatInput({ caps, hasMessages, input, onInputChange, sen
             {selectedMode === 'knowledge-base' && (
                 <ModeBanner
                     icon="fa-solid fa-book-open"
-                    text="知识库问答 · 检索私有知识"
+                    text="Knowledge Base问答 · 检索私有知识"
                     actionLabel="切回智能对话"
                     actionAriaLabel="切回智能对话"
                     onAction={backToChat}

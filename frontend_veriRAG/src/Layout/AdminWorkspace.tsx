@@ -5,13 +5,13 @@ const CapabilityAdminPage = lazy(() => import('@/components/Capabilities/Capabil
 const KnowledgeBasePage = lazy(() => import('@/components/Documents/KnowledgeBasePage'));
 const ModelCenterPage = lazy(() => import('@/components/Models/ModelCenterPage'));
 // NOTE: path kept exactly as in the original ('too' looks like a typo for 'tools').
-const EvaluationsPage = lazy(() => import('@/too/admin/EvaluationsPage'));
+const EvaluationsPage = lazy(() => import('@/pages/EvaluationsPage'));
 
 const PAGE_META: Record<AdminNav, { hostClass: string; loading: string }> = {
     capabilities: { hostClass: 'capability-admin-host', loading: '正在加载能力管理…' },
-    settings: { hostClass: 'knowledge-base-host', loading: '正在加载知识库…' },
-    models: { hostClass: 'model-center-host', loading: '正在加载模型中心…' },
-    evaluations: { hostClass: 'evaluation-host', loading: '正在加载 RAG 评估…' },
+    settings: { hostClass: 'knowledge-base-host', loading: '正在加载Knowledge Base…' },
+    models: { hostClass: 'model-center-host', loading: '正在加载LLM Models…' },
+    evaluations: { hostClass: 'evaluation-host', loading: '正在加载 Evaluation…' },
 };
 
 interface AdminWorkspaceProps {

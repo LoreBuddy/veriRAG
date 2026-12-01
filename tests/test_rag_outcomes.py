@@ -28,7 +28,7 @@ class RagOutcomePresentationTests(unittest.TestCase):
         message = retrieval_user_message(result)
         self.assertIn("证据不足", message)
         self.assertIn("VECTOR_STORE_UNAVAILABLE", message)
-        self.assertNotIn("知识库中没有找到", message)
+        self.assertNotIn("Knowledge Base中没有找到", message)
         self.assertIsNone(_resume_answer_prompt(result, "补充"))
 
     def test_partial_docs_add_coverage_constraints_to_resume_prompt(self):

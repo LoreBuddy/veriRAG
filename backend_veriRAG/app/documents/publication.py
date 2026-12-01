@@ -88,8 +88,8 @@ class DocumentPublicationConfig:
         return cls(
             tenant_id=os.getenv("DEFAULT_TENANT_ID", "default").strip() or "default",
             knowledge_base_name=(
-                os.getenv("DEFAULT_KNOWLEDGE_BASE_NAME", "默认知识库").strip()
-                or "默认知识库"
+                os.getenv("DEFAULT_KNOWLEDGE_BASE_NAME", "默认Knowledge Base").strip()
+                or "默认Knowledge Base"
             ),
             parser_version=(
                 os.getenv("DOCUMENT_PARSER_VERSION", "document-loader-v2").strip()

@@ -73,7 +73,7 @@ class RagEvaluationRepository:
         except ValidationError as exc:
             raise AppError(
                 "RAG_EVALUATION_DATASET_INVALID",
-                "持久化 RAG 评估数据集无效",
+                "持久化 Evaluation数据集无效",
                 status_code=409,
                 category="evaluation",
                 stage="dataset",
@@ -81,7 +81,7 @@ class RagEvaluationRepository:
         if dataset_fingerprint(dataset) != row.fingerprint:
             raise AppError(
                 "RAG_EVALUATION_DATASET_INVALID",
-                "RAG 评估数据集 fingerprint 不匹配",
+                "Evaluation数据集 fingerprint 不匹配",
                 status_code=409,
                 category="evaluation",
                 stage="dataset",
@@ -275,7 +275,7 @@ class RagEvaluationRepository:
             if result is None:
                 raise AppError(
                     ErrorCode.NOT_FOUND,
-                    "RAG 评估数据集不存在",
+                    "Evaluation数据集不存在",
                     status_code=404,
                     category="evaluation",
                     stage="dataset",
@@ -306,7 +306,7 @@ class RagEvaluationRepository:
                 if dataset is None:
                     raise AppError(
                         ErrorCode.NOT_FOUND,
-                        "RAG 评估数据集不存在",
+                        "Evaluation数据集不存在",
                         status_code=404,
                         category="evaluation",
                         stage="dataset",

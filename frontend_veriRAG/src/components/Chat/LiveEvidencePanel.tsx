@@ -167,7 +167,7 @@ function fallbackTimeline(
     const output = trace.retrieved_chunks?.length;
     steps.push({
       key: 'retrieve',
-      title: trace.retrieval_mode || '知识库检索',
+      title: trace.retrieval_mode || 'Knowledge Base检索',
       detail:
         trace.recall_count != null && output !== undefined
           ? `${trace.recall_count} → ${output} 个片段`
@@ -494,7 +494,7 @@ export default function LiveEvidencePanel({
               <i className="fa-solid fa-route" aria-hidden="true" />
               <span>
                 {trace?.tool_used === false
-                  ? '本次为直接回答，未调用知识库。'
+                  ? '本次为直接回答，未调用Knowledge Base。'
                   : isRunning
                     ? '正在等待可引用证据。'
                     : '本次回答没有可用的引用来源。'}

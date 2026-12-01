@@ -110,4 +110,4 @@ def test_repository_start_script_exposes_the_unified_launcher() -> None:
     )
 
     assert completed.returncode == 0, completed.stderr
-    assert "同时启动 SuperMew API、索引 worker 与 RAG 评估 worker" in completed.stdout
+    assert "同时启动 SuperMew API、索引 worker 与 Evaluation worker" in completed.stdout

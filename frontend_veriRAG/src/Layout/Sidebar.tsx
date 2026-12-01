@@ -20,10 +20,10 @@ interface SidebarProps {
 }
 
 const ADMIN_NAV: { nav: AdminNav; icon: string; label: string; ariaLabel?: string }[] = [
-    { nav: 'settings', icon: 'fa-regular fa-bookmark', label: 'Knowledge Base', ariaLabel: '知识库' },
-    { nav: 'models', icon: 'fa-solid fa-microchip', label: '模型中心' },
+    { nav: 'settings', icon: 'fa-regular fa-bookmark', label: 'Knowledge Base', ariaLabel: 'Knowledge Base' },
+    { nav: 'models', icon: 'fa-solid fa-microchip', label: 'LLM Models' },
     { nav: 'capabilities', icon: 'fa-solid fa-puzzle-piece', label: 'Skill / Tool' },
-    { nav: 'evaluations', icon: 'fa-solid fa-flask-vial', label: 'RAG 评估' },
+    { nav: 'evaluations', icon: 'fa-solid fa-flask-vial', label: 'Evaluation' },
 ];
 
 const RECENT_LIMIT = 8;
@@ -53,15 +53,15 @@ export default function Sidebar({
                 </div>
             </div>
 
-            <div className="workspace-switcher">
+            {/* <div className="workspace-switcher">
                 <span className="workspace-orb" aria-hidden="true" />
                 <span className="workspace-copy">
-                    <strong>SuperMew 知识空间</strong>
+                    <strong>veri Knowledge Base</strong>
                     <small>{session ? `${threads.length} 个对话 · 私有` : '登录后连接私有知识'}</small>
                 </span>
                 <i className="fa-solid fa-chevron-down" aria-hidden="true" />
             </div>
-
+ */}
             <nav className="sidebar-nav" aria-label="主导航">
                 <NavButton icon="fa-regular fa-message" label="智能对话" onClick={() => onNavigate('chat')} />
                 <NavButton

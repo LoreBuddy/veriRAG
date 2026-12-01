@@ -630,7 +630,7 @@ class MilvusStore:
         document_version_id: str,
         index_version: str | None = None,
     ) -> int:
-        """只删除一个租户、知识库、文档和版本的候选向量。"""
+        """只删除一个租户、Knowledge Base、文档和版本的候选向量。"""
 
         result = self.delete(
             version_scope_filter(

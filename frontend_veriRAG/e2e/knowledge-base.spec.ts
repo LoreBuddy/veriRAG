@@ -200,11 +200,11 @@ test('admin can upload, inspect, search, and delete a knowledge document', async
   });
 
   await page.goto('/');
-  await expect(page.getByRole('button', { name: '知识库', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '知识库', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Knowledge Base', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Knowledge Base', exact: true }).click();
   await expect(page.getByRole('heading', { name: '全部文档' })).toBeVisible();
   await expect(page.getByText('Indexing Worker 尚未就绪', { exact: false })).toBeVisible();
-  await expect(page.getByText('知识库还是空的')).toBeVisible();
+  await expect(page.getByText('Knowledge Base还是空的')).toBeVisible();
 
   await page.locator('input[type="file"]').setInputFiles({
     name: document.filename,
@@ -217,16 +217,16 @@ test('admin can upload, inspect, search, and delete a knowledge document', async
   await expect.poll(() => uploadStarted).toBe(true);
   await expect(page.getByText('已原子发布 v1')).toBeVisible();
   await expect(page.locator('.document-chunks')).toHaveText('7');
-  await page.getByRole('searchbox', { name: '搜索知识库文档' }).fill('missing');
+  await page.getByRole('searchbox', { name: '搜索Knowledge Base文档' }).fill('missing');
   await expect(page.getByText('没有匹配的文档')).toBeVisible();
-  await page.getByRole('searchbox', { name: '搜索知识库文档' }).fill('guide');
+  await page.getByRole('searchbox', { name: '搜索Knowledge Base文档' }).fill('guide');
   await expect(page.getByText('guide.pdf')).toBeVisible();
-  await page.getByRole('searchbox', { name: '搜索知识库文档' }).fill('');
+  await page.getByRole('searchbox', { name: '搜索Knowledge Base文档' }).fill('');
 
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: '删除文档 guide.pdf' }).click();
   await expect.poll(() => deleteStarted).toBe(true);
-  await expect(page.getByText('知识库还是空的')).toBeVisible();
+  await expect(page.getByText('Knowledge Base还是空的')).toBeVisible();
 });
 
 test('knowledge base content scrolls within the page viewport', async ({ page }) => {
@@ -283,7 +283,7 @@ test('knowledge base content scrolls within the page viewport', async ({ page })
   });
 
   await page.goto('/');
-  await page.getByRole('button', { name: '知识库', exact: true }).click();
+  await page.getByRole('button', { name: 'Knowledge Base', exact: true }).click();
   const panel = page.locator('.settings-panel');
   await expect(page.getByText('guide-23.pdf')).toBeVisible();
   await expect.poll(() => panel.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(

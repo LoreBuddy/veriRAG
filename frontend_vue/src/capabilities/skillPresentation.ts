@@ -9,8 +9,8 @@ interface SkillPresentation {
 
 const presentations: Record<string, SkillPresentation> = {
   'knowledge-base': {
-    label: '知识库问答',
-    compactLabel: '知识库',
+    label: 'Knowledge Base问答',
+    compactLabel: 'Knowledge Base',
     summary: '根据已上传文档和引用证据回答',
     icon: 'fa-regular fa-bookmark',
   },

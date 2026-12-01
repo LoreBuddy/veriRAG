@@ -16,7 +16,7 @@ const ROLES: Array<{ key: ModelRole; label: string; description: string }> = [
   { key: 'answer', label: 'Answer', description: '生成面向用户的流式回答。' },
   { key: 'fast', label: 'Fast', description: '负责快速分类与结构化分析。' },
   { key: 'grader', label: 'Grader', description: '评估检索证据与回答条件。' },
-  { key: 'evaluator', label: 'Evaluator', description: '运行离线 RAG 评估。' },
+  { key: 'evaluator', label: 'Evaluator', description: '运行离线 Evaluation。' },
 ];
 
 const EMPTY_PROFILE: ModelProfilePayload = {
@@ -116,7 +116,7 @@ export default function ModelCenterPage() {
       <header className="model-center-header">
         <div>
           <span className="panel-eyebrow">Model control plane</span>
-          <h1>模型中心</h1>
+          <h1>LLM Models</h1>
           <p>管理模型配置，并为新 Run 分配 Answer、Fast、Grader 与 Evaluator。</p>
         </div>
         <div className="model-center-actions">

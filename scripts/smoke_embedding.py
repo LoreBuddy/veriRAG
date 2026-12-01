@@ -86,13 +86,13 @@ def main() -> None:
     bridge.start()
     try:
         query = service.embed_query(
-            "如何验证知识库检索的查询向量？",
+            "如何验证Knowledge Base检索的查询向量？",
             scope=scope,
             deadline=deadline,
         )
         documents = service.embed_documents(
             [
-                "查询向量用于在知识库中召回相关证据。",
+                "查询向量用于在Knowledge Base中召回相关证据。",
                 "文档向量必须与查询向量保持相同维度。",
             ],
             scope=scope,

@@ -95,7 +95,7 @@ def partial_evidence_instruction(result: Mapping) -> str:
     suffix = "；" + "；".join(details) if details else ""
     return (
         "检索证据只覆盖了问题的一部分。只能回答已有证据支持的部分，"
-        f"并必须明确披露未覆盖范围，不能声称知识库没有答案{suffix}。"
+        f"并必须明确披露未覆盖范围，不能声称Knowledge Base没有答案{suffix}。"
     )
 
 
@@ -104,7 +104,7 @@ def retrieval_user_message(result: Mapping) -> str | None:
         return None
     outcome = outcome_for_result(result)
     if outcome == RetrievalOutcome.NO_KNOWLEDGE:
-        return "知识库中没有找到可靠的相关信息，暂时无法基于知识库回答这个问题。"
+        return "Knowledge Base中没有找到可靠的相关信息，暂时无法基于Knowledge Base回答这个问题。"
     if outcome == RetrievalOutcome.INSUFFICIENT_EVIDENCE:
         instruction = partial_evidence_instruction(result)
         return "当前证据不足以可靠回答这个问题。" + instruction

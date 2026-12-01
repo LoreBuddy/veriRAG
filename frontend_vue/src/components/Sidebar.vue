@@ -13,7 +13,7 @@
     <div class="workspace-switcher">
       <span class="workspace-orb" aria-hidden="true"></span>
       <span class="workspace-copy">
-        <strong>SuperMew 知识空间</strong>
+        <strong>veri Knowledge Base</strong>
         <small>{{ workspaceMeta }}</small>
       </span>
       <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
@@ -56,21 +56,21 @@
         v-if="authStore.isAdmin"
         type="button"
         :class="['nav-btn', { active: chatStore.activeNav === 'settings' }]"
-        aria-label="知识库"
+        aria-label="Knowledge Base"
         @click="onSettings"
       >
         <i class="fa-regular fa-bookmark"></i>
-        <span>知识库</span>
+        <span>Knowledge Base</span>
       </button>
       <button
         v-if="authStore.isAdmin"
         type="button"
         :class="['nav-btn', { active: chatStore.activeNav === 'models' }]"
-        aria-label="模型中心"
+        aria-label="LLM Models"
         @click="onModels"
       >
         <i class="fa-solid fa-microchip"></i>
-        <span>模型中心</span>
+        <span>LLM Models</span>
       </button>
       <button
         v-if="authStore.isAdmin"
@@ -86,11 +86,11 @@
         v-if="authStore.isAdmin"
         type="button"
         :class="['nav-btn', { active: chatStore.activeNav === 'evaluations' }]"
-        aria-label="RAG 评估"
+        aria-label="Evaluation"
         @click="onEvaluations"
       >
         <i class="fa-solid fa-flask-vial"></i>
-        <span>RAG 评估</span>
+        <span>Evaluation</span>
       </button>
     </nav>
 
@@ -253,7 +253,7 @@ const onSettings = () => {
 
 const onModels = () => {
   if (!authStore.isAdmin) {
-    alert('仅管理员可访问模型中心');
+    alert('仅管理员可访问LLM Models');
     return;
   }
   chatStore.activeNav = 'models';
@@ -272,7 +272,7 @@ const onCapabilitiesAdmin = () => {
 
 const onEvaluations = () => {
   if (!authStore.isAdmin) {
-    alert('仅管理员可访问 RAG 评估');
+    alert('仅管理员可访问 Evaluation');
     return;
   }
   chatStore.activeNav = 'evaluations';

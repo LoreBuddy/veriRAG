@@ -486,7 +486,7 @@ REWRITE_PROMPT = (
     "选择规则：\n"
     "- step_back：原问题过于具体，包含实体名、型号、时间、条件或细节，"
     "需要提升到更概括的概念、机制或原理后再检索。\n"
-    "- hyde：原问题模糊、概念性强、缺少知识库常用术语，"
+    "- hyde：原问题模糊、概念性强、缺少Knowledge Base常用术语，"
     "适合先生成一段可能的答案式文档，再用这段文档检索真实证据。\n\n"
     "约束：\n"
     "- method=step_back 时，只填写 step_back_question，hyde_document 必须留空。\n"

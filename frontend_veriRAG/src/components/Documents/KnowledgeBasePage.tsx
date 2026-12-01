@@ -634,7 +634,7 @@ export default function KnowledgeBasePage() {
       const failures = [...initialResults, ...deleteResults]
         .filter((result): result is PromiseRejectedResult => result.status === 'rejected')
         .map((result) => publicErrorMessage(result.reason));
-      if (failures.length) setWorkspaceNotice(`知识库同步失败：${failures.join('；')}`);
+      if (failures.length) setWorkspaceNotice(`Knowledge Base同步失败：${failures.join('；')}`);
     } finally {
       if (lifecycleRef.current === generation) setDocumentsLoading(false);
     }
@@ -790,7 +790,7 @@ export default function KnowledgeBasePage() {
       <header className="settings-header">
         <div>
           <span className="panel-eyebrow">Mew memory</span>
-          <h1>知识库</h1>
+          <h1>Knowledge Base</h1>
           <p>管理喵喵可以检索的文档、索引与数据源。</p>
         </div>
         <button
@@ -822,7 +822,7 @@ export default function KnowledgeBasePage() {
         </p>
       )} */}
 
-      <section className="settings-stats" aria-label="知识库概况">
+      <section className="settings-stats" aria-label="Knowledge Base概况">
         <article>
           <span>文档总数</span>
           <strong>{documents.length}</strong>
@@ -863,7 +863,7 @@ export default function KnowledgeBasePage() {
               <input
                 type="search"
                 placeholder="搜索文档名称…"
-                aria-label="搜索知识库文档"
+                aria-label="搜索Knowledge Base文档"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
               />
@@ -882,7 +882,7 @@ export default function KnowledgeBasePage() {
               <span className="loading-orb">
                 <i className="fa-solid fa-spinner fa-spin" />
               </span>
-              <strong>正在同步知识库</strong>
+              <strong>正在同步Knowledge Base</strong>
               <p>正在读取 Document Catalog 与当前版本统计。</p>
             </div>
           ) : filteredDocuments.length === 0 ? (
@@ -899,7 +899,7 @@ export default function KnowledgeBasePage() {
                   <i className="fa-solid fa-magnifying-glass" />
                 </span>
               )}
-              <h3>{searchQuery ? '没有匹配的文档' : '知识库还是空的'}</h3>
+              <h3>{searchQuery ? '没有匹配的文档' : 'Knowledge Base还是空的'}</h3>
               <p>{searchQuery ? '换一个关键词试试。' : '从右侧上传第一份资料，让喵喵开始学习。'}</p>
             </div>
           ) : (

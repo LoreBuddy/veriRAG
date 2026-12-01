@@ -8,10 +8,10 @@ import { useThreadStore } from '@/stores/thread-store';
 import { useUiStore } from '@/stores/ui-store';
 
 const ADMIN_NAV = [
-    { to: '/knowledge', label: '知识库', icon: 'fa-regular fa-bookmark', ariaLabel: '知识库' },
-    { to: '/models', label: '模型中心', icon: 'fa-solid fa-microchip' },
+    { to: '/knowledge', label: 'Knowledge Base', icon: 'fa-regular fa-bookmark', ariaLabel: 'Knowledge Base' },
+    { to: '/models', label: 'LLM Models', icon: 'fa-solid fa-microchip' },
     { to: '/capabilities', label: 'Skill / Tool', icon: 'fa-solid fa-puzzle-piece' },
-    { to: '/evaluations', label: 'RAG 评估', icon: 'fa-solid fa-flask-vial' },
+    { to: '/evaluations', label: 'Evaluation', icon: 'fa-solid fa-flask-vial' },
 ] as const;
 
 export default function Sidebar() {

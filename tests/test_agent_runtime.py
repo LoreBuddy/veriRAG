@@ -526,7 +526,7 @@ class RuntimeMiddlewareTests(unittest.TestCase):
 
     def test_context_packing_preserves_tool_call_bundle_and_truncates_cjk(self):
         messages = [
-            HumanMessage(content="请查询知识库"),
+            HumanMessage(content="请查询Knowledge Base"),
             AIMessage(
                 content="",
                 tool_calls=[

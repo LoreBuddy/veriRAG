@@ -683,7 +683,7 @@ class DocumentCatalog:
         if not row:
             raise AppError(
                 ErrorCode.NOT_FOUND,
-                "知识库不存在",
+                "Knowledge Base不存在",
                 status_code=404,
             )
         return row
@@ -726,7 +726,7 @@ class DocumentCatalog:
         if len(rows) > 1:
             raise AppError(
                 ErrorCode.CONFLICT,
-                "canonical_name 在多个知识库中不唯一，请指定 knowledge_base_id",
+                "canonical_name 在多个Knowledge Base中不唯一，请指定 knowledge_base_id",
                 status_code=409,
             )
         return rows[0] if rows else None
@@ -889,7 +889,7 @@ class DocumentCatalog:
                         if row.owner_id != owner_id:
                             raise AppError(
                                 ErrorCode.PERMISSION_DENIED,
-                                "无权使用该知识库",
+                                "无权使用该Knowledge Base",
                                 status_code=403,
                             )
                         return self._knowledge_base_record(row)
@@ -910,7 +910,7 @@ class DocumentCatalog:
                     continue
                 raise AppError(
                     ErrorCode.CONFLICT,
-                    "知识库并发创建冲突，请重试",
+                    "Knowledge Base并发创建冲突，请重试",
                     status_code=409,
                     retryable=True,
                 ) from exc

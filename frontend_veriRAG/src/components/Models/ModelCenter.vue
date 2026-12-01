@@ -3,7 +3,7 @@
     <header class="workspace-header">
       <div>
         <span class="panel-eyebrow">Model control plane</span>
-        <h1>模型中心</h1>
+        <h1>LLM Models</h1>
         <p>
           集中创建 OpenAI-compatible Model Profile，并为新 Run 分配 Answer、Fast、Grader 与
           Evaluator。
