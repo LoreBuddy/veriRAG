@@ -53,7 +53,7 @@ export default function Sidebar({
                 </div>
             </div>
 
-            {/* <div className="workspace-switcher">
+            <div className="workspace-switcher">
                 <span className="workspace-orb" aria-hidden="true" />
                 <span className="workspace-copy">
                     <strong>veri Knowledge Base</strong>
@@ -61,7 +61,7 @@ export default function Sidebar({
                 </span>
                 <i className="fa-solid fa-chevron-down" aria-hidden="true" />
             </div>
- */}
+
             <nav className="sidebar-nav" aria-label="Navigation">
                 <NavButton icon="fa-regular fa-message" label="Smart Chat" onClick={() => onNavigate('chat')} />
                 <NavButton
@@ -86,7 +86,7 @@ export default function Sidebar({
 
             {session && (
                 <>
-                    <div className="sidebar-section-label">最近对话</div>
+                    <div className="sidebar-section-label">Recent</div>
                     <div className="sidebar-recents">
                         {threads.slice(0, RECENT_LIMIT).map((thread) => (
                             <button
