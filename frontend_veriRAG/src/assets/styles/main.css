@@ -434,7 +434,7 @@ html[data-theme='light'] .workspace-switcher {
   position: relative;
   display: flex;
   width: 100%;
-  min-height: 42px;
+  min-height: 32px;
   align-items: center;
   gap: 11px;
   padding: 10px 11px;
@@ -470,8 +470,8 @@ html[data-theme='light'] .workspace-switcher {
 }
 
 .nav-btn > span {
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 11px;
+  font-weight: 400;
 }
 
 .nav-count {
