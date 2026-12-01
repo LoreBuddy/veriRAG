@@ -1,17 +1,18 @@
 import { lazy, Suspense } from 'react';
 import type { AdminNav } from '@/types/app';
 
-const CapabilityAdminPage = lazy(() => import('@/components/Capabilities/CapabilityAdminPage'));
-const KnowledgeBasePage = lazy(() => import('@/components/Documents/KnowledgeBasePage'));
-const ModelCenterPage = lazy(() => import('@/components/Models/ModelCenterPage'));
-// NOTE: path kept exactly as in the original ('too' looks like a typo for 'tools').
+const CapabilityAdminPage = lazy(() => import('@/pages/CapabilityAdminPage'));
+const KnowledgeBasePage = lazy(() => import('@/pages/KnowledgeBasePage'));
+const ModelCenterPage = lazy(() => import('@/pages/ModelCenterPage'));
 const EvaluationsPage = lazy(() => import('@/pages/EvaluationsPage'));
+const LearningPage = lazy(() => import('@/pages/LearningPage'));
 
 const PAGE_META: Record<AdminNav, { hostClass: string; loading: string }> = {
-    capabilities: { hostClass: 'capability-admin-host', loading: '正在加载能力管理…' },
-    settings: { hostClass: 'knowledge-base-host', loading: '正在加载Knowledge Base…' },
-    models: { hostClass: 'model-center-host', loading: '正在加载LLM Models…' },
-    evaluations: { hostClass: 'evaluation-host', loading: '正在加载 Evaluation…' },
+    capabilities: { hostClass: 'capability-admin-host', loading: 'Loading Abilities…' },
+    settings: { hostClass: 'knowledge-base-host', loading: 'Loading Knowledge Base…' },
+    models: { hostClass: 'model-center-host', loading: 'Loading LLM Models…' },
+    evaluations: { hostClass: 'evaluation-host', loading: 'Loading Evaluation…' },
+    learning: { hostClass: 'learning-host', loading: 'Loading Learning…' },
 };
 
 interface AdminWorkspaceProps {
@@ -33,6 +34,7 @@ export default function AdminWorkspace({ nav, username, onWebResearchUpdated }: 
                 {nav === 'settings' && <KnowledgeBasePage key={username} />}
                 {nav === 'models' && <ModelCenterPage key={username} />}
                 {nav === 'evaluations' && <EvaluationsPage key={username} />}
+                {nav === 'learning' && <LearningPage key={username} />}
             </Suspense>
         </section>
     );

@@ -71,7 +71,7 @@
                 chatStore.isLoadingOlderMessages ? 'fa-spinner fa-spin' : 'fa-clock-rotate-left'
               "
             ></i>
-            {{ chatStore.isLoadingOlderMessages ? '正在加载' : '加载更早消息' }}
+            {{ chatStore.isLoadingOlderMessages ? 'Loading ' : '加载更早消息' }}
           </button>
         </div>
 
@@ -128,7 +128,7 @@ const threadTitle = computed(() => {
 const generationStatus = computed(() => {
   if (chatStore.isCreatingThread) return '正在创建对话';
   if (chatStore.loadingThreadId && chatStore.loadingThreadId === chatStore.threadId) {
-    return '正在加载对话';
+    return 'Loading 对话';
   }
   if (chatStore.isResumingHitl) return '正在提交补充';
   if (chatStore.currentTransportStatus === 'reconnecting') return '连接恢复中';

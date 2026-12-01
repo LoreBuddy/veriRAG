@@ -1292,22 +1292,22 @@ export default function App() {
                             }}
                         >
                             {nav === 'capabilities' ? (
-                                <Suspense fallback={<div role="status">正在加载能力管理…</div>}>
+                                <Suspense fallback={<div role="status">Loading 能力管理…</div>}>
                                     <CapabilityAdminPage
                                         key={session?.username}
                                         onWebResearchUpdated={refreshWebResearchCapability}
                                     />
                                 </Suspense>
                             ) : nav === 'settings' ? (
-                                <Suspense fallback={<div role="status">正在加载Knowledge Base…</div>}>
+                                <Suspense fallback={<div role="status">Loading Knowledge Base…</div>}>
                                     <KnowledgeBasePage key={session?.username} />
                                 </Suspense>
                             ) : nav === 'models' ? (
-                                <Suspense fallback={<div role="status">正在加载LLM Models…</div>}>
+                                <Suspense fallback={<div role="status">Loading LLM Models…</div>}>
                                     <ModelCenterPage key={session?.username} />
                                 </Suspense>
                             ) : nav === 'evaluations' ? (
-                                <Suspense fallback={<div role="status">正在加载 Evaluation…</div>}>
+                                <Suspense fallback={<div role="status">Loading  Evaluation…</div>}>
                                     <EvaluationsPage key={session?.username} />
                                 </Suspense>
                             ) : (
