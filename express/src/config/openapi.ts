@@ -53,5 +53,7 @@ registry.registerPath({
 export const openapiSpec = new OpenApiGeneratorV3(registry.definitions).generateDocument({
     openapi: "3.0.3",
     info: { title: "veriWiki API", version: "1.0.0" },
-    servers: [{ url: "http://localhost:3000" }],
+    servers: [{
+        url: process.env.API_BASE_URL || "http://localhost:3000"
+    }],
 });
