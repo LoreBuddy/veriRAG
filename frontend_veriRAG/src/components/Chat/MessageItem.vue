@@ -9,7 +9,7 @@
 
     <div class="message-column">
       <div v-if="!msg.isUser" class="message-author">
-        <span>喵喵助手</span>
+        <span>veriRAG</span>
         <small v-if="msg.skillName" class="message-skill-badge">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
           {{ skillCompactName(msg.skillName) }}

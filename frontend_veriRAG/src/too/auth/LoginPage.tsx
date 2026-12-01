@@ -49,7 +49,7 @@ export default function LoginPage() {
                     </span>
                     <div>
                         <span className="auth-eyebrow">{isLogin ? 'Welcome back' : 'Create account'}</span>
-                        <h1>{isLogin ? '登录喵喵助手' : '注册喵喵助手'}</h1>
+                        <h1>{isLogin ? '登录veriRAG' : '注册veriRAG'}</h1>
                     </div>
                 </div>
                 <p className="auth-description">

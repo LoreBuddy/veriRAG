@@ -628,7 +628,7 @@ export default function App() {
                             <img src={superMewMark} className="brand-mark-image" alt="" />
                         </div>
                         <div className="brand-copy">
-                            <h1>喵喵助手</h1>
+                            <h1>veriRAG</h1>
                             <span>Knowledge Copilot</span>
                         </div>
                     </div>
@@ -887,7 +887,7 @@ export default function App() {
                                         <span className="auth-eyebrow">
                                             {authMode === 'login' ? 'Welcome back' : 'Create account'}
                                         </span>
-                                        <h1>{authMode === 'login' ? '登录喵喵助手' : '注册喵喵助手'}</h1>
+                                        <h1>{authMode === 'login' ? '登录veriRAG' : '注册veriRAG'}</h1>
                                     </div>
                                 </div>
                                 <p className="auth-description">

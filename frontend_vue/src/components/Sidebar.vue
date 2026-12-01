@@ -5,7 +5,7 @@
         <img :src="superMewMark" class="brand-mark-image" alt="" />
       </div>
       <div class="brand-copy">
-        <h1>喵喵助手</h1>
+        <h1>veriRAG</h1>
         <span>Knowledge Copilot</span>
       </div>
     </div>

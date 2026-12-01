@@ -637,12 +637,10 @@ def grade_documents_node(state: RAGState) -> RAGState:
     _emit(state, "📊", "正在评估证据质量...")
     docs = state.get("docs") or []
     grader_evidence = None
-    if not docs:
-        grade = _grade_for_no_docs()
+    if not docs:        grade = _grade_for_no_docs()
     else:
         grader = _get_grader_model(state)
-        if not grader:
-            raise RuntimeError("Grader model is required for evidence grading")
+        if not grader:            raise RuntimeError("Grader model is required for evidence grading")
         grader_provider, grader_timeout = _model_call_settings(
             state,
             ModelRole.GRADER,

@@ -78,16 +78,16 @@ test('renders the unauthenticated application shell and registration mode', asyn
   });
   await page.goto('/');
 
-  await expect(page).toHaveTitle('喵喵助手 · Knowledge Copilot');
+  await expect(page).toHaveTitle('veriRAG · Knowledge Copilot');
   await expect(page.getByRole('status')).toContainText('正在恢复登录状态');
-  await expect(page.getByRole('heading', { name: '登录喵喵助手' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: '登录veriRAG' })).toBeHidden();
   releaseRefresh();
-  await expect(page.getByRole('heading', { name: '登录喵喵助手' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '登录veriRAG' })).toBeVisible();
   await expect(page.getByLabel('用户名')).toBeEditable();
   await expect(page.getByLabel('密码')).toBeEditable();
 
   await page.getByRole('button', { name: '还没有账号？创建一个' }).click();
-  await expect(page.getByRole('heading', { name: '注册喵喵助手' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '注册veriRAG' })).toBeVisible();
   await expect(page.getByLabel('账号角色')).toBeVisible();
 });
 
@@ -209,7 +209,7 @@ test('silently restores an HttpOnly refresh session without rendering the login 
   await page.goto('/');
 
   await expect(page.getByPlaceholder(/和喵喵说点什么/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: '登录喵喵助手' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: '登录veriRAG' })).toBeHidden();
   await expect(page.getByText('restored-user')).toBeVisible();
   await expect.poll(() => threadAuthorization).toBe('Bearer restored-token');
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['supermew-theme']);
@@ -296,12 +296,12 @@ test('keeps a failed logout locally revoked across a page reload', async ({ page
   await page.goto('/');
   await expect(page.getByText('restored-user')).toBeVisible();
   await page.getByRole('button', { name: '退出登录' }).click();
-  await expect(page.getByRole('heading', { name: '登录喵喵助手' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '登录veriRAG' })).toBeVisible();
   await expect.poll(() => logoutCalls).toBe(1);
 
   await page.reload();
 
-  await expect(page.getByRole('heading', { name: '登录喵喵助手' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '登录veriRAG' })).toBeVisible();
   await expect.poll(() => logoutCalls).toBe(2);
   expect(refreshCalls).toBe(1);
   expect(

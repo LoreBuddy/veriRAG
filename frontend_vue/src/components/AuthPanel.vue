@@ -32,7 +32,7 @@
           <span class="auth-eyebrow">{{
             authStore.authMode === 'login' ? 'Welcome back' : 'Create account'
           }}</span>
-          <h1>{{ authStore.authMode === 'login' ? '登录喵喵助手' : '注册喵喵助手' }}</h1>
+          <h1>{{ authStore.authMode === 'login' ? '登录veriRAG' : '注册veriRAG' }}</h1>
         </div>
       </div>
       <p class="auth-description">
