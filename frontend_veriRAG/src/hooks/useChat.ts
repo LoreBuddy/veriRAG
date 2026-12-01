@@ -161,7 +161,7 @@ export function useChat({
             runActiveDurationMs: projection?.activeDurationMs ?? message.runActiveDurationMs,
             runActiveStartedAt: projection?.activeStartedAt ?? message.runActiveStartedAt,
         });
-        const fetchAssistantMessage = async (threadIdToRead: string, messageId: string) => {
+        const fetchAssistantMessage = async (threadIdToRead: string, messageId: ThreadMessage['id']) => {
             const messagePage = await getThreadMessages(threadIdToRead, {
                 limit: MESSAGE_PAGE_LIMIT,
             });
