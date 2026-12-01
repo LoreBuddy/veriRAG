@@ -2,6 +2,7 @@
 import express, { type Express } from "express";
 import swaggerUi from "swagger-ui-express";
 
+
 import { wikiRouter } from "./routes/route_wiki.ts";
 import { errorHandler } from "./middleware/errorHandler.ts";
 import { openapiSpec } from "./config/openapi.ts";
