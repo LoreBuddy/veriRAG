@@ -24,6 +24,7 @@ const ADMIN_NAV: { nav: AdminNav; icon: string; label: string; ariaLabel?: strin
     { nav: 'models', icon: 'fa-solid fa-microchip', label: 'LLM Models' },
     { nav: 'capabilities', icon: 'fa-solid fa-puzzle-piece', label: 'Skill / Tool' },
     { nav: 'evaluations', icon: 'fa-solid fa-flask-vial', label: 'Evaluation' },
+    { nav: 'learning', icon: 'fa-solid fa-graduation-cap', label: 'Learning' },
 ];
 
 const RECENT_LIMIT = 8;
