@@ -1041,9 +1041,18 @@ function ArticleBody({ content }: { content: string }) {
 }
 
 function renderInline(text: string): ReactNode[] {
-    return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => {
+    return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)\s]+\)|https?:\/\/[^\s]+)/g).map((part, index) => {
         if (part.startsWith('**') && part.endsWith('**')) {
             return <strong key={index}>{part.slice(2, -2)}</strong>;
+        }
+        const markdownLink = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+        const href = markdownLink?.[2] ?? (/^https?:\/\/[^\s]+$/.test(part) ? part : null);
+        if (href) {
+            return (
+                <a key={index} href={href} target="_blank" rel="noopener noreferrer">
+                    {markdownLink?.[1] ?? part}
+                </a>
+            );
         }
         return part;
     });

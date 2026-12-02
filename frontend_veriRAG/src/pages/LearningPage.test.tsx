@@ -38,7 +38,15 @@ describe('LearningPage lazy hierarchy Loading ', () => {
                     node('topic-a', 'subcategory-a', 3, 'Topic A'),
                     node('topic-second', 'subcategory-a', 3, 'Topic Second'),
                 ],
-                '/nodes/topic-a/children': [node('article-a', 'topic-a', 4, 'Article A', 'Article content')],
+                '/nodes/topic-a/children': [
+                    node(
+                        'article-a',
+                        'topic-a',
+                        4,
+                        'Article A',
+                        'Article content\n\n[MCP tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)'
+                    ),
+                ],
                 '/nodes/topic-second/children': [
                     node('article-second', 'topic-second', 4, 'Existing article', 'Existing content'),
                 ],
@@ -138,6 +146,23 @@ describe('LearningPage lazy hierarchy Loading ', () => {
         expect(wikiGet.mock.calls.map(([url]) => url)).toContain('/nodes/subcategory-b/children');
         expect(wikiGet.mock.calls.map(([url]) => url)).toContain('/nodes/topic-b/children');
         expect(container.textContent).toContain('Article B');
+    });
+
+    it('renders article source links as safe external links', async () => {
+        await act(async () => {
+            root.render(<LearningPage />);
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        await act(async () => {
+            container.querySelector<HTMLButtonElement>('.learning-article-card')?.click();
+        });
+
+        const sourceLink = container.querySelector<HTMLAnchorElement>('.learning-article-body a');
+        expect(sourceLink?.textContent).toBe('MCP tools');
+        expect(sourceLink?.href).toBe('https://modelcontextprotocol.io/specification/2025-11-25/server/tools');
+        expect(sourceLink?.target).toBe('_blank');
+        expect(sourceLink?.rel).toBe('noopener noreferrer');
     });
 
     it('creates an article under the selected topic and adds it to the cached list', async () => {
