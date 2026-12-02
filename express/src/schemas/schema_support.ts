@@ -1,5 +1,5 @@
 import { z } from "@/config/zod.ts";
-import { SOURCE_STATES, TICKET_PRIORITIES, TICKET_STATUSES } from "@/models/model_support.ts";
+import { SOURCE_STATES, TICKET_PRIORITIES, TICKET_STATUSES } from "@/support/ticket_types.ts";
 
 export const ListSupportTicketsQuerySchema = z.object({
     page: z.coerce.number().int().min(1).default(1),
@@ -11,6 +11,15 @@ export const ListSupportTicketsQuerySchema = z.object({
 
 export const IdParamsSchema = z.object({
     id: z.string().min(1).max(100),
+});
+
+export const UpdateSupportTicketBodySchema = z.object({
+    title: z.string().trim().min(1).max(300).optional(),
+    description: z.string().trim().min(1).max(300).optional(),
+    priority: z.enum(TICKET_PRIORITIES).nullable().optional(),
+    status: z.enum(TICKET_STATUSES).optional(),
+}).strict().refine((value) => Object.keys(value).length > 0, {
+    message: "Provide at least one ticket field to update.",
 });
 
 export const SupportTicketSchema = z.object({
@@ -45,3 +54,4 @@ export const QueueSummarySchema = z.object({
 });
 
 export type ListSupportTicketsQuery = z.infer<typeof ListSupportTicketsQuerySchema>;
+export type UpdateSupportTicketBody = z.infer<typeof UpdateSupportTicketBodySchema>;

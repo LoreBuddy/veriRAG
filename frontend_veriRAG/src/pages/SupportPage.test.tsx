@@ -4,10 +4,10 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { apiGet } = vi.hoisted(() => ({ apiGet: vi.fn() }));
+const { apiGet, apiPatch } = vi.hoisted(() => ({ apiGet: vi.fn(), apiPatch: vi.fn() }));
 
 vi.mock('@/utils/wikiApi', () => ({
-    wikiApi: { get: apiGet },
+    wikiApi: { get: apiGet, patch: apiPatch },
 }));
 
 import SupportPage from './SupportPage';
@@ -66,6 +66,46 @@ describe('SupportPage', () => {
         vi.clearAllMocks();
     });
 
+    it('updates local ticket fields through the Support API', async () => {
+        apiPatch.mockResolvedValue({
+            data: { ...ticket('sdk-1-1'), title: 'Updated title', status: 'resolved' },
+        });
+        await act(async () => {
+            root.render(<SupportPage />);
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        const tokenInput = container.querySelector<HTMLInputElement>(
+            '[aria-label="Support API write token"]'
+        );
+        expect(tokenInput).not.toBeNull();
+        const valueSetter = Object.getOwnPropertyDescriptor(
+            HTMLInputElement.prototype,
+            'value'
+        )?.set;
+        await act(async () => {
+            if (tokenInput) {
+                valueSetter?.call(tokenInput, 'write-token');
+                tokenInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        });
+        await act(async () => {
+            container.querySelector<HTMLButtonElement>('[aria-label="Edit ticket"]')?.click();
+        });
+        await act(async () => {
+            const saveButton = Array.from(container.querySelectorAll<HTMLButtonElement>('button'))
+                .find((button) => button.textContent?.includes('Save changes'));
+            saveButton?.click();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        expect(apiPatch).toHaveBeenCalledWith(
+            '/support/tickets/sdk-1-1',
+            expect.objectContaining({ title: 'Issue sdk-1-1', status: 'open' }),
+            { headers: { Authorization: 'Bearer write-token' } }
+        );
+    });
+
     it('shows six pages of ten tickets and navigates to the requested page', async () => {
         await act(async () => {
             root.render(<SupportPage />);
@@ -99,6 +139,6 @@ describe('SupportPage', () => {
         expect(sourceLink?.href).toBe('https://github.com/modelcontextprotocol/typescript-sdk/issues/1');
         expect(sourceLink?.target).toBe('_blank');
         expect(sourceLink?.rel).toBe('noopener noreferrer');
-        expect(container.textContent).toContain('update_ticket_status');
+        expect(container.textContent).toContain('update_ticket');
     });
 });

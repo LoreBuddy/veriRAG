@@ -152,7 +152,11 @@
 
 .support-search input,
 .support-status-filter select,
-.support-status-form select {
+.support-status-form select,
+.support-write-token input,
+.support-edit-form input,
+.support-edit-form textarea,
+.support-edit-form select {
   min-height: 38px;
   border: 1px solid var(--line-strong);
   border-radius: 9px;
@@ -180,6 +184,69 @@
 .support-status-filter select {
   min-width: 132px;
   padding: 0 10px;
+}
+
+.support-write-token {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.support-write-token input {
+  width: min(360px, 100%);
+  min-height: 36px;
+  padding: 0 10px;
+}
+
+.support-edit-form {
+  display: grid;
+  gap: 13px;
+}
+
+.support-edit-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.support-edit-form input,
+.support-edit-form textarea,
+.support-edit-form select {
+  width: 100%;
+  padding: 8px 10px;
+}
+
+.support-edit-form textarea {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.support-edit-form input:focus,
+.support-edit-form textarea:focus,
+.support-edit-form select:focus {
+  outline: 2px solid var(--mint-strong);
+  outline-offset: 1px;
+}
+
+.support-edit-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.support-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.support-edit-form .support-error {
+  margin: 0;
 }
 
 .support-button {
@@ -520,6 +587,15 @@
     flex-wrap: wrap;
   }
 
+  .support-write-token {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .support-write-token input {
+    width: 100%;
+  }
+
   .support-search {
     flex-basis: 100%;
   }
@@ -537,6 +613,10 @@
   }
 
   .support-ticket-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .support-edit-fields {
     grid-template-columns: minmax(0, 1fr);
   }
 }

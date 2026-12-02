@@ -7,10 +7,14 @@ import {
 } from "@/schemas/schema_wiki.ts";
 import {
     ListSupportTicketsQuerySchema, SupportTicketSchema, SupportTicketPageSchema,
-    QueueSummarySchema,
+    QueueSummarySchema, UpdateSupportTicketBodySchema,
 } from "@/schemas/schema_support.ts";
 
 const registry = new OpenAPIRegistry();
+registry.registerComponent("securitySchemes", "SupportWriteToken", {
+    type: "http",
+    scheme: "bearer",
+});
 const json = <T extends z.ZodType>(schema: T, description: string) =>
     ({ description, content: { "application/json": { schema } } });
 const err = (d: string) => json(ErrorSchema, d);
@@ -69,6 +73,22 @@ registry.registerPath({
     method: "get", path: "/support/tickets/{id}", tags: ["Support"], summary: "Get a support ticket",
     request: { params: IdParamsSchema },
     responses: { 200: json(SupportTicketSchema, "Ticket details"), 404: err("Ticket not found") },
+});
+
+registry.registerPath({
+    method: "patch", path: "/support/tickets/{id}", tags: ["Support"], summary: "Update a local support ticket",
+    security: [{ SupportWriteToken: [] }],
+    request: {
+        params: IdParamsSchema,
+        body: { content: { "application/json": { schema: UpdateSupportTicketBodySchema } } },
+    },
+    responses: {
+        200: json(SupportTicketSchema, "Updated ticket"),
+        400: err("Invalid update"),
+        401: err("Invalid write token"),
+        404: err("Ticket not found"),
+        503: err("Ticket editing is not configured"),
+    },
 });
 
 export const openapiSpec = new OpenApiGeneratorV3(registry.definitions).generateDocument({

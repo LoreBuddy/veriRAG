@@ -2,9 +2,8 @@ import { HttpError } from "../errors.ts";
 import {
     SupportTicketModel,
     type SupportTicket,
-    type TicketPriority,
-    type TicketStatus,
 } from "../models/model_support.ts";
+import type { TicketPriority, TicketStatus, TicketUpdate } from "../support/ticket_types.ts";
 
 export interface TicketFilters {
     query?: string;
@@ -80,14 +79,18 @@ export async function getTicket(id: string) {
     return SupportTicketModel.findOne({ id }).select("-_id").lean();
 }
 
-export async function updateTicketStatus(id: string, status: TicketStatus) {
+export async function updateTicket(id: string, changes: TicketUpdate) {
     return SupportTicketModel.findOneAndUpdate(
         { id },
-        { $set: { status } },
+        { $set: changes },
         { new: true, runValidators: true }
     )
         .select("-_id")
         .lean();
+}
+
+export async function updateTicketStatus(id: string, status: TicketStatus) {
+    return updateTicket(id, { status });
 }
 
 export async function getQueueSummary() {

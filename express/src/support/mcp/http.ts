@@ -3,7 +3,7 @@ import {
     hostHeaderValidationResponse,
     requireBearerAuth,
 } from "@modelcontextprotocol/server";
-import { timingSafeEqual } from "node:crypto";
+import { matchesToken } from "../token.ts";
 import { createSupportMcpServer } from "./server.ts";
 
 const readToken = process.env.SUPPORT_MCP_READ_TOKEN;
@@ -13,12 +13,6 @@ if (!readToken || !writeToken || readToken === writeToken) {
     throw new Error(
         "Set distinct SUPPORT_MCP_READ_TOKEN and SUPPORT_MCP_WRITE_TOKEN values before starting the HTTP MCP server."
     );
-}
-
-function matchesToken(candidate: string, expected: string): boolean {
-    const candidateBytes = Buffer.from(candidate);
-    const expectedBytes = Buffer.from(expected);
-    return candidateBytes.length === expectedBytes.length && timingSafeEqual(candidateBytes, expectedBytes);
 }
 
 class InvalidSupportTokenError extends Error {}

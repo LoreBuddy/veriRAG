@@ -20,6 +20,8 @@ interface SupportTicket {
     updatedAt: string;
 }
 
+type TicketDraft = Pick<SupportTicket, 'title' | 'description' | 'priority' | 'status'>;
+
 interface TicketPage {
     tickets: SupportTicket[];
     total: number;
@@ -53,6 +55,15 @@ function statusLabel(status: TicketStatus): string {
     return status.replace('_', ' ');
 }
 
+function isTicketStatus(value: string): value is TicketStatus {
+    return value === 'open' || value === 'in_progress' || value === 'resolved';
+}
+
+function ticketPriority(value: string): TicketPriority {
+    if (value === 'low' || value === 'medium' || value === 'high') return value;
+    return null;
+}
+
 export default function SupportPage() {
     const [page, setPage] = useState(1);
     const [searchText, setSearchText] = useState('');
@@ -61,6 +72,12 @@ export default function SupportPage() {
     const [ticketPage, setTicketPage] = useState<TicketPage | null>(null);
     const [summary, setSummary] = useState(EMPTY_SUMMARY);
     const [selectedId, setSelectedId] = useState('');
+    const [writeToken, setWriteToken] = useState('');
+    const [draft, setDraft] = useState<TicketDraft | null>(null);
+    const [isEditing, setIsEditing] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [editError, setEditError] = useState('');
+    const [editMessage, setEditMessage] = useState('');
     const [isLoading, setIsLoading] = useState(true);
     const [reloadKey, setReloadKey] = useState(0);
     const [error, setError] = useState('');
@@ -112,6 +129,54 @@ export default function SupportPage() {
         setQuery(searchText.trim());
     }
 
+    function startEditing() {
+        if (!selectedTicket || !writeToken.trim()) return;
+        setDraft({
+            title: selectedTicket.title,
+            description: selectedTicket.description,
+            priority: selectedTicket.priority,
+            status: selectedTicket.status,
+        });
+        setEditError('');
+        setEditMessage('');
+        setIsEditing(true);
+    }
+
+    function cancelEditing() {
+        setIsEditing(false);
+        setDraft(null);
+        setEditError('');
+    }
+
+    async function saveTicket(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (!selectedTicket || !draft) return;
+        const token = writeToken.trim();
+        if (!token) {
+            setEditError('Enter the Support API write token before saving.');
+            return;
+        }
+
+        setIsSaving(true);
+        setEditError('');
+        setEditMessage('');
+        try {
+            await wikiApi.patch<SupportTicket>(
+                `/support/tickets/${encodeURIComponent(selectedTicket.id)}`,
+                draft,
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+            setIsEditing(false);
+            setDraft(null);
+            setEditMessage('Ticket updated locally.');
+            setReloadKey((current) => current + 1);
+        } catch (requestError: unknown) {
+            setEditError(errorMessage(requestError));
+        } finally {
+            setIsSaving(false);
+        }
+    }
+
     const pageCount = Math.max(ticketPage?.pageCount ?? 1, 1);
 
     return (
@@ -127,8 +192,11 @@ export default function SupportPage() {
                         type="button"
                         className="support-button"
                         aria-label="Refresh support data"
-                        disabled={isLoading}
-                        onClick={() => setReloadKey((current) => current + 1)}
+                        disabled={isLoading || isEditing || isSaving}
+                        onClick={() => {
+                            setEditMessage('');
+                            setReloadKey((current) => current + 1);
+                        }}
                     >
                         <i className="fa-solid fa-rotate" aria-hidden="true" />
                         Refresh
@@ -142,10 +210,22 @@ export default function SupportPage() {
             <div className="support-source-note">
                 <i className="fa-solid fa-circle-info" aria-hidden="true" />
                 <span>
-                    Real issues from the MCP TypeScript SDK and Inspector repositories. Status updates are local;
+                    Real issues from the MCP TypeScript SDK and Inspector repositories. Ticket edits are local;
                     source GitHub issues are unchanged.
                 </span>
             </div>
+
+            <label className="support-write-token">
+                <span>Support API write token</span>
+                <input
+                    type="password"
+                    aria-label="Support API write token"
+                    autoComplete="off"
+                    value={writeToken}
+                    onChange={(event) => setWriteToken(event.target.value)}
+                    placeholder="Required to edit tickets"
+                />
+            </label>
 
             <section className="support-stats" aria-label="Support queue summary">
                 <div className="support-stat">
@@ -177,6 +257,7 @@ export default function SupportPage() {
                     <input
                         value={searchText}
                         onChange={(event) => setSearchText(event.target.value)}
+                        disabled={isEditing || isSaving}
                         placeholder="Search issues or repositories"
                     />
                 </label>
@@ -184,6 +265,7 @@ export default function SupportPage() {
                     <span className="support-visually-hidden">Filter by status</span>
                     <select
                         value={statusFilter}
+                        disabled={isEditing || isSaving}
                         onChange={(event) => {
                             setStatusFilter(event.target.value);
                             setPage(1);
@@ -195,7 +277,11 @@ export default function SupportPage() {
                         <option value="resolved">Resolved</option>
                     </select>
                 </label>
-                <button type="submit" className="support-button support-button-primary">
+                <button
+                    type="submit"
+                    className="support-button support-button-primary"
+                    disabled={isEditing || isSaving}
+                >
                     Search
                 </button>
             </form>
@@ -230,7 +316,14 @@ export default function SupportPage() {
                                     type="button"
                                     className={`support-ticket-item${ticket.id === selectedId ? ' is-selected' : ''}`}
                                     aria-current={ticket.id === selectedId ? 'true' : undefined}
-                                    onClick={() => setSelectedId(ticket.id)}
+                                    disabled={isEditing || isSaving}
+                                    onClick={() => {
+                                        setSelectedId(ticket.id);
+                                        setIsEditing(false);
+                                        setDraft(null);
+                                        setEditError('');
+                                        setEditMessage('');
+                                    }}
                                 >
                                     <span className="support-ticket-item-top">
                                         <strong>{ticket.title}</strong>
@@ -254,7 +347,7 @@ export default function SupportPage() {
                             type="button"
                             className="support-button"
                             aria-label="Previous support ticket page"
-                            disabled={isLoading || page <= 1}
+                            disabled={isLoading || isEditing || isSaving || page <= 1}
                             onClick={() => setPage((current) => Math.max(1, current - 1))}
                         >
                             <i className="fa-solid fa-chevron-left" aria-hidden="true" />
@@ -267,7 +360,7 @@ export default function SupportPage() {
                             type="button"
                             className="support-button"
                             aria-label="Next support ticket page"
-                            disabled={isLoading || page >= pageCount}
+                            disabled={isLoading || isEditing || isSaving || page >= pageCount}
                             onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
                         >
                             Next
@@ -284,50 +377,134 @@ export default function SupportPage() {
                                     <span className="support-eyebrow">TICKET {selectedTicket.id}</span>
                                     <h2>{selectedTicket.title}</h2>
                                 </div>
-                                {selectedTicket.priority && (
-                                    <span className={`support-badge priority-${selectedTicket.priority}`}>
-                                        {selectedTicket.priority} priority
-                                    </span>
+                                {!isEditing && (
+                                    <button
+                                        type="button"
+                                        className="support-button support-button-primary"
+                                        aria-label="Edit ticket"
+                                        onClick={startEditing}
+                                        disabled={!writeToken.trim()}
+                                        title={!writeToken.trim() ? 'Enter the Support API write token to edit' : undefined}
+                                    >
+                                        Edit ticket
+                                    </button>
                                 )}
                             </div>
 
-                            <p className="support-ticket-description">{selectedTicket.description}</p>
-
-                            <dl className="support-ticket-facts">
-                                <div>
-                                    <dt>Repository</dt>
-                                    <dd>{selectedTicket.sourceRepository}</dd>
-                                </div>
-                                <div>
-                                    <dt>Local status</dt>
-                                    <dd>{statusLabel(selectedTicket.status)}</dd>
-                                </div>
-                                <div>
-                                    <dt>Source status</dt>
-                                    <dd>{selectedTicket.sourceState}</dd>
-                                </div>
-                                <div>
-                                    <dt>Reported</dt>
-                                    <dd>{new Date(selectedTicket.sourceCreatedAt).toLocaleDateString()}</dd>
-                                </div>
-                                <div>
-                                    <dt>Labels</dt>
-                                    <dd>{selectedTicket.labels.length ? selectedTicket.labels.join(', ') : 'None'}</dd>
-                                </div>
-                            </dl>
-
-                            <a
-                                className="support-source-link"
-                                href={selectedTicket.sourceUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                View original GitHub issue
-                                <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
-                            </a>
+                            {isEditing && draft ? (
+                                <form className="support-edit-form" onSubmit={saveTicket}>
+                                    <label>
+                                        <span>Title</span>
+                                        <input
+                                            required
+                                            maxLength={300}
+                                            value={draft.title}
+                                            onChange={(event) => setDraft({ ...draft, title: event.target.value })}
+                                        />
+                                    </label>
+                                    <label>
+                                        <span>Description</span>
+                                        <textarea
+                                            required
+                                            maxLength={300}
+                                            rows={4}
+                                            value={draft.description}
+                                            onChange={(event) =>
+                                                setDraft({ ...draft, description: event.target.value })
+                                            }
+                                        />
+                                    </label>
+                                    <div className="support-edit-fields">
+                                        <label>
+                                            <span>Priority</span>
+                                            <select
+                                                value={draft.priority ?? ''}
+                                                onChange={(event) =>
+                                                    setDraft({ ...draft, priority: ticketPriority(event.target.value) })
+                                                }
+                                            >
+                                                <option value="">No priority</option>
+                                                <option value="low">Low</option>
+                                                <option value="medium">Medium</option>
+                                                <option value="high">High</option>
+                                            </select>
+                                        </label>
+                                        <label>
+                                            <span>Local status</span>
+                                            <select
+                                                value={draft.status}
+                                                onChange={(event) => {
+                                                    if (isTicketStatus(event.target.value)) {
+                                                        setDraft({ ...draft, status: event.target.value });
+                                                    }
+                                                }}
+                                            >
+                                                <option value="open">Open</option>
+                                                <option value="in_progress">In progress</option>
+                                                <option value="resolved">Resolved</option>
+                                            </select>
+                                        </label>
+                                    </div>
+                                    {editError && <p className="support-error" role="alert">{editError}</p>}
+                                    <div className="support-edit-actions">
+                                        <button type="button" className="support-button" onClick={cancelEditing}>
+                                            Cancel
+                                        </button>
+                                        <button
+                                            type="submit"
+                                            className="support-button support-button-primary"
+                                            disabled={isSaving || !writeToken.trim()}
+                                        >
+                                            {isSaving ? 'Saving…' : 'Save changes'}
+                                        </button>
+                                    </div>
+                                </form>
+                            ) : (
+                                <>
+                                    <p className="support-ticket-description">{selectedTicket.description}</p>
+                                    {selectedTicket.priority && (
+                                        <span className={`support-badge priority-${selectedTicket.priority}`}>
+                                            {selectedTicket.priority} priority
+                                        </span>
+                                    )}
+                                    <dl className="support-ticket-facts">
+                                        <div>
+                                            <dt>Repository</dt>
+                                            <dd>{selectedTicket.sourceRepository}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Local status</dt>
+                                            <dd>{statusLabel(selectedTicket.status)}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Source status</dt>
+                                            <dd>{selectedTicket.sourceState}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Reported</dt>
+                                            <dd>{new Date(selectedTicket.sourceCreatedAt).toLocaleDateString()}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Labels</dt>
+                                            <dd>
+                                                {selectedTicket.labels.length ? selectedTicket.labels.join(', ') : 'None'}
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                    <a
+                                        className="support-source-link"
+                                        href={selectedTicket.sourceUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        View original GitHub issue
+                                        <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
+                                    </a>
+                                </>
+                            )}
 
                             <p className="support-local-status-note">
-                                Status updates are available through the MCP <code>update_ticket_status</code> tool.
+                                {editMessage || 'Edits affect only the local Support record, not the source GitHub issue.'}
                             </p>
                         </>
                     ) : (

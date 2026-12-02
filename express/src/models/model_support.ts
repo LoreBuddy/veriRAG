@@ -1,8 +1,8 @@
 import { Schema, model, type InferSchemaType } from "mongoose";
+import { SOURCE_STATES, TICKET_PRIORITIES, TICKET_STATUSES } from "../support/ticket_types.ts";
 
-export const TICKET_STATUSES = ["open", "in_progress", "resolved"] as const;
-export const TICKET_PRIORITIES = ["low", "medium", "high"] as const;
-export const SOURCE_STATES = ["open", "closed"] as const;
+export { SOURCE_STATES, TICKET_PRIORITIES, TICKET_STATUSES } from "../support/ticket_types.ts";
+export type { SourceState, TicketPriority, TicketStatus } from "../support/ticket_types.ts";
 
 const supportTicketSchema = new Schema(
     {
@@ -31,8 +31,5 @@ supportTicketSchema.index({ status: 1, sourceCreatedAt: -1 });
 supportTicketSchema.index({ priority: 1, status: 1 });
 
 export type SupportTicket = InferSchemaType<typeof supportTicketSchema>;
-export type TicketStatus = (typeof TICKET_STATUSES)[number];
-export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
-export type SourceState = (typeof SOURCE_STATES)[number];
 
 export const SupportTicketModel = model("SupportTicket", supportTicketSchema);
