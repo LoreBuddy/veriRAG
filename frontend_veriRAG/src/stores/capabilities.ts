@@ -62,7 +62,7 @@ function approvalDraftMatches(
 export const useCapabilityStore = defineStore('capabilities', {
   state: () => ({
     catalog: null as CapabilityCatalogResponse | null,
-    loading: false,
+    Loading : false,
     error: '',
     centerOpen: false,
     paletteOpen: false,
@@ -81,7 +81,7 @@ export const useCapabilityStore = defineStore('capabilities', {
     tools: (state): CapabilityTool[] => state.catalog?.tools || [],
     isEmpty: (state): boolean =>
       Boolean(
-        !state.loading &&
+        !state.Loading &&
         state.catalog &&
         state.catalog.skills.length === 0 &&
         state.catalog.tools.length === 0
@@ -136,7 +136,7 @@ export const useCapabilityStore = defineStore('capabilities', {
 
   actions: {
     async fetchCatalog() {
-      this.loading = true;
+      this.Loading = true;
       this.error = '';
       try {
         const catalog = await getCapabilityCatalog();
@@ -151,7 +151,7 @@ export const useCapabilityStore = defineStore('capabilities', {
         this.error = publicError.message;
         throw publicError;
       } finally {
-        this.loading = false;
+        this.Loading = false;
       }
     },
 

@@ -23,7 +23,7 @@ function node(
     return { _id: id, parentId, level, name, icon: null, content, tag: null, sortOrder: 1 };
 }
 
-describe('LearningPage lazy hierarchy loading', () => {
+describe('LearningPage lazy hierarchy Loading ', () => {
     let container: HTMLDivElement;
     let root: Root;
 
@@ -31,21 +31,58 @@ describe('LearningPage lazy hierarchy loading', () => {
         container = document.createElement('div');
         document.body.append(container);
         root = createRoot(container);
-        wikiGet.mockImplementation((url: string) => {
+        wikiGet.mockImplementation((url: string, config?: { params?: { parentId?: string } }) => {
             const dataByUrl: Record<string, unknown> = {
-                '/nodes': [node('category-a', null, 1, 'Category A'), node('category-b', null, 1, 'Category B')],
                 '/nodes/category-a/children': [node('subcategory-a', 'category-a', 2, 'Subcategory A')],
-                '/nodes/subcategory-a/children': [node('topic-a', 'subcategory-a', 3, 'Topic A')],
+                '/nodes/subcategory-a/children': [
+                    node('topic-a', 'subcategory-a', 3, 'Topic A'),
+                    node('topic-second', 'subcategory-a', 3, 'Topic Second'),
+                ],
                 '/nodes/topic-a/children': [node('article-a', 'topic-a', 4, 'Article A', 'Article content')],
+                '/nodes/topic-second/children': [
+                    node('article-second', 'topic-second', 4, 'Existing article', 'Existing content'),
+                ],
                 '/nodes/category-b/children': [node('subcategory-b', 'category-b', 2, 'Subcategory B')],
                 '/nodes/subcategory-b/children': [node('topic-b', 'subcategory-b', 3, 'Topic B')],
                 '/nodes/topic-b/children': [node('article-b', 'topic-b', 4, 'Article B', 'Other content')],
             };
+            const rootNodes = [node('category-a', null, 1, 'Category A'), node('category-b', null, 1, 'Category B')];
+            const allNodes = [
+                ...rootNodes,
+                node('subcategory-a', 'category-a', 2, 'Subcategory A'),
+                node('topic-a', 'subcategory-a', 3, 'Topic A'),
+                node('topic-second', 'subcategory-a', 3, 'Topic Second'),
+                node('article-a', 'topic-a', 4, 'Article A', 'Article content'),
+                node('article-second', 'topic-second', 4, 'Existing article', 'Existing content'),
+                node('subcategory-b', 'category-b', 2, 'Subcategory B'),
+                node('topic-b', 'subcategory-b', 3, 'Topic B'),
+                node('article-b', 'topic-b', 4, 'Article B', 'Other content'),
+            ];
+            if (url === '/nodes') {
+                return Promise.resolve({
+                    data: config?.params?.parentId === 'null' ? rootNodes : allNodes,
+                });
+            }
             if (!(url in dataByUrl)) throw new Error(`Unexpected request: ${url}`);
             return Promise.resolve({ data: dataByUrl[url] });
         });
-        wikiPost.mockResolvedValue({
-            data: node('article-new', 'topic-a', 4, 'New article', 'New article content'),
+        wikiPost.mockImplementation((
+            _url: string,
+            input: { parentId: string | null; name: string; content?: string }
+        ) => {
+            const levelByParent: Record<string, number> = {
+                'category-a': 1,
+                'category-b': 1,
+                'subcategory-a': 2,
+                'subcategory-b': 2,
+                'topic-a': 3,
+                'topic-second': 3,
+                'topic-b': 3,
+            };
+            const level = input.parentId === null ? 1 : (levelByParent[input.parentId] ?? 0) + 1;
+            return Promise.resolve({
+                data: node('article-new', input.parentId, level, input.name, input.content ?? null),
+            });
         });
     });
 
@@ -109,8 +146,8 @@ describe('LearningPage lazy hierarchy loading', () => {
             await new Promise((resolve) => setTimeout(resolve, 0));
         });
 
-        const createButton = Array.from(container.querySelectorAll('button')).find((button) =>
-            button.textContent?.includes('Create article')
+        const createButton = container.querySelector<HTMLButtonElement>(
+            '.learning-heading-actions .learning-button.is-primary'
         );
         await act(async () => {
             createButton?.click();
@@ -160,5 +197,98 @@ describe('LearningPage lazy hierarchy loading', () => {
             expect.stringContaining('Article A'),
             expect.stringContaining('New article'),
         ]);
+    });
+
+    it('adds an article under the topic whose plus button was clicked', async () => {
+        await act(async () => {
+            root.render(<LearningPage />);
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        expect(container.querySelector('.learning-heading .learning-button')).toBeTruthy();
+        const addArticleButton = container.querySelector<HTMLButtonElement>(
+            '[aria-label="Add an article under Topic Second"]'
+        );
+        expect(addArticleButton).toBeTruthy();
+
+        await act(async () => {
+            addArticleButton?.click();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        const titleInput = container.querySelector<HTMLInputElement>('.learning-editor input');
+        expect(titleInput).toBeTruthy();
+        await act(async () => {
+            if (titleInput) {
+                const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+                setter?.call(titleInput, 'Second topic article');
+                titleInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        });
+
+        const submitButton = container.querySelector<HTMLButtonElement>(
+            '.learning-action-group .learning-button.is-primary'
+        );
+        await act(async () => {
+            submitButton?.click();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        expect(wikiPost).toHaveBeenCalledWith('/nodes', {
+            parentId: 'topic-second',
+            name: 'Second topic article',
+            content: '',
+            sortOrder: 2,
+        });
+    });
+
+    it.each([
+        { label: 'L1 at the top level', parentValue: '', parentId: null, level: 1, name: 'New category' },
+        { label: 'L2 under an L1 parent', parentValue: 'category-a', parentId: 'category-a', level: 2, name: 'New subcategory' },
+        { label: 'L3 under an L2 parent', parentValue: 'subcategory-a', parentId: 'subcategory-a', level: 3, name: 'New topic' },
+    ])('creates $label from the Add node parent picker', async ({ parentValue, parentId, level, name }) => {
+        await act(async () => {
+            root.render(<LearningPage />);
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        const addNodeButton = Array.from(container.querySelectorAll('button')).find(
+            (button) => button.textContent?.trim() === 'Add node'
+        );
+        await act(async () => {
+            addNodeButton?.click();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        const parentSelect = container.querySelector<HTMLSelectElement>('.learning-node-form select');
+        expect(parentSelect).toBeTruthy();
+        await act(async () => {
+            if (parentSelect) {
+                const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set;
+                setter?.call(parentSelect, parentValue);
+                parentSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+        expect(container.textContent).toContain(`This will create a level ${level} node.`);
+
+        const nameInput = container.querySelector<HTMLInputElement>('.learning-node-form input');
+        await act(async () => {
+            if (nameInput) {
+                const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+                setter?.call(nameInput, name);
+                nameInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        });
+
+        await act(async () => {
+            container.querySelector<HTMLButtonElement>('.learning-node-form button[type="submit"]')?.click();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        expect(wikiPost).toHaveBeenCalledWith('/nodes', {
+            parentId,
+            name,
+            sortOrder: 2,
+        });
     });
 });

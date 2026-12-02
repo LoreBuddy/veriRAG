@@ -9,13 +9,13 @@ export function useAuthForm() {
     const [mode, setMode] = useState<AuthMode>('login');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [loading, setLoading] = useState(false);
+    const [Loading , setLoading ] = useState(false);
     const [notice, setNotice] = useState('');
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();
         if (!email.trim() || !password) return;
-        setLoading(true);
+        setLoading (true);
         setNotice('');
         try {
             const supabase = getSupabaseClient();
@@ -43,7 +43,7 @@ export function useAuthForm() {
         } catch (error: unknown) {
             setNotice(error instanceof Error ? error.message : 'AuthenticationFailed，Check it out.EmailandPassword');
         } finally {
-            setLoading(false);
+            setLoading (false);
         }
     };
 
@@ -54,7 +54,7 @@ export function useAuthForm() {
         setEmail,
         password,
         setPassword,
-        loading,
+        Loading ,
         notice,
         submit,
     };

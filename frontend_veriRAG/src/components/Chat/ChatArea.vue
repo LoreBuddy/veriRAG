@@ -62,16 +62,16 @@
         <div v-if="chatStore.hasOlderMessages" class="older-messages-control">
           <button
             type="button"
-            :disabled="chatStore.isLoadingOlderMessages"
+            :disabled="chatStore.isLoading OlderMessages"
             @click="loadOlderMessages"
           >
             <i
               class="fa-solid"
               :class="
-                chatStore.isLoadingOlderMessages ? 'fa-spinner fa-spin' : 'fa-clock-rotate-left'
+                chatStore.isLoading OlderMessages ? 'fa-spinner fa-spin' : 'fa-clock-rotate-left'
               "
             ></i>
-            {{ chatStore.isLoadingOlderMessages ? 'Loading ' : 'Loading earlier messages' }}
+            {{ chatStore.isLoading OlderMessages ? 'Loading ' : 'Loading earlier messages' }}
           </button>
         </div>
 
@@ -127,7 +127,7 @@ const threadTitle = computed(() => {
 
 const generationStatus = computed(() => {
   if (chatStore.isCreatingThread) return 'OngoingCreateDialogue';
-  if (chatStore.loadingThreadId && chatStore.loadingThreadId === chatStore.threadId) {
+  if (chatStore.Loading ThreadId && chatStore.Loading ThreadId === chatStore.threadId) {
     return 'Loading Dialogue';
   }
   if (chatStore.isResumingHitl) return 'Supplements are being submitted';
@@ -144,7 +144,7 @@ const generationStatus = computed(() => {
 
 const contextSyncLabel = computed(() => {
   if (chatStore.currentTransportError) return 'Context to be synchronized';
-  if (chatStore.loadingThreadId && chatStore.loadingThreadId === chatStore.threadId) {
+  if (chatStore.Loading ThreadId && chatStore.Loading ThreadId === chatStore.threadId) {
     return 'Synchronising context';
   }
   return 'Context synced';

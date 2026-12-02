@@ -17,7 +17,7 @@ import { getPublicError } from '@/utils/api';
 export const useModelStore = defineStore('models', {
   state: () => ({
     controlPlane: null as ModelControlPlane | null,
-    loading: false,
+    Loading : false,
     saving: false,
     error: '',
     notice: '',
@@ -37,7 +37,7 @@ export const useModelStore = defineStore('models', {
 
   actions: {
     async fetchControlPlane() {
-      this.loading = true;
+      this.Loading = true;
       this.error = '';
       try {
         this.controlPlane = await getModelControlPlane();
@@ -47,7 +47,7 @@ export const useModelStore = defineStore('models', {
         this.error = publicError.message;
         throw publicError;
       } finally {
-        this.loading = false;
+        this.Loading = false;
       }
     },
 

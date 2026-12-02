@@ -71,10 +71,10 @@ const latestJobsByKey = <T extends { job_id: string; updated_at?: string; create
 export const useDocumentStore = defineStore('documents', {
   state: () => ({
     documents: [] as DocumentItem[],
-    documentsLoading: false,
+    documentsLoading : false,
     workspaceNotice: '',
     selectedFile: null as File | null,
-    isUploading: false,
+    isUpLoading : false,
     uploadProgress: '',
     uploadSteps: [] as UploadStep[],
     uploadProgressCollapsed: false,
@@ -196,7 +196,7 @@ export const useDocumentStore = defineStore('documents', {
 
       if (!activeJob) return;
 
-      this.isUploading = true;
+      this.isUpLoading = true;
       this.selectedFile = null;
       this.uploadProgressCollapsed = false;
       this.syncUploadJob(activeJob);
@@ -285,8 +285,8 @@ export const useDocumentStore = defineStore('documents', {
         throw new Error('Please select the file first');
       }
 
-      this.isUploading = true;
-      this.uploadProgress = 'Uploading...';
+      this.isUpLoading = true;
+      this.uploadProgress = 'UpLoading ...';
       this.uploadSteps = this.createUploadSteps();
       this.uploadProgressCollapsed = false;
       this.updateUploadStep('upload', 0, 'running', 'Ready for upload.');
@@ -315,7 +315,7 @@ export const useDocumentStore = defineStore('documents', {
         const errMsg = error.response?.data?.detail || error.message || 'UploadFailed';
         this.updateUploadStep('upload', 100, 'failed', errMsg);
         this.uploadProgress = 'UploadFailed：' + errMsg;
-        this.isUploading = false;
+        this.isUpLoading = false;
         throw new Error(errMsg);
       }
     },
@@ -354,7 +354,7 @@ export const useDocumentStore = defineStore('documents', {
 
           if (job.status === 'completed') {
             this.stopUploadJobPolling();
-            this.isUploading = false;
+            this.isUpLoading = false;
             this.selectedFile = null;
             try {
               await this.loadDocuments();
@@ -366,7 +366,7 @@ export const useDocumentStore = defineStore('documents', {
             }
           } else if (TERMINAL_UPLOAD_JOB_STATUSES.has(job.status)) {
             this.stopUploadJobPolling();
-            this.isUploading = false;
+            this.isUpLoading = false;
           }
         } catch (error: any) {
           if (this.activeUploadJobId !== jobId) return;

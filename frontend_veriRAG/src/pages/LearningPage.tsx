@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { getPublicError } from '@/utils/api';
 import { wikiApi, wikiApiBaseUrl } from '@/utils/wikiApi';
 import './css/learning-page.css';
@@ -30,9 +30,9 @@ interface WikiNodeUpdateResponse {
 }
 
 interface CreateWikiNodeInput {
-    parentId: string;
+    parentId: string | null;
     name: string;
-    content: string;
+    content?: string;
     sortOrder: number;
 }
 
@@ -86,6 +86,20 @@ function normalizeWikiNodes(value: unknown): WikiNode[] {
         .sort((left, right) => left.sortOrder - right.sortOrder || left.id.localeCompare(right.id));
 }
 
+function wikiNodePath(node: WikiNode, nodesById: ReadonlyMap<string, WikiNode>): string {
+    const path = [node.name];
+    let parentId = node.parentId;
+
+    while (parentId) {
+        const parent = nodesById.get(parentId);
+        if (!parent) break;
+        path.unshift(parent.name);
+        parentId = parent.parentId;
+    }
+
+    return path.join(' / ');
+}
+
 async function fetchChildren(parentId: string | null): Promise<WikiNode[]> {
     const response =
         parentId === null
@@ -101,6 +115,14 @@ function errorMessage(error: unknown): string {
 
 export default function LearningPage() {
     const [childrenByParent, setChildrenByParent] = useState<Map<string, WikiNode[]>>(new Map());
+    const [nodeCatalog, setNodeCatalog] = useState<WikiNode[]>([]);
+    const [nodeParentId, setNodeParentId] = useState('');
+    const [nodeNameDraft, setNodeNameDraft] = useState('');
+    const [nodeDialogOpen, setNodeDialogOpen] = useState(false);
+    const [nodeCatalogLoading, setNodeCatalogLoading] = useState(false);
+    const [nodeCatalogLoaded, setNodeCatalogLoaded] = useState(false);
+    const [nodeSaving, setNodeSaving] = useState(false);
+    const [nodeDialogError, setNodeDialogError] = useState('');
     const [loadingParents, setLoadingParents] = useState<Set<string>>(new Set());
     const [parentLoadErrors, setParentLoadErrors] = useState<Map<string, string>>(new Map());
     const [selectedCategoryId, setSelectedCategoryId] = useState('');
@@ -229,6 +251,13 @@ export default function LearningPage() {
     const topics = selectedSubcategory ? childrenByParent.get(selectedSubcategory.id) ?? [] : [];
     const selectedTopic = topics.find((topic) => topic.id === selectedTopicId);
     const articles = selectedTopic ? childrenByParent.get(selectedTopic.id) ?? [] : [];
+    const nodeCatalogById = new Map<string, WikiNode>(
+        nodeCatalog.map((node): [string, WikiNode] => [node.id, node])
+    );
+    const nodeParentOptions = nodeCatalog
+        .filter((node) => node.level < 3)
+        .sort((left, right) => left.level - right.level || left.sortOrder - right.sortOrder || left.name.localeCompare(right.name));
+    const selectedNodeParent = nodeParentId ? nodeCatalogById.get(nodeParentId) : undefined;
     const loadedArticleCount = useMemo(
         () =>
             Array.from(childrenByParent.values()).reduce(
@@ -283,14 +312,94 @@ export default function LearningPage() {
         setSaveError('');
     };
 
-    const startNewArticle = () => {
-        if (!selectedTopic) return;
+    const startNewArticle = async (topicId = selectedTopicId) => {
+        const topic = topics.find((item) => item.id === topicId);
+        if (!topic) return;
+
+        const attempt = ++selectionAttempt.current;
+        setSelectedTopicId(topicId);
         setSelectedArticle(null);
+        setCreatingArticle(false);
+        setEditing(false);
+        setSaveError('');
+
+        const result = await loadChildren(topicId);
+        if (!result.ok || selectionAttempt.current !== attempt) return;
+
         setCreatingArticle(true);
         setTitleDraft('');
         setContentDraft('');
         setEditing(true);
-        setSaveError('');
+    };
+
+    const openNodeDialog = async () => {
+        setNodeDialogOpen(true);
+        setNodeCatalogLoading(true);
+        setNodeCatalogLoaded(false);
+        setNodeDialogError('');
+        setNodeParentId('');
+        setNodeNameDraft('');
+
+        try {
+            const response = await wikiApi.get<unknown>('/nodes');
+            setNodeCatalog(normalizeWikiNodes(response.data));
+            setNodeCatalogLoaded(true);
+        } catch (reason: unknown) {
+            setNodeDialogError(errorMessage(reason));
+        } finally {
+            setNodeCatalogLoading(false);
+        }
+    };
+
+    const addNode = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const name = nodeNameDraft.trim();
+        if (!name || nodeSaving || !nodeCatalogLoaded) return;
+
+        const parent = nodeParentId ? nodeCatalogById.get(nodeParentId) : undefined;
+        if (nodeParentId && !parent) {
+            setNodeDialogError('Select a valid parent node.');
+            return;
+        }
+        if (parent && parent.level >= 3) {
+            setNodeDialogError('Level 4 articles must be added from their level 3 topic.');
+            return;
+        }
+
+        const parentId = parent?.id ?? null;
+        const level = parent ? parent.level + 1 : 1;
+        const sortOrder =
+            nodeCatalog.reduce(
+                (nextOrder, node) =>
+                    node.parentId === parentId ? Math.max(nextOrder, node.sortOrder + 1) : nextOrder,
+                1
+            );
+        setNodeSaving(true);
+        setNodeDialogError('');
+
+        try {
+            const response = await wikiApi.post<unknown>('/nodes', { parentId, name, sortOrder });
+            const createdNode = normalizeWikiNode(response.data);
+            if (createdNode.parentId !== parentId || createdNode.level !== level) {
+                throw new Error('The server returned an invalid knowledge node.');
+            }
+
+            setNodeCatalog((current) => [...current, createdNode]);
+            const parentKey = parentId ?? ROOT_PARENT_KEY;
+            setChildrenByParent((current) => {
+                if (!current.has(parentKey)) return current;
+                const updatedNodes = [...(current.get(parentKey) ?? []), createdNode].sort(
+                    (left, right) => left.sortOrder - right.sortOrder || left.id.localeCompare(right.id)
+                );
+                childrenCache.current.set(parentKey, updatedNodes);
+                return new Map(current).set(parentKey, updatedNodes);
+            });
+            setNodeDialogOpen(false);
+        } catch (reason: unknown) {
+            setNodeDialogError(errorMessage(reason));
+        } finally {
+            setNodeSaving(false);
+        }
     };
 
     const saveArticle = async () => {
@@ -383,7 +492,7 @@ export default function LearningPage() {
         return (
             <div className="learning-state">
                 <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />
-                <span>LoadingLevel of knowledge…</span>
+                <span>Loading Level of knowledge…</span>
             </div>
         );
     }
@@ -484,7 +593,7 @@ export default function LearningPage() {
                                 {expanded && !sidebarCollapsed && (
                                     <div className="learning-subcategories">
                                         {loadingParents.has(category.id) && (
-                                            <p className="learning-tree-empty" role="status">Loading…</p>
+                                            <p className="learning-tree-empty" role="status">Loading …</p>
                                         )}
                                         {categoryLoadError && (
                                             <p className="learning-tree-empty" role="alert">
@@ -526,32 +635,68 @@ export default function LearningPage() {
             </aside>
 
             <main className="learning-content">
+                <header className="learning-heading">
+                    <div className="learning-heading-copy">
+                        <span className="learning-eyebrow">KNOWLEDGE LIBRARY</span>
+                        <h1>{selectedSubcategory?.name ?? 'Learning'}</h1>
+                        <p>
+                            {selectedSubcategory
+                                ? `${selectedCategory?.name ?? 'Knowledge base'} · ${topics.length} A theme.`
+                                : 'Browse the knowledge hierarchy or add a node.'}
+                        </p>
+                    </div>
+                    <div className="learning-heading-actions">
+                        {selectedTopic && (
+                            <button
+                                type="button"
+                                className="learning-button is-primary"
+                                disabled={saving || editing}
+                                onClick={() => void startNewArticle()}
+                            >
+                                <i className="fa-solid fa-plus" aria-hidden="true" />
+                                Add article
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            className="learning-button is-secondary"
+                            disabled={nodeSaving}
+                            onClick={() => void openNodeDialog()}
+                        >
+                            <i className="fa-solid fa-folder-plus" aria-hidden="true" />
+                            Add node
+                        </button>
+                    </div>
+                </header>
                 {selectedSubcategory ? (
                     <>
-                        <header className="learning-heading">
-                            <div>
-                                <span className="learning-eyebrow">KNOWLEDGE LIBRARY</span>
-                                <h1>{selectedSubcategory.name}</h1>
-                                <p>{selectedCategory?.name ?? 'Knowledge base'} · {topics.length} A theme.</p>
-                            </div>
-                        </header>
-
                         {topics.length > 0 && (
                             <nav className="learning-topic-tabs" aria-label="Theme">
                                 {topics.map((topic) => {
                                     const active = topic.id === selectedTopicId;
                                     return (
-                                        <button
-                                            type="button"
-                                            key={topic.id}
-                                            className={`learning-topic-tab${active ? ' is-active' : ''}`}
-                                            aria-current={active ? 'page' : undefined}
-                                            disabled={saving}
-                                            onClick={() => selectTopic(topic.id)}
-                                        >
-                                            <i className="fa-regular fa-bookmark" aria-hidden="true" />
-                                            {topic.name}
-                                        </button>
+                                        <div className="learning-topic-item" key={topic.id}>
+                                            <button
+                                                type="button"
+                                                className={`learning-topic-tab${active ? ' is-active' : ''}`}
+                                                aria-current={active ? 'page' : undefined}
+                                                disabled={saving || editing}
+                                                onClick={() => selectTopic(topic.id)}
+                                            >
+                                                <i className="fa-regular fa-bookmark" aria-hidden="true" />
+                                                {topic.name}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="learning-topic-add"
+                                                aria-label={`Add an article under ${topic.name}`}
+                                                title={`Add an article under ${topic.name}`}
+                                                disabled={saving || editing}
+                                                onClick={() => void startNewArticle(topic.id)}
+                                            >
+                                                <i className="fa-solid fa-plus" aria-hidden="true" />
+                                            </button>
+                                        </div>
                                     );
                                 })}
                             </nav>
@@ -651,7 +796,7 @@ export default function LearningPage() {
                             ) : selectedTopic && loadingParents.has(selectedTopic.id) ? (
                                 <div className="learning-state" role="status">
                                     <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />
-                                    <span>LoadingArticles…</span>
+                                    <span>Loading Articles…</span>
                                 </div>
                             ) : selectedTopic && parentLoadErrors.has(selectedTopic.id) ? (
                                 <div className="learning-empty" role="alert">
@@ -666,16 +811,6 @@ export default function LearningPage() {
                                 </div>
                             ) : selectedTopic && childrenByParent.has(selectedTopic.id) ? (
                                 <>
-                                    <div className="learning-article-list-actions">
-                                        <button
-                                            type="button"
-                                            className="learning-button is-primary"
-                                            onClick={startNewArticle}
-                                        >
-                                            <i className="fa-solid fa-plus" aria-hidden="true" />
-                                            Create article
-                                        </button>
-                                    </div>
                                     <div className="learning-article-grid">
                                         {articles.map((article) => (
                                             <button
@@ -722,7 +857,7 @@ export default function LearningPage() {
                             ) : loadingParents.has(selectedSubcategory.id) ? (
                                 <div className="learning-state" role="status">
                                     <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />
-                                    <span>LoadingTheme…</span>
+                                    <span>Loading Theme…</span>
                                 </div>
                             ) : parentLoadErrors.has(selectedSubcategory.id) ? (
                                 <div className="learning-empty" role="alert">
@@ -755,6 +890,119 @@ export default function LearningPage() {
                     </div>
                 )}
             </main>
+            {nodeDialogOpen && (
+                <div
+                    className="learning-node-overlay"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget && !nodeSaving) setNodeDialogOpen(false);
+                    }}
+                    onKeyDown={(event) => {
+                        if (event.key === 'Escape' && !nodeSaving) setNodeDialogOpen(false);
+                    }}
+                >
+                    <section
+                        className="learning-node-dialog"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="learning-node-dialog-title"
+                    >
+                        <div className="learning-node-dialog-header">
+                            <div>
+                                <h2 id="learning-node-dialog-title">Add node</h2>
+                                <p>Choose a parent to create a level 1, 2, or 3 node.</p>
+                            </div>
+                            <button
+                                type="button"
+                                className="learning-node-close"
+                                aria-label="Close add node dialog"
+                                disabled={nodeSaving}
+                                onClick={() => setNodeDialogOpen(false)}
+                            >
+                                <i className="fa-solid fa-xmark" aria-hidden="true" />
+                            </button>
+                        </div>
+                        {nodeCatalogLoading ? (
+                            <div className="learning-state" role="status">
+                                <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />
+                                <span>Loading available parents…</span>
+                            </div>
+                        ) : !nodeCatalogLoaded ? (
+                            <div className="learning-empty" role="alert">
+                                <p>{nodeDialogError || 'Unable to load parent nodes.'}</p>
+                                <div className="learning-node-dialog-actions">
+                                    <button
+                                        type="button"
+                                        className="learning-button is-secondary"
+                                        onClick={() => void openNodeDialog()}
+                                    >
+                                        Retry
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="learning-button is-secondary"
+                                        onClick={() => setNodeDialogOpen(false)}
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <form className="learning-node-form" onSubmit={(event) => void addNode(event)}>
+                                <label>
+                                    Parent node
+                                    <select
+                                        value={nodeParentId}
+                                        disabled={nodeSaving}
+                                        onChange={(event) => setNodeParentId(event.target.value)}
+                                    >
+                                        <option value="">Top level (creates L1)</option>
+                                        {nodeParentOptions.map((parent) => (
+                                            <option key={parent.id} value={parent.id}>
+                                                {`L${parent.level}: ${wikiNodePath(parent, nodeCatalogById)} (creates L${parent.level + 1})`}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                                <p className="learning-node-level">
+                                    This will create a level {selectedNodeParent ? selectedNodeParent.level + 1 : 1} node.
+                                </p>
+                                <label>
+                                    Node name
+                                    <input
+                                        autoFocus
+                                        value={nodeNameDraft}
+                                        maxLength={200}
+                                        disabled={nodeSaving}
+                                        onChange={(event) => setNodeNameDraft(event.target.value)}
+                                    />
+                                </label>
+                                {nodeDialogError && (
+                                    <p className="learning-save-error" role="alert">
+                                        {nodeDialogError}
+                                    </p>
+                                )}
+                                <div className="learning-node-dialog-actions">
+                                    <button
+                                        type="button"
+                                        className="learning-button is-secondary"
+                                        disabled={nodeSaving}
+                                        onClick={() => setNodeDialogOpen(false)}
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        className="learning-button is-primary"
+                                        disabled={nodeSaving || !nodeNameDraft.trim()}
+                                    >
+                                        {nodeSaving ? 'Adding…' : 'Add node'}
+                                    </button>
+                                </div>
+                            </form>
+                        )}
+                    </section>
+                </div>
+            )}
         </div>
     );
 }

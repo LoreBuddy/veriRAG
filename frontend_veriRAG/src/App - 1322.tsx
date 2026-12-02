@@ -24,8 +24,8 @@ import type { ThreadMessage, ThreadSummary } from '@/types/threads';
 import type { EvidenceMessage } from '@/components/Chat/LiveEvidencePanel';
 import LiveEvidencePanel from '@/components/Chat/LiveEvidencePanel';
 import veriRAGMark from '@/assets/images/supermew-mark.png';
-import veriRAGMascot from '@/assets/images/supermew-mascot.jpg';
-import emptyHistory from '@/assets/images/empty-history.jpg';
+import veriRAGMascot from '@/assets/images/supermew-mascot.png';
+import emptyHistory from '@/assets/images/empty-history.png';
 
 const CapabilityAdminPage = lazy(() => import('@/components/Capabilities/CapabilityAdminPage'));
 const KnowledgeBasePage = lazy(() => import('@/components/Documents/KnowledgeBasePage'));
@@ -82,7 +82,7 @@ export default function App() {
     const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [authLoading, setAuthLoading] = useState(false);
+    const [authLoading , setAuthLoading ] = useState(false);
     const [authNotice, setAuthNotice] = useState('');
     const [nav, setNav] = useState<Nav>('chat');
     const [threads, setThreads] = useState<ThreadSummary[]>([]);
@@ -97,7 +97,7 @@ export default function App() {
     const [selectedMode, setSelectedMode] = useState<'web-research' | 'knowledge-base' | null>(null);
     const [webResearchSkill, setWebResearchSkill] = useState<CapabilitySkill | null>(null);
     const [knowledgeBaseSkill, setKnowledgeBaseSkill] = useState<CapabilitySkill | null>(null);
-    const [webResearchStatus, setWebResearchStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+    const [webResearchStatus, setWebResearchStatus] = useState<'idle' | 'Loading ' | 'ready' | 'error'>('idle');
     const [webResearchAvailabilityReason, setWebResearchAvailabilityReason] =useState<CapabilityAvailabilityReason>(null);
     const [webResearchError, setWebResearchError] = useState('');
     const threadLoadGeneration = useRef(0);
@@ -148,7 +148,7 @@ export default function App() {
             };
         }
 
-        setWebResearchStatus('loading');
+        setWebResearchStatus('Loading ');
         void getCapabilityCatalog()
             .then((catalog) => {
                 if (!current) return;
@@ -187,7 +187,7 @@ export default function App() {
     const handleAuth = async (event: FormEvent) => {
         event.preventDefault();
         if (!email.trim() || !password) return;
-        setAuthLoading(true);
+        setAuthLoading (true);
         setAuthNotice('');
         try {
             const supabase = getSupabaseClient();
@@ -215,12 +215,12 @@ export default function App() {
         } catch (error: unknown) {
             setAuthNotice(error instanceof Error ? error.message : 'AuthenticationFailed，Check it out.EmailandPassword');
         } finally {
-            setAuthLoading(false);
+            setAuthLoading (false);
         }
     };
 
     const logout = async () => {
-        setAuthLoading(true);
+        setAuthLoading (true);
         threadLoadGeneration.current += 1;
         await revokeRefreshSession().catch(() => undefined);
         clearAuthSession();
@@ -230,13 +230,13 @@ export default function App() {
         setRunState(null);
         setEventError('');
         setSendingThreadId('');
-        setAuthLoading(false);
+        setAuthLoading (false);
     };
 
     const refreshWebResearchCapability = async () => {
         const username = getAuthSession()?.username;
         if (!username) return;
-        setWebResearchStatus('loading');
+        setWebResearchStatus('Loading ');
         setWebResearchError('');
 
         try {
@@ -927,9 +927,9 @@ export default function App() {
                                             />
                                         </span>
                                     </label>
-                                    <button className="auth-submit" type="submit" disabled={authLoading}>
+                                    <button className="auth-submit" type="submit" disabled={authLoading }>
                                         <span>
-                                            {authLoading
+                                            {authLoading 
                                                 ? 'Connecting...'
                                                 : authMode === 'login'
                                                     ? 'Open workspace'
@@ -1006,7 +1006,7 @@ export default function App() {
                                                     className={selectedMode === 'knowledge-base' ? 'active' : ''}
                                                     aria-pressed={selectedMode === 'knowledge-base'}
                                                     disabled={
-                                                        webResearchStatus === 'loading' ||
+                                                        webResearchStatus === 'Loading ' ||
                                                         !knowledgeBaseSkill?.available
                                                     }
                                                     title={
@@ -1027,7 +1027,7 @@ export default function App() {
                                                     className={selectedMode === 'web-research' ? 'active' : ''}
                                                     aria-pressed={selectedMode === 'web-research'}
                                                     disabled={
-                                                        webResearchStatus === 'loading' ||
+                                                        webResearchStatus === 'Loading ' ||
                                                         !webResearchSkill?.available
                                                     }
                                                     title={
@@ -1046,7 +1046,7 @@ export default function App() {
                                                     </span>
                                                     <strong>Web Research</strong>
                                                     <small>
-                                                        {webResearchStatus === 'loading'
+                                                        {webResearchStatus === 'Loading '
                                                             ? 'Checking availability...'
                                                             : webResearchSkill?.available
                                                                 ? 'Search public sources'

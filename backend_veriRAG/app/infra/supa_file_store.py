@@ -56,7 +56,7 @@ def push_local(key: str) -> None:
 
 
 def ensure_local(key: str) -> Path:
-    """Return a local path for `key`, downloading from Supabase if missing."""
+    """Return a local path for `key`, downLoading from Supabase if missing."""
     path = local_path(key)
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)

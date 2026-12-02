@@ -15,7 +15,7 @@
         <span
           ><strong>{{ threadStore.threads.length }}</strong> 个对话</span
         >
-        <button type="button" :disabled="threadStore.historyLoading" @click="refreshThreads">
+        <button type="button" :disabled="threadStore.historyLoading " @click="refreshThreads">
           <i class="fa-solid fa-rotate" :class="{ 'fa-spin': threadStore.historyLoading }"></i>
           刷新
         </button>

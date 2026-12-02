@@ -89,9 +89,9 @@ export default function LoginPage() {
                             />
                         </span>
                     </label>
-                    <button className="auth-submit" type="submit" disabled={form.loading}>
-                        <span>{form.loading ? 'Connecting...' : isLogin ? 'Open workspace' : 'Create account'}</span>
-                        <i className={form.loading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-arrow-right'} />
+                    <button className="auth-submit" type="submit" disabled={form.Loading }>
+                        <span>{form.Loading ? 'Connecting...' : isLogin ? 'Open workspace' : 'Create account'}</span>
+                        <i className={form.Loading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-arrow-right'} />
                     </button>
                 </form>
                 <div className="auth-divider">

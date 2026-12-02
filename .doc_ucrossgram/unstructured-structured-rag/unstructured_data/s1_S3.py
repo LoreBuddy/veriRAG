@@ -34,7 +34,7 @@ def upload_directory(path, bucket_name):
     for root, dirs, files in os.walk(path):
         for file in files:
             file_to_upload = os.path.join(root, file)
-            print(f"Uploading file {file_to_upload} to {bucket_name}")
+            print(f"UpLoading file {file_to_upload} to {bucket_name}")
             aws.s3_client.upload_file(file_to_upload, bucket_name, file)
 
 

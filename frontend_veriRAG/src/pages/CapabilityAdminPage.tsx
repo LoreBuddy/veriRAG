@@ -110,7 +110,7 @@ function formatBytes(bytes: number): string {
 
 export default function CapabilityAdminPage({ onWebResearchUpdated }: CapabilityAdminPageProps) {
   const [controlPlane, setControlPlane] = useState<CapabilityControlPlane | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [Loading , setLoading ] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -127,7 +127,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
   const [toolFormError, setToolFormError] = useState('');
 
   const loadControlPlane = useCallback(async (): Promise<boolean> => {
-    setLoading(true);
+    setLoading (true);
     setError('');
     try {
       const current = await getCapabilityControlPlane();
@@ -138,7 +138,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
       setError(errorMessage(reason, 'Capability controlFailed to load。'));
       return false;
     } finally {
-      setLoading(false);
+      setLoading (false);
     }
   }, []);
 
@@ -349,7 +349,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
     }
   }
 
-  if (loading && !controlPlane) {
+  if (Loading && !controlPlane) {
     return (
       <div className="capability-admin-page" role="status">
         <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />
@@ -370,10 +370,10 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
           <button
             type="button"
             className="secondary-button"
-            disabled={loading}
+            disabled={Loading }
             onClick={() => void loadControlPlane()}
           >
-            <i className={`fa-solid fa-rotate${loading ? ' fa-spin' : ''}`} aria-hidden="true" />
+            <i className={`fa-solid fa-rotate${Loading ? ' fa-spin' : ''}`} aria-hidden="true" />
             Refresh
           </button>
           <button type="button" className="btn-primary" onClick={openCreateSkill}>

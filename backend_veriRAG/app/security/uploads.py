@@ -219,7 +219,7 @@ def _store_upload_stream(
     final_path = (directory / object_key).resolve()
     if final_path.parent != directory:
         raise AppError(ErrorCode.UPLOAD_INVALID, "上传路径无效", status_code=400)
-    temporary_path = final_path.with_suffix(f"{final_path.suffix}.uploading")
+    temporary_path = final_path.with_suffix(f"{final_path.suffix}.upLoading ")
 
     total = 0
     digest = hashlib.sha256()
@@ -298,7 +298,7 @@ async def store_upload(
     final_path = (directory / object_key).resolve()
     if final_path.parent != directory:
         raise AppError(ErrorCode.UPLOAD_INVALID, "上传路径无效", status_code=400)
-    temporary_path = final_path.with_suffix(f"{final_path.suffix}.uploading")
+    temporary_path = final_path.with_suffix(f"{final_path.suffix}.upLoading ")
 
     total = 0
     digest = hashlib.sha256()

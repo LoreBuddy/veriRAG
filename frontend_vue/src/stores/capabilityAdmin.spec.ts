@@ -97,7 +97,7 @@ describe('capability admin store', () => {
 
     await store.fetchControlPlane();
 
-    expect(store.loading).toBe(false);
+    expect(store.Loading ).toBe(false);
     expect(store.availableToolNames).toEqual(['release_lookup', 'web_search']);
   });
 

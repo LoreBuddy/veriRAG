@@ -45,15 +45,15 @@
       <button
         type="button"
         class="btn-primary"
-        :disabled="documentStore.isUploading"
+        :disabled="documentStore.isUpLoading "
         @click="onUpload"
       >
         <i
           :class="
-            documentStore.isUploading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-arrow-up'
+            documentStore.isUpLoading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-arrow-up'
           "
         ></i>
-        {{ documentStore.isUploading ? '处理中' : '开始上传' }}
+        {{ documentStore.isUpLoading ? '处理中' : '开始上传' }}
       </button>
     </div>
 

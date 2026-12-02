@@ -87,14 +87,14 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function handleAuthSubmit(): Promise<void> {
-    if (authLoading.value) return;
+    if (authLoading .value) return;
     const username = authForm.username.trim();
     const password = authForm.password;
     if (!username || !password.trim()) {
       throw new Error('Username andPasswordIt cannot be empty');
     }
 
-    authLoading.value = true;
+    authLoading .value = true;
     authNotice.value = '';
     try {
       const endpoint = authMode.value === 'login' ? '/auth/login' : '/auth/register';
@@ -111,7 +111,7 @@ export const useAuthStore = defineStore('auth', () => {
     } catch (error) {
       throw new Error(authenticationMessage(error));
     } finally {
-      authLoading.value = false;
+      authLoading .value = false;
     }
   }
 
@@ -120,8 +120,8 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function handleLogout(): Promise<void> {
-    if (authLoading.value) return;
-    authLoading.value = true;
+    if (authLoading .value) return;
+    authLoading .value = true;
     authNotice.value = '';
     try {
       await revokeRefreshSession();
@@ -130,7 +130,7 @@ export const useAuthStore = defineStore('auth', () => {
       authNotice.value = `Sign-out completed, but session cleanup failed: ${publicError.message}. The system will remove it on the next page visit.`;
     } finally {
       clearSession();
-      authLoading.value = false;
+      authLoading .value = false;
     }
   }
 
@@ -140,7 +140,7 @@ export const useAuthStore = defineStore('auth', () => {
     authResolved,
     authMode,
     authForm,
-    authLoading,
+    authLoading ,
     authNotice,
     isAuthenticated,
     isAdmin,

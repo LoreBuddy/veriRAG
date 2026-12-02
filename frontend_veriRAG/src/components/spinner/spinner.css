@@ -4,7 +4,7 @@
   height: 100vh;
   width: 100%;
 }
-.loading {
+.Loading {
   position: absolute;
   left: calc(50% - 35px);
   top: 50%;
@@ -45,7 +45,7 @@
   box-sizing: border-box;
 }
 
-.loading .effects {
+.Loading .effects {
   transition: all 0.3s ease;
 }
 .fallback-logo {

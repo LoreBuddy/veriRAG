@@ -23,7 +23,7 @@ import { getPublicError } from '@/utils/api';
 export const useCapabilityAdminStore = defineStore('capability-admin', {
   state: () => ({
     controlPlane: null as CapabilityControlPlane | null,
-    loading: false,
+    Loading : false,
     saving: false,
     error: '',
     notice: '',
@@ -43,7 +43,7 @@ export const useCapabilityAdminStore = defineStore('capability-admin', {
 
   actions: {
     async fetchControlPlane() {
-      this.loading = true;
+      this.Loading = true;
       this.error = '';
       try {
         this.controlPlane = await getCapabilityControlPlane();
@@ -53,7 +53,7 @@ export const useCapabilityAdminStore = defineStore('capability-admin', {
         this.error = publicError.message;
         throw publicError;
       } finally {
-        this.loading = false;
+        this.Loading = false;
       }
     },
 

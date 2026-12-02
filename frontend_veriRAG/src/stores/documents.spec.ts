@@ -190,7 +190,7 @@ describe('document upload polling', () => {
     await flushPromises();
 
     expect(store.activeUploadJobId).toBe('job-upload-new');
-    expect(store.isUploading).toBe(true);
+    expect(store.isUpLoading ).toBe(true);
     expect(store.selectedFile).toBeNull();
     expect(store.uploadProgress).toBe('Waiting for a long time worker Retry');
     expect(store.uploadPollTimer).not.toBeNull();
@@ -220,7 +220,7 @@ describe('document upload polling', () => {
     await store.restoreDurableUploadJob();
 
     expect(store.activeUploadJobId).toBe('');
-    expect(store.isUploading).toBe(false);
+    expect(store.isUpLoading ).toBe(false);
     expect(store.uploadPollTimer).toBeNull();
     expect(api.get).toHaveBeenCalledTimes(1);
   });
@@ -413,7 +413,7 @@ describe('document upload polling', () => {
       return Promise.reject(new Error(`Unexpected GET ${url}`));
     });
 
-    store.isUploading = true;
+    store.isUpLoading = true;
     store.selectedFile = { name: 'wuthering-waves.pdf' } as File;
 
     store.startUploadJobPolling('job_upload_1');
@@ -435,7 +435,7 @@ describe('document upload polling', () => {
       percent: 100,
       status: 'completed',
     });
-    expect(store.isUploading).toBe(false);
+    expect(store.isUpLoading ).toBe(false);
     expect(store.selectedFile).toBeNull();
     expect(store.uploadPollTimer).toBeNull();
     expect(store.documents).toEqual([
@@ -463,32 +463,32 @@ describe('document upload polling', () => {
       return Promise.reject(new Error(`Unexpected GET ${url}`));
     });
 
-    store.isUploading = true;
+    store.isUpLoading = true;
     store.startUploadJobPolling('job_upload_1');
     await flushPromises();
 
     expect(store.uploadProgress).toContain('Writing candidate embeddingsFor now.Failed，WaitRetry');
     expect(store.uploadProgress).toContain('Next time.Retry');
     expect(store.uploadPollTimer).not.toBeNull();
-    expect(store.isUploading).toBe(true);
+    expect(store.isUpLoading ).toBe(true);
 
     await vi.advanceTimersByTimeAsync(1000);
     await flushPromises();
 
     expect(store.uploadProgress).toBe('Candidate IndexVerified，Waiting for atom release');
     expect(store.uploadPollTimer).not.toBeNull();
-    expect(store.isUploading).toBe(true);
+    expect(store.isUpLoading ).toBe(true);
   });
 
   it('keeps tracking an upload when only progress transport fails', async () => {
     const store = useDocumentStore();
     vi.mocked(api.get).mockRejectedValue(new TypeError('offline'));
 
-    store.isUploading = true;
+    store.isUpLoading = true;
     store.startUploadJobPolling('job_upload_1');
     await flushPromises();
 
-    expect(store.isUploading).toBe(true);
+    expect(store.isUpLoading ).toBe(true);
     expect(store.uploadPollTimer).not.toBeNull();
     expect(store.uploadProgress).toContain('Backstage work is continuing.');
     expect(store.uploadProgress).toContain('AutomaticRetry');
@@ -522,14 +522,14 @@ describe('document upload polling', () => {
         data: createUploadJob({ status, message: `Task Status：${status}` }),
       });
 
-      store.isUploading = true;
+      store.isUpLoading = true;
       store.selectedFile = { name: 'wuthering-waves.pdf' } as File;
       store.startUploadJobPolling('job_upload_1');
       await flushPromises();
 
       expect(store.uploadProgress).toBe(`Task Status：${status}`);
       expect(store.uploadPollTimer).toBeNull();
-      expect(store.isUploading).toBe(false);
+      expect(store.isUpLoading ).toBe(false);
       expect(store.selectedFile).not.toBeNull();
 
       await vi.advanceTimersByTimeAsync(1000);
@@ -553,7 +553,7 @@ describe('document upload polling', () => {
       return Promise.reject(new Error(`Unexpected GET ${url}`));
     });
 
-    store.isUploading = true;
+    store.isUpLoading = true;
     store.selectedFile = { name: 'guide.pdf' } as File;
     store.startUploadJobPolling('job_upload_1');
     await flushPromises();
@@ -561,7 +561,7 @@ describe('document upload polling', () => {
     await vi.runAllTimersAsync();
     await flushPromises();
 
-    expect(store.isUploading).toBe(false);
+    expect(store.isUpLoading ).toBe(false);
     expect(store.selectedFile).toBeNull();
     expect(store.uploadPollTimer).toBeNull();
     expect(store.uploadProgress).toContain('Document VersionPublished');

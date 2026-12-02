@@ -1057,7 +1057,7 @@ describe('durable chat projection', () => {
     await flushPromises();
 
     chatStore.setViewedThread('thread-2', []);
-    expect(chatStore.isLoading).toBe(false);
+    expect(chatStore.isLoading ).toBe(false);
     chatStore.userInput = 'Line 2';
     const second = chatStore.handleSend();
     await flushPromises();

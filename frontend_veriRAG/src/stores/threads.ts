@@ -31,7 +31,7 @@ export const useThreadStore = defineStore('threads', {
   state: () => ({
     threads: [] as ThreadListItem[],
     showHistorySidebar: false,
-    historyLoading: false,
+    historyLoading : false,
     historyError: '',
     deletingThreadIds: {} as Record<string, boolean>,
   }),

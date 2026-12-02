@@ -64,7 +64,7 @@
                 }}
               </small>
             </summary>
-            <p v-if="inspectorLoading" class="message-inspector-state" role="status">
+            <p v-if="inspectorLoading " class="message-inspector-state" role="status">
               <i class="fa-solid fa-spinner fa-spin"></i> 正在重放 Event Journal…
             </p>
             <p v-else-if="inspectorError" class="message-inspector-state is-error" role="status">
@@ -124,18 +124,18 @@ const loadInspector = async (event: Event) => {
     !props.msg.runId ||
     props.msg.isThinking ||
     props.msg.runTimeline?.length ||
-    inspectorLoading.value
+    inspectorLoading .value
   ) {
     return;
   }
-  inspectorLoading.value = true;
+  inspectorLoading .value = true;
   inspectorError.value = '';
   try {
     await chatStore.restoreRunProjection(props.msg.runId);
   } catch (error) {
     inspectorError.value = `任务记录加载失败：${getPublicError(error).message}`;
   } finally {
-    inspectorLoading.value = false;
+    inspectorLoading .value = false;
   }
 };
 </script>

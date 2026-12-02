@@ -25,8 +25,8 @@ We’re a remote-first company. You’ll work during regular business hours, Eas
 
 AI integration development
 
-* Design and build MCP servers and AI integrations using the official TypeScript MCP SDK.
-* Build MCP tools, resources and prompts that make platform data and actions available to AI assistants and agents.
+* the official TypeScript MCP SDK.
+* Build MCP **tools, resources and prompts** that make platform data and actions available to AI assistants and agents.
 * Implement remote transport (Streamable HTTP), and local transport (stdio) where needed, to the current MCP specification.
 * Connect MCP tools to existing APIs and services, handling data mapping, pagination, retries, idempotency and rate limits.
 * Keep tool versions and schemas stable as the server evolves, so customer setups keep working.

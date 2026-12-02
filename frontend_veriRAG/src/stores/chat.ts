@@ -19,7 +19,7 @@ const projectionStops = new WeakMap<object, Map<string, WatchStopHandle>>();
 interface ThreadMessagePageState {
   previousCursor: number | null;
   hasOlder: boolean;
-  loadingOlder: boolean;
+  Loading Older: boolean;
 }
 
 interface SendOptions {
@@ -85,7 +85,7 @@ export const useChatStore = defineStore('chat', {
       'newChat' | 'history' | 'settings' | 'models' | 'evaluations' | 'capabilities-admin',
     threadId: '',
     isCreatingThread: false,
-    loadingThreadId: '',
+    Loading ThreadId: '',
     threadLoadError: '',
   }),
 
@@ -111,12 +111,12 @@ export const useChatStore = defineStore('chat', {
       return useRunsStore().isResumeInFlight(run?.runId);
     },
 
-    isLoading(state): boolean {
+    isLoading (state): boolean {
       const run = useRunsStore().activeForThread(state.threadId);
       const status = run?.status || useThreadStore().threadById(state.threadId)?.activeRunStatus;
       return (
         state.isCreatingThread ||
-        Boolean(state.loadingThreadId && state.loadingThreadId === state.threadId) ||
+        Boolean(state.Loading ThreadId && state.Loading ThreadId === state.threadId) ||
         this.isResumingHitl ||
         BUSY_RUN_STATUSES.has(String(status || ''))
       );
@@ -131,7 +131,7 @@ export const useChatStore = defineStore('chat', {
       const run = useRunsStore().activeForThread(state.threadId);
       if (
         state.isCreatingThread ||
-        Boolean(state.loadingThreadId && state.loadingThreadId === state.threadId)
+        Boolean(state.Loading ThreadId && state.Loading ThreadId === state.threadId)
       ) {
         return true;
       }
@@ -144,8 +144,8 @@ export const useChatStore = defineStore('chat', {
       return Boolean(state.messagePagesByThread[state.threadId]?.hasOlder);
     },
 
-    isLoadingOlderMessages(state): boolean {
-      return Boolean(state.messagePagesByThread[state.threadId]?.loadingOlder);
+    isLoading OlderMessages(state): boolean {
+      return Boolean(state.messagePagesByThread[state.threadId]?.Loading Older);
     },
 
     currentPendingHitl(state): HitlRequest | null {
@@ -200,7 +200,7 @@ export const useChatStore = defineStore('chat', {
         this.messagePagesByThread[threadId] = {
           previousCursor: null,
           hasOlder: false,
-          loadingOlder: false,
+          Loading Older: false,
         };
       }
       return this.messagePagesByThread[threadId];
@@ -487,7 +487,7 @@ export const useChatStore = defineStore('chat', {
       const cachedMessages = this.messagesByThread[threadId];
       this.setViewedThread(threadId, cachedMessages || []);
       threadStore.showHistorySidebar = false;
-      this.loadingThreadId = threadId;
+      this.Loading ThreadId = threadId;
       this.threadLoadError = '';
 
       try {
@@ -496,7 +496,7 @@ export const useChatStore = defineStore('chat', {
         this.messagePagesByThread[threadId] = {
           previousCursor: response.previous_cursor,
           hasOlder: response.previous_cursor !== null,
-          loadingOlder: false,
+          Loading Older: false,
         };
         const messagesNewestFirst = [...loadedMessages].reverse();
         const latestRunMessage =
@@ -513,7 +513,7 @@ export const useChatStore = defineStore('chat', {
         if (cachedMessages) await this.restoreRecoverableRunsForThread(threadId);
         throw publicError;
       } finally {
-        if (this.loadingThreadId === threadId) this.loadingThreadId = '';
+        if (this.Loading ThreadId === threadId) this.Loading ThreadId = '';
       }
     },
 
@@ -521,9 +521,9 @@ export const useChatStore = defineStore('chat', {
       const threadId = this.threadId;
       if (!threadId) return;
       const page = this.ensureMessagePage(threadId);
-      if (!page.hasOlder || page.loadingOlder || page.previousCursor === null) return;
+      if (!page.hasOlder || page.Loading Older || page.previousCursor === null) return;
 
-      page.loadingOlder = true;
+      page.Loading Older = true;
       try {
         const response = await getThreadMessages(threadId, {
           before: page.previousCursor,
@@ -546,7 +546,7 @@ export const useChatStore = defineStore('chat', {
       } catch (error) {
         throw getPublicError(error);
       } finally {
-        page.loadingOlder = false;
+        page.Loading Older = false;
       }
     },
 
@@ -560,7 +560,7 @@ export const useChatStore = defineStore('chat', {
         this.messagePagesByThread[thread.thread_id] = {
           previousCursor: null,
           hasOlder: false,
-          loadingOlder: false,
+          Loading Older: false,
         };
         if (this.threadId === selectedBeforeCreate) {
           if (initialSkillName !== undefined) {
@@ -677,7 +677,7 @@ export const useChatStore = defineStore('chat', {
           await this.resumeHitl(pendingHitl, text);
           return;
         }
-        if (this.isLoading) {
+        if (this.isLoading ) {
           alert('The current session is being generated, please wait for or terminate the operation');
           return;
         }

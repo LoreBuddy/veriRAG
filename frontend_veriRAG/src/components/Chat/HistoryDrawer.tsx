@@ -1,5 +1,5 @@
 import type { ThreadSummary } from '@/types/threads';
-import emptyHistory from '@/assets/images/empty-history.jpg';
+import emptyHistory from '@/assets/images/empty-history.png';
 
 interface HistoryDrawerProps {
     open: boolean;

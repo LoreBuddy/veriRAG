@@ -1,7 +1,7 @@
 import { FC } from "react";
-import LoadingSpinner from "src/components/shared/LoadingSpinner";
+import Loading Spinner from "src/components/shared/Loading Spinner";
 
 const Spinner: FC = () => (
-  <LoadingSpinner fullScreen size="lg" />
+  <Loading Spinner fullScreen size="lg" />
 );
 export default Spinner;

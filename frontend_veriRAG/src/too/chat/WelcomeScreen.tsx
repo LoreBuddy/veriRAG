@@ -1,4 +1,4 @@
-import veriRAGMascot from '@/assets/images/supermew-mascot.jpg';
+import veriRAGMascot from '@/assets/images/supermew-mascot.png';
 import { useWebResearchStore } from '@/stores/web-research-store';
 
 export default function WelcomeScreen() {
@@ -14,7 +14,7 @@ export default function WelcomeScreen() {
                 : undefined;
 
     const webResearchHint =
-        status === 'loading'
+        status === 'Loading '
             ? 'Checking availability...'
             : skill?.available
               ? 'Search public sources'
@@ -56,7 +56,7 @@ export default function WelcomeScreen() {
                     type="button"
                     className={selected ? 'active' : ''}
                     aria-pressed={selected}
-                    disabled={status === 'loading' || !skill?.available}
+                    disabled={status === 'Loading ' || !skill?.available}
                     title={webResearchTitle}
                     onClick={() => select(true)}
                 >

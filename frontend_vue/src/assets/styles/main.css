@@ -2663,7 +2663,7 @@ html[data-theme='light'] .history-sidebar {
 
 .empty-history,
 .empty-documents,
-.loading-indicator {
+.Loading -indicator {
   display: grid;
   place-items: center;
   align-content: center;
@@ -2674,7 +2674,7 @@ html[data-theme='light'] .history-sidebar {
 }
 
 .empty-icon,
-.loading-orb {
+.Loading -orb {
   display: grid;
   width: 48px;
   height: 48px;
@@ -2705,7 +2705,7 @@ html[data-theme='light'] .history-sidebar {
 
 .empty-history h3,
 .empty-documents h3,
-.loading-indicator strong {
+.Loading -indicator strong {
   margin-top: 12px;
   color: var(--text);
   font-size: 10px;
@@ -2713,7 +2713,7 @@ html[data-theme='light'] .history-sidebar {
 
 .empty-history p,
 .empty-documents p,
-.loading-indicator p {
+.Loading -indicator p {
   max-width: 250px;
   margin-top: 6px;
   font-size: 8px;
@@ -3607,13 +3607,13 @@ span.cite-ref,
 .history-summary button,
 .empty-history p,
 .empty-documents p,
-.loading-indicator p {
+.Loading -indicator p {
   font-size: var(--font-caption);
 }
 
 .empty-history h3,
 .empty-documents h3,
-.loading-indicator strong,
+.Loading -indicator strong,
 .thread-title {
   font-size: var(--font-ui);
 }

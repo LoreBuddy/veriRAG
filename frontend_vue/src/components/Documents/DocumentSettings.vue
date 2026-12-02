@@ -9,7 +9,7 @@
       <button
         type="button"
         class="settings-refresh-btn"
-        :disabled="documentStore.documentsLoading"
+        :disabled="documentStore.documentsLoading "
         @click="onRefresh"
       >
         <i class="fa-solid fa-rotate" :class="{ 'fa-spin': documentStore.documentsLoading }"></i>
@@ -40,7 +40,7 @@
       <article>
         <span>索引状态</span>
         <strong>{{ documentStore.documentsLoading ? '同步中' : '正常' }}</strong>
-        <small>{{ documentStore.isUploading ? '正在处理新文档' : '服务已连接' }}</small>
+        <small>{{ documentStore.isUpLoading ? '正在处理新文档' : '服务已连接' }}</small>
       </article>
       <article>
         <span>支持格式</span>
@@ -69,8 +69,8 @@
           <span></span>
         </div>
 
-        <div v-if="documentStore.documentsLoading" class="loading-indicator">
-          <span class="loading-orb"><i class="fa-solid fa-spinner fa-spin"></i></span>
+        <div v-if="documentStore.documentsLoading " class="Loading -indicator">
+          <span class="Loading -orb"><i class="fa-solid fa-spinner fa-spin"></i></span>
           <strong>正在同步Knowledge Base</strong>
           <p>正在读取 Document Catalog 与当前版本统计。</p>
         </div>

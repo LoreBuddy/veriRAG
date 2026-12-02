@@ -44,7 +44,7 @@ export function useCapabilities(session: AuthSession | null) {
             };
         }
 
-        setWebResearchStatus('loading');
+        setWebResearchStatus('Loading ');
         void getCapabilityCatalog()
             .then((catalog) => {
                 if (current) applyCatalog(catalog);
@@ -66,7 +66,7 @@ export function useCapabilities(session: AuthSession | null) {
     const refreshWebResearchCapability = async () => {
         const username = getAuthSession()?.username;
         if (!username) return;
-        setWebResearchStatus('loading');
+        setWebResearchStatus('Loading ');
         setWebResearchError('');
 
         try {

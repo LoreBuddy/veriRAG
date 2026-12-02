@@ -7,8 +7,8 @@
         <p>配置内建与自定义 Skill、受限 HTTPS Tool，以及 SQL Assistant 和网页检索。</p>
       </div>
       <div class="header-actions">
-        <button type="button" class="secondary-button" :disabled="store.loading" @click="refresh">
-          <i class="fa-solid fa-rotate" :class="{ 'fa-spin': store.loading }"></i>
+        <button type="button" class="secondary-button" :disabled="store.Loading " @click="refresh">
+          <i class="fa-solid fa-rotate" :class="{ 'fa-spin': store.Loading }"></i>
           刷新
         </button>
         <button type="button" class="primary-button" @click="openCreateSkill">
@@ -35,7 +35,7 @@
       </button>
     </div>
 
-    <section v-if="store.loading && !store.controlPlane" class="loading-state" role="status">
+    <section v-if="store.Loading && !store.controlPlane" class="Loading -state" role="status">
       <i class="fa-solid fa-spinner fa-spin"></i>
       <strong>正在读取能力控制面</strong>
       <p>同步 Skill、Tool、SQL Assistant 与网页检索配置…</p>
@@ -1018,7 +1018,7 @@ function formatBytes(value: number): string {
 }
 
 onMounted(() => {
-  if (!store.controlPlane && !store.loading) void refresh();
+  if (!store.controlPlane && !store.Loading ) void refresh();
 });
 </script>
 
@@ -1146,7 +1146,7 @@ onMounted(() => {
   background: rgba(112, 228, 183, 0.06);
 }
 
-.loading-state,
+.Loading -state,
 .empty-tools {
   display: grid;
   min-height: 230px;
@@ -1160,18 +1160,18 @@ onMounted(() => {
   text-align: center;
 }
 
-.loading-state > i,
+.Loading -state > i,
 .empty-tools > i {
   color: var(--mint);
   font-size: 22px;
 }
 
-.loading-state strong,
+.Loading -state strong,
 .empty-tools strong {
   color: var(--text);
 }
 
-.loading-state p,
+.Loading -state p,
 .empty-tools p {
   font-size: var(--font-small);
 }

@@ -81,7 +81,7 @@ describe('thread client', () => {
     });
   });
 
-  it('omits the before cursor when loading the latest page', async () => {
+  it('omits the before cursor when Loading the latest page', async () => {
     vi.mocked(api.get).mockResolvedValue({
       data: { messages: [], previous_cursor: null },
     });

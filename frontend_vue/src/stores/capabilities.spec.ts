@@ -101,7 +101,7 @@ describe('capability store', () => {
     vi.clearAllMocks();
   });
 
-  it('covers loading, successful fetch, and the empty catalog state', async () => {
+  it('covers Loading , successful fetch, and the empty catalog state', async () => {
     let finish!: (value: CapabilityCatalogResponse) => void;
     vi.mocked(getCapabilityCatalog).mockImplementation(
       () => new Promise((resolve) => (finish = resolve))
@@ -109,13 +109,13 @@ describe('capability store', () => {
     const store = useCapabilityStore();
 
     const request = store.fetchCatalog();
-    expect(store.loading).toBe(true);
+    expect(store.Loading ).toBe(true);
     expect(store.error).toBe('');
 
     finish(catalog({ skills: [], tools: [] }));
     await request;
 
-    expect(store.loading).toBe(false);
+    expect(store.Loading ).toBe(false);
     expect(store.isEmpty).toBe(true);
   });
 

@@ -62,16 +62,16 @@
         <div v-if="chatStore.hasOlderMessages" class="older-messages-control">
           <button
             type="button"
-            :disabled="chatStore.isLoadingOlderMessages"
+            :disabled="chatStore.isLoading OlderMessages"
             @click="loadOlderMessages"
           >
             <i
               class="fa-solid"
               :class="
-                chatStore.isLoadingOlderMessages ? 'fa-spinner fa-spin' : 'fa-clock-rotate-left'
+                chatStore.isLoading OlderMessages ? 'fa-spinner fa-spin' : 'fa-clock-rotate-left'
               "
             ></i>
-            {{ chatStore.isLoadingOlderMessages ? 'Loading ' : '加载更早消息' }}
+            {{ chatStore.isLoading OlderMessages ? 'Loading ' : '加载更早消息' }}
           </button>
         </div>
 
@@ -127,7 +127,7 @@ const threadTitle = computed(() => {
 
 const generationStatus = computed(() => {
   if (chatStore.isCreatingThread) return '正在创建对话';
-  if (chatStore.loadingThreadId && chatStore.loadingThreadId === chatStore.threadId) {
+  if (chatStore.Loading ThreadId && chatStore.Loading ThreadId === chatStore.threadId) {
     return 'Loading 对话';
   }
   if (chatStore.isResumingHitl) return '正在提交补充';
@@ -144,7 +144,7 @@ const generationStatus = computed(() => {
 
 const contextSyncLabel = computed(() => {
   if (chatStore.currentTransportError) return '上下文待重新同步';
-  if (chatStore.loadingThreadId && chatStore.loadingThreadId === chatStore.threadId) {
+  if (chatStore.Loading ThreadId && chatStore.Loading ThreadId === chatStore.threadId) {
     return '上下文同步中';
   }
   return '上下文已同步';

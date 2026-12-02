@@ -62,18 +62,18 @@
       </div>
 
       <div
-        v-if="capabilityStore.loading || capabilityStore.error || selectedModeUnavailable"
+        v-if="capabilityStore.Loading || capabilityStore.error || selectedModeUnavailable"
         :class="['mode-notice', { 'is-error': capabilityStore.error || selectedModeUnavailable }]"
         role="status"
       >
         <i
           :class="
-            capabilityStore.loading
+            capabilityStore.Loading 
               ? 'fa-solid fa-spinner fa-spin'
               : 'fa-solid fa-triangle-exclamation'
           "
         ></i>
-        <span v-if="capabilityStore.loading">Synchronizing Capability Directory…</span>
+        <span v-if="capabilityStore.Loading ">Synchronizing Capability Directory…</span>
         <span v-else-if="selectedModeUnavailable">{{ unavailableModeMessage }}</span>
         <span v-else>{{ capabilityStore.error }}</span>
         <button v-if="capabilityStore.error" type="button" @click="retryCapabilities">Retry</button>
@@ -207,7 +207,7 @@ const modeIcon = computed(() => {
 });
 
 const modeSummary = computed(() => {
-  if (capabilityStore.loading) return 'Synchronization of Capability Directory';
+  if (capabilityStore.Loading ) return 'Synchronization of Capability Directory';
   if (selectedModeUnavailable.value === 'permission_required') return 'Your account does not have permission';
   if (selectedModeUnavailable.value === 'not_configured') return 'Run Configuration Not Ready';
   if (!capabilityStore.selectedSkill) return 'Automatically select the right tool answer';

@@ -13,10 +13,10 @@
         <button
           type="button"
           class="secondary-button"
-          :disabled="evaluationStore.loading"
+          :disabled="evaluationStore.Loading "
           @click="refreshWorkspace"
         >
-          <i class="fa-solid fa-rotate" :class="{ 'fa-spin': evaluationStore.loading }"></i>
+          <i class="fa-solid fa-rotate" :class="{ 'fa-spin': evaluationStore.Loading }"></i>
           刷新
         </button>
         <button type="button" class="primary-button" @click="openDatasetImport">
@@ -195,7 +195,7 @@
         </div>
 
         <div
-          v-if="evaluationStore.loading && !evaluationStore.jobs.length"
+          v-if="evaluationStore.Loading && !evaluationStore.jobs.length"
           class="job-empty"
           role="status"
         >

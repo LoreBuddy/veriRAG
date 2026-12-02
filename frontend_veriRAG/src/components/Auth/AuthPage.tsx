@@ -36,7 +36,7 @@ function AuthShowcase() {
 }
 
 export default function AuthPage({ auth }: { auth: Auth }) {
-    const { authMode, setAuthMode, email, setEmail, password, setPassword, authLoading, authNotice, handleAuth } =
+    const { authMode, setAuthMode, email, setEmail, password, setPassword, authLoading , authNotice, handleAuth } =
         auth;
     const isLogin = authMode === 'login';
 
@@ -90,7 +90,7 @@ export default function AuthPage({ auth }: { auth: Auth }) {
                             />
                         </span>
                     </label>
-                    <button className="auth-submit" type="submit" disabled={authLoading}>
+                    <button className="auth-submit" type="submit" disabled={authLoading }>
                         <span>{authLoading ? 'Connecting...' : isLogin ? 'Open workspace' : 'Create account'}</span>
                         <i className={authLoading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-arrow-right'} />
                     </button>

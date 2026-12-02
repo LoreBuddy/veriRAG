@@ -36,7 +36,7 @@ export const useEvaluationStore = defineStore('evaluations', {
     jobs: [] as RagEvaluationJob[],
     casesByJob: {} as Record<string, RagEvaluationCaseResult[]>,
     selectedJobId: '',
-    loading: false,
+    Loading : false,
     saving: false,
     error: '',
     notice: '',
@@ -60,7 +60,7 @@ export const useEvaluationStore = defineStore('evaluations', {
 
   actions: {
     async initialize() {
-      this.loading = true;
+      this.Loading = true;
       this.error = '';
       try {
         const [datasets, jobs] = await Promise.all([
@@ -77,7 +77,7 @@ export const useEvaluationStore = defineStore('evaluations', {
         this.error = publicError.message;
         throw publicError;
       } finally {
-        this.loading = false;
+        this.Loading = false;
       }
     },
 

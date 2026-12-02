@@ -25,14 +25,14 @@
         </span>
         <button
           type="button"
-          :disabled="!isFetchableArtifactUri(artifact.uri) || loadingId === artifact.artifactId"
+          :disabled="!isFetchableArtifactUri(artifact.uri) || Loading Id === artifact.artifactId"
           :title="artifactActionTitle(artifact)"
           :aria-label="artifactActionTitle(artifact)"
           @click="openArtifact(artifact)"
         >
           <i
             :class="
-              loadingId === artifact.artifactId
+              Loading Id === artifact.artifactId
                 ? 'fa-solid fa-spinner fa-spin'
                 : canPreview(artifact.mediaType)
                   ? 'fa-regular fa-eye'
@@ -104,7 +104,7 @@ interface ArtifactPreview {
   objectUrl: boolean;
 }
 
-const loadingId = ref('');
+const Loading Id = ref('');
 const errorMessage = ref('');
 const preview = ref<ArtifactPreview | null>(null);
 const dialogRef = ref<HTMLElement | null>(null);
@@ -197,9 +197,9 @@ const handleDialogKeydown = (event: KeyboardEvent) => {
 };
 
 const openArtifact = async (artifact: RunArtifactState) => {
-  if (!isFetchableArtifactUri(artifact.uri) || loadingId.value) return;
+  if (!isFetchableArtifactUri(artifact.uri) || Loading Id.value) return;
   const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  loadingId.value = artifact.artifactId;
+  Loading Id.value = artifact.artifactId;
   errorMessage.value = '';
   try {
     const blob = await fetchArtifact(artifact.uri);
@@ -229,7 +229,7 @@ const openArtifact = async (artifact: RunArtifactState) => {
   } catch (error) {
     errorMessage.value = `Artifact OpenFailed：${getPublicError(error).message}`;
   } finally {
-    loadingId.value = '';
+    Loading Id.value = '';
   }
 };
 

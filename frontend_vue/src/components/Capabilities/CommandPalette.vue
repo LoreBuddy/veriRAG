@@ -193,7 +193,7 @@ const activeOptionId = computed(() => {
 
 const resultStatus = computed(() => {
   const capabilityCount = resultItems.value.filter((item) => item.kind !== 'command').length;
-  if (store.loading) return '正在同步能力目录';
+  if (store.Loading ) return '正在同步能力目录';
   if (store.error) return `能力目录加载失败：${store.error}`;
   return `找到 ${capabilityCount} 个模式；不可用项不会被执行`;
 });
@@ -302,7 +302,7 @@ watch(
       restoreFocusOnClose = true;
       returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       query.value = '';
-      if (!store.catalog && !store.loading) void store.fetchCatalog().catch(() => undefined);
+      if (!store.catalog && !store.Loading ) void store.fetchCatalog().catch(() => undefined);
       await nextTick();
       resetActiveIndex();
       inputRef.value?.focus();

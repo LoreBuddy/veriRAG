@@ -153,12 +153,12 @@
             type="button"
             title="退出登录"
             aria-label="退出登录"
-            :disabled="authStore.authLoading"
+            :disabled="authStore.authLoading "
             @click="onLogout"
           >
             <i
               :class="
-                authStore.authLoading
+                authStore.authLoading 
                   ? 'fa-solid fa-spinner fa-spin'
                   : 'fa-solid fa-arrow-right-from-bracket'
               "

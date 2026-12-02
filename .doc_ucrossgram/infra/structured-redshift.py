@@ -230,7 +230,7 @@ def upload_sample_data():
     data_files = ['orders.csv', 'order_items.csv', 'payments.csv', 'reviews.csv']
     sds_directory = 'sample_structured_data'
     
-    print("Uploading sample data files to S3...")
+    print("UpLoading sample data files to S3...")
     files_found = 0
     
     for file_name in data_files:

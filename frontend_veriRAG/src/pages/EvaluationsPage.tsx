@@ -106,7 +106,7 @@ export default function EvaluationsPage() {
   const [selectedDatasetId, setSelectedDatasetId] = useState('');
   const [baselineJobId, setBaselineJobId] = useState('');
   const [filter, setFilter] = useState<JobFilter>('all');
-  const [loading, setLoading] = useState(true);
+  const [Loading , setLoading ] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -116,7 +116,7 @@ export default function EvaluationsPage() {
   const [importError, setImportError] = useState('');
 
   const refresh = useCallback(async (showLoading = true) => {
-    if (showLoading) setLoading(true);
+    if (showLoading ) setLoading (true);
     setError('');
     try {
       const [nextDatasets, nextJobs] = await Promise.all([
@@ -134,7 +134,7 @@ export default function EvaluationsPage() {
     } catch (reason: unknown) {
       setError(getPublicError(reason).message);
     } finally {
-      if (showLoading) setLoading(false);
+      if (showLoading ) setLoading (false);
     }
   }, []);
 
@@ -283,9 +283,9 @@ export default function EvaluationsPage() {
             type="button"
             className="evaluation-button is-secondary"
             onClick={() => void refresh()}
-            disabled={loading}
+            disabled={Loading }
           >
-            <i className={`fa-solid fa-rotate${loading ? ' fa-spin' : ''}`} aria-hidden="true" />
+            <i className={`fa-solid fa-rotate${Loading ? ' fa-spin' : ''}`} aria-hidden="true" />
             Refresh
           </button>
           <button
@@ -422,13 +422,13 @@ export default function EvaluationsPage() {
             ))}
           </div>
           <div className="evaluation-job-list">
-            {loading && !jobs.length ? (
+            {Loading && !jobs.length ? (
               <div className="evaluation-empty">
                 <i className="fa-solid fa-spinner fa-spin" />
                 <strong>Reading history Job</strong>
               </div>
             ) : null}
-            {!loading && !filteredJobs.length ? (
+            {!Loading && !filteredJobs.length ? (
               <div className="evaluation-empty">
                 <i className="fa-regular fa-folder-open" />
                 <strong>There is no match. Job</strong>
@@ -660,7 +660,7 @@ export default function EvaluationsPage() {
                   </div>
                 ) : (
                   <div className="evaluation-case-empty">
-                    {loading ? 'Reading Case Result…' : 'Not yet. Case Result'}
+                    {Loading ? 'Reading Case Result…' : 'Not yet. Case Result'}
                   </div>
                 )}
               </section>

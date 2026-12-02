@@ -87,14 +87,14 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function handleAuthSubmit(): Promise<void> {
-    if (authLoading.value) return;
+    if (authLoading .value) return;
     const username = authForm.username.trim();
     const password = authForm.password;
     if (!username || !password.trim()) {
       throw new Error('用户名和密码不能为空');
     }
 
-    authLoading.value = true;
+    authLoading .value = true;
     authNotice.value = '';
     try {
       const endpoint = authMode.value === 'login' ? '/auth/login' : '/auth/register';
@@ -111,7 +111,7 @@ export const useAuthStore = defineStore('auth', () => {
     } catch (error) {
       throw new Error(authenticationMessage(error));
     } finally {
-      authLoading.value = false;
+      authLoading .value = false;
     }
   }
 
@@ -120,8 +120,8 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function handleLogout(): Promise<void> {
-    if (authLoading.value) return;
-    authLoading.value = true;
+    if (authLoading .value) return;
+    authLoading .value = true;
     authNotice.value = '';
     try {
       await revokeRefreshSession();
@@ -130,7 +130,7 @@ export const useAuthStore = defineStore('auth', () => {
       authNotice.value = `本机已退出，但服务端凭据撤销失败：${publicError.message}。系统会在下次打开页面时继续撤销。`;
     } finally {
       clearSession();
-      authLoading.value = false;
+      authLoading .value = false;
     }
   }
 
@@ -140,7 +140,7 @@ export const useAuthStore = defineStore('auth', () => {
     authResolved,
     authMode,
     authForm,
-    authLoading,
+    authLoading ,
     authNotice,
     isAuthenticated,
     isAdmin,

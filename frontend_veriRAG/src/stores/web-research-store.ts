@@ -3,7 +3,7 @@ import { getAuthSession } from '@/auth/session';
 import { getCapabilityCatalog } from '@/capabilities/capabilityClient';
 import type { CapabilityAvailabilityReason, CapabilitySkill } from '@/types/capabilities';
 
-type Status = 'idle' | 'loading' | 'ready' | 'error';
+type Status = 'idle' | 'Loading ' | 'ready' | 'error';
 
 interface WebResearchState {
     skill: CapabilitySkill | null;
@@ -34,7 +34,7 @@ export const useWebResearchStore = create<WebResearchState>((set, get) => ({
             get().reset();
             return;
         }
-        set({ status: 'loading', error: '' });
+        set({ status: 'Loading ', error: '' });
         try {
             const catalog = await getCapabilityCatalog();
             if (getAuthSession()?.username !== username) return;

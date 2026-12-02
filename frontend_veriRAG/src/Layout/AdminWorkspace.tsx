@@ -7,12 +7,12 @@ const ModelCenterPage = lazy(() => import('@/pages/ModelCenterPage'));
 const EvaluationsPage = lazy(() => import('@/pages/EvaluationsPage'));
 const LearningPage = lazy(() => import('@/pages/LearningPage'));
 
-const PAGE_META: Record<AdminNav, { hostClass: string; loading: string }> = {
-    capabilities: { hostClass: 'capability-admin-host', loading: 'Loading Abilities…' },
-    settings: { hostClass: 'knowledge-base-host', loading: 'Loading Knowledge Base…' },
-    models: { hostClass: 'model-center-host', loading: 'Loading LLM Models…' },
-    evaluations: { hostClass: 'evaluation-host', loading: 'Loading Evaluation…' },
-    learning: { hostClass: 'learning-host', loading: 'Loading Learning…' },
+const PAGE_META: Record<AdminNav, { hostClass: string; Loading : string }> = {
+    capabilities: { hostClass: 'capability-admin-host', Loading : 'Loading Abilities…' },
+    settings: { hostClass: 'knowledge-base-host', Loading : 'Loading Knowledge Base…' },
+    models: { hostClass: 'model-center-host', Loading : 'Loading LLM Models…' },
+    evaluations: { hostClass: 'evaluation-host', Loading : 'Loading Evaluation…' },
+    learning: { hostClass: 'learning-host', Loading : 'Loading Learning…' },
 };
 
 interface AdminWorkspaceProps {
@@ -23,11 +23,11 @@ interface AdminWorkspaceProps {
 }
 
 export default function AdminWorkspace({ nav, username, onWebResearchUpdated }: AdminWorkspaceProps) {
-    const { hostClass, loading } = PAGE_META[nav];
+    const { hostClass, Loading } = PAGE_META[nav];
 
     return (
         <section className={`chat-area ${hostClass}`} style={{ width: '100%', padding: 0 }}>
-            <Suspense fallback={<div role="status">{loading}</div>}>
+            <Suspense fallback={<div role="status">{Loading }</div>}>
                 {nav === 'capabilities' && (
                     <CapabilityAdminPage key={username} onWebResearchUpdated={onWebResearchUpdated} />
                 )}

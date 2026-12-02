@@ -84,7 +84,7 @@
             activeTab === 'skills' ? 'capability-skills-tab' : 'capability-tools-tab'
           "
         >
-          <div v-if="store.loading" class="capability-state" role="status">
+          <div v-if="store.Loading " class="capability-state" role="status">
             <i class="fa-solid fa-spinner fa-spin"></i>
             <strong>正在同步能力目录</strong>
             <p>读取当前账号可用的能力、工具与安全策略…</p>
@@ -295,7 +295,7 @@ watch(
     if (open) {
       restoreFocusOnClose = true;
       returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      if (!store.catalog && !store.loading) void store.fetchCatalog().catch(() => undefined);
+      if (!store.catalog && !store.Loading ) void store.fetchCatalog().catch(() => undefined);
       await nextTick();
       dialogRef.value?.focus();
       return;

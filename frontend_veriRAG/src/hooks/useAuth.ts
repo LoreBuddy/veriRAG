@@ -19,7 +19,7 @@ export function useAuth() {
     const [authMode, setAuthMode] = useState<AuthMode>('login');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [authLoading, setAuthLoading] = useState(false);
+    const [authLoading , setAuthLoading ] = useState(false);
     const [authNotice, setAuthNotice] = useState('');
 
     // Strip OAuth tokens that Supabase may leave in the URL fragment.
@@ -50,7 +50,7 @@ export function useAuth() {
     const handleAuth = async (event: FormEvent) => {
         event.preventDefault();
         if (!email.trim() || !password) return;
-        setAuthLoading(true);
+        setAuthLoading (true);
         setAuthNotice('');
         try {
             const supabase = getSupabaseClient();
@@ -78,16 +78,16 @@ export function useAuth() {
         } catch (error: unknown) {
             setAuthNotice(error instanceof Error ? error.message : 'AuthenticationFailed，Check it out.EmailandPassword');
         } finally {
-            setAuthLoading(false);
+            setAuthLoading (false);
         }
     };
 
     /** Revokes the refresh token and clears the session. Chat state is reset by the caller. */
     const signOut = async () => {
-        setAuthLoading(true);
+        setAuthLoading (true);
         await revokeRefreshSession().catch(() => undefined);
         clearAuthSession();
-        setAuthLoading(false);
+        setAuthLoading (false);
     };
 
     return {
@@ -99,7 +99,7 @@ export function useAuth() {
         setEmail,
         password,
         setPassword,
-        authLoading,
+        authLoading ,
         authNotice,
         handleAuth,
         signOut,

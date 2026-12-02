@@ -10,8 +10,8 @@
         </p>
       </div>
       <div class="workspace-actions">
-        <button type="button" class="secondary-button" :disabled="store.loading" @click="refresh">
-          <i class="fa-solid fa-rotate" :class="{ 'fa-spin': store.loading }"></i>
+        <button type="button" class="secondary-button" :disabled="store.Loading " @click="refresh">
+          <i class="fa-solid fa-rotate" :class="{ 'fa-spin': store.Loading }"></i>
           刷新目录
         </button>
         <button type="button" class="primary-button" @click="openCreateProfile">
@@ -148,7 +148,7 @@
         </label>
       </div>
 
-      <div v-if="store.loading && !store.controlPlane" class="empty-state" role="status">
+      <div v-if="store.Loading && !store.controlPlane" class="empty-state" role="status">
         <i class="fa-solid fa-spinner fa-spin"></i>
         <strong>正在同步模型目录</strong>
         <p>读取 Model Profile、Assignment 与服务端凭据状态…</p>

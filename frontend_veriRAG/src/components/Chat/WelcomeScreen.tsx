@@ -1,4 +1,4 @@
-import veriRAGMascot from '@/assets/images/supermew-mascot.jpg';
+import veriRAGMascot from '@/assets/images/supermew-mascot.png';
 import type { Capabilities } from '@/hooks/useCapabilities';
 import ModeCard from './ModeCard';
 
@@ -10,7 +10,7 @@ function webResearchTooltip(caps: Capabilities): string | undefined {
 }
 
 function webResearchSubtitle(caps: Capabilities): string {
-    if (caps.webResearchStatus === 'loading') return 'Checking availability...';
+    if (caps.webResearchStatus === 'Loading ') return 'Checking availability...';
     if (caps.webResearchSkill?.available) return 'Search public sources';
     if (caps.webResearchAvailabilityReason === 'permission_required') return 'Your account does not have permission';
     return 'An administrator must enable Web Research';
@@ -18,7 +18,7 @@ function webResearchSubtitle(caps: Capabilities): string {
 
 export default function WelcomeScreen({ caps }: { caps: Capabilities }) {
     const { selectedMode, setSelectedMode, knowledgeBaseSkill, webResearchSkill, webResearchStatus } = caps;
-    const loading = webResearchStatus === 'loading';
+    const Loading = webResearchStatus === 'Loading ';
 
     return (
         <section className="welcome-screen">
@@ -43,7 +43,7 @@ export default function WelcomeScreen({ caps }: { caps: Capabilities }) {
                     subtitle="Search private knowledge"
                     active={selectedMode === 'knowledge-base'}
                     pressed={selectedMode === 'knowledge-base'}
-                    disabled={loading || !knowledgeBaseSkill?.available}
+                    disabled={Loading || !knowledgeBaseSkill?.available}
                     tooltip={knowledgeBaseSkill?.available ? 'Use Knowledge Base Q&A' : 'Knowledge Base is not ready'}
                     onClick={() => setSelectedMode('knowledge-base')}
                 />
@@ -53,7 +53,7 @@ export default function WelcomeScreen({ caps }: { caps: Capabilities }) {
                     subtitle={webResearchSubtitle(caps)}
                     active={selectedMode === 'web-research'}
                     pressed={selectedMode === 'web-research'}
-                    disabled={loading || !webResearchSkill?.available}
+                    disabled={Loading || !webResearchSkill?.available}
                     tooltip={webResearchTooltip(caps)}
                     onClick={() => setSelectedMode('web-research')}
                 />

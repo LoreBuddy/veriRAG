@@ -8,7 +8,7 @@ import {
   type DragEvent,
 } from 'react';
 import api, { getPublicError } from '@/utils/api';
-import emptyKnowledge from '@/assets/images/empty-knowledge.jpg';
+import emptyKnowledge from '@/assets/images/empty-knowledge.png';
 import type {
   ActiveDeleteJob,
   DeleteJob,
@@ -230,11 +230,11 @@ function isDeleteActionLocked(job?: ActiveDeleteJob): boolean {
 
 export default function KnowledgeBasePage() {
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
-  const [documentsLoading, setDocumentsLoading] = useState(false);
+  const [documentsLoading , setDocumentsLoading ] = useState(false);
   const [workspaceNotice, setWorkspaceNotice] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
+  const [isUpLoading , setIsUpLoading ] = useState(false);
   const [uploadProgress, setUploadProgress] = useState('');
   const [uploadSteps, setUploadSteps] = useState<UploadStep[]>([]);
   const [uploadProgressCollapsed, setUploadProgressCollapsed] = useState(false);
@@ -391,7 +391,7 @@ export default function KnowledgeBasePage() {
         if (job.status === 'completed') {
           stopUploadPolling();
           activeUploadJobIdRef.current = '';
-          setIsUploading(false);
+          setIsUpLoading (false);
           setSelectedFile(null);
           try {
             await loadDocuments();
@@ -403,7 +403,7 @@ export default function KnowledgeBasePage() {
         } else if (TERMINAL_UPLOAD_JOB_STATUSES.has(job.status)) {
           stopUploadPolling();
           activeUploadJobIdRef.current = '';
-          setIsUploading(false);
+          setIsUpLoading (false);
         }
       } catch (error) {
         if (lifecycleRef.current === generation && activeUploadJobIdRef.current === jobId) {
@@ -551,7 +551,7 @@ export default function KnowledgeBasePage() {
       .sort((left, right) => jobTimestamp(right) - jobTimestamp(left))[0];
     if (!activeJob) return;
 
-    setIsUploading(true);
+    setIsUpLoading (true);
     setSelectedFile(null);
     setUploadProgressCollapsed(false);
     syncUploadJob(activeJob);
@@ -623,7 +623,7 @@ export default function KnowledgeBasePage() {
 
   const initializeDocumentWorkspace = useCallback(async () => {
     const generation = lifecycleRef.current;
-    setDocumentsLoading(true);
+    setDocumentsLoading (true);
     setWorkspaceNotice('');
     void refreshWorkerReadiness();
     try {
@@ -636,7 +636,7 @@ export default function KnowledgeBasePage() {
         .map((result) => publicErrorMessage(result.reason));
       if (failures.length) setWorkspaceNotice(`Knowledge BaseSyncFailed：${failures.join('；')}`);
     } finally {
-      if (lifecycleRef.current === generation) setDocumentsLoading(false);
+      if (lifecycleRef.current === generation) setDocumentsLoading (false);
     }
   }, [loadDocuments, refreshWorkerReadiness, restoreDurableDeleteJobs, restoreDurableUploadJob]);
 
@@ -688,14 +688,14 @@ export default function KnowledgeBasePage() {
 
   const onFileDrop = (event: DragEvent<HTMLButtonElement>) => {
     event.preventDefault();
-    if (!isUploading) selectFile(event.dataTransfer.files[0]);
+    if (!isUpLoading ) selectFile(event.dataTransfer.files[0]);
   };
 
   const uploadDocument = async () => {
-    if (!selectedFile || isUploading) return;
+    if (!selectedFile || isUpLoading ) return;
     const generation = lifecycleRef.current;
-    setIsUploading(true);
-    setUploadProgress('Uploading...');
+    setIsUpLoading (true);
+    setUploadProgress('UpLoading ...');
     setUploadSteps(createUploadSteps());
     setUploadProgressCollapsed(false);
     updateUploadStep('upload', 0, 'running', 'Ready for upload.');
@@ -721,7 +721,7 @@ export default function KnowledgeBasePage() {
       updateUploadStep('upload', 100, 'failed', detail);
       setUploadProgress(`UploadFailed：${detail}`);
       setWorkspaceNotice(`Upload DocumentFailed：${detail}`);
-      setIsUploading(false);
+      setIsUpLoading (false);
     }
   };
 
@@ -775,7 +775,7 @@ export default function KnowledgeBasePage() {
   const workerUnavailable = Boolean(
     indexingWorker && !indexingWorker.ready && (indexingWorker.required || queuedIndexJobs > 0)
   );
-  const indexingWorkerStatus = documentsLoading
+  const indexingWorkerStatus = documentsLoading 
     ? 'Syncing'
     : workerReadinessError
       ? 'Status unknown'
@@ -796,7 +796,7 @@ export default function KnowledgeBasePage() {
         <button
           type="button"
           className="settings-refresh-btn"
-          disabled={documentsLoading}
+          disabled={documentsLoading }
           onClick={() => void initializeDocumentWorkspace()}
         >
           <i className={`fa-solid fa-rotate${documentsLoading ? ' fa-spin' : ''}`} />
@@ -837,7 +837,7 @@ export default function KnowledgeBasePage() {
           <span>Index Status</span>
           <strong>{indexingWorkerStatus}</strong>
           <small>
-            {isUploading
+            {isUpLoading 
               ? 'Processing new documents'
               : queuedIndexJobs > 0
                 ? `${queuedIndexJobs} Queue a mission.`
@@ -878,8 +878,8 @@ export default function KnowledgeBasePage() {
           </div>
 
           {documentsLoading ? (
-            <div className="loading-indicator" role="status">
-              <span className="loading-orb">
+            <div className="Loading -indicator" role="status">
+              <span className="Loading -orb">
                 <i className="fa-solid fa-spinner fa-spin" />
               </span>
               <strong>SyncingKnowledge Base</strong>
@@ -1049,7 +1049,7 @@ export default function KnowledgeBasePage() {
           <button
             type="button"
             className="upload-dropzone"
-            disabled={isUploading}
+            disabled={isUpLoading }
             onClick={() => fileInputRef.current?.click()}
             onDragOver={(event) => event.preventDefault()}
             onDrop={onFileDrop}
@@ -1075,13 +1075,13 @@ export default function KnowledgeBasePage() {
               <button
                 type="button"
                 className="btn-primary"
-                disabled={isUploading}
+                disabled={isUpLoading }
                 onClick={() => void uploadDocument()}
               >
                 <i
-                  className={isUploading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-arrow-up'}
+                  className={isUpLoading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-arrow-up'}
                 />
-                {isUploading ? 'Processing' : 'Start upload'}
+                {isUpLoading ? 'Processing' : 'Start upload'}
               </button>
             </div>
           )}

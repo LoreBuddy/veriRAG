@@ -62,18 +62,18 @@
       </div>
 
       <div
-        v-if="capabilityStore.loading || capabilityStore.error || selectedModeUnavailable"
+        v-if="capabilityStore.Loading || capabilityStore.error || selectedModeUnavailable"
         :class="['mode-notice', { 'is-error': capabilityStore.error || selectedModeUnavailable }]"
         role="status"
       >
         <i
           :class="
-            capabilityStore.loading
+            capabilityStore.Loading 
               ? 'fa-solid fa-spinner fa-spin'
               : 'fa-solid fa-triangle-exclamation'
           "
         ></i>
-        <span v-if="capabilityStore.loading">正在同步能力目录…</span>
+        <span v-if="capabilityStore.Loading ">正在同步能力目录…</span>
         <span v-else-if="selectedModeUnavailable">{{ unavailableModeMessage }}</span>
         <span v-else>{{ capabilityStore.error }}</span>
         <button v-if="capabilityStore.error" type="button" @click="retryCapabilities">重试</button>
@@ -207,7 +207,7 @@ const modeIcon = computed(() => {
 });
 
 const modeSummary = computed(() => {
-  if (capabilityStore.loading) return '能力目录同步中';
+  if (capabilityStore.Loading ) return '能力目录同步中';
   if (selectedModeUnavailable.value === 'permission_required') return '当前账号权限不足';
   if (selectedModeUnavailable.value === 'not_configured') return '运行配置尚未就绪';
   if (!capabilityStore.selectedSkill) return '自动选择合适的工具回答';

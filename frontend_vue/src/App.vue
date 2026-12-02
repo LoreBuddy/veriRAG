@@ -143,7 +143,7 @@ onMounted(async () => {
   window.addEventListener('keydown', handleGlobalShortcut);
   window.addEventListener('capability-selected', handleCapabilitySelected);
   await authStore.restoreSession();
-  if (authStore.isAuthenticated && !capabilityStore.catalog && !capabilityStore.loading) {
+  if (authStore.isAuthenticated && !capabilityStore.catalog && !capabilityStore.Loading ) {
     void capabilityStore.fetchCatalog().catch(() => undefined);
   }
 });

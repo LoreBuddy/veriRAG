@@ -101,9 +101,9 @@
           </span>
         </label>
 
-        <button class="auth-submit" type="submit" :disabled="authStore.authLoading">
+        <button class="auth-submit" type="submit" :disabled="authStore.authLoading ">
           <span>{{
-            authStore.authLoading
+            authStore.authLoading 
               ? '正在连接...'
               : authStore.authMode === 'login'
                 ? '进入工作台'

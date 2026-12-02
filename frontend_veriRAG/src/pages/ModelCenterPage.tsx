@@ -42,7 +42,7 @@ function compatibleProfiles(controlPlane: ModelControlPlane, role: ModelRole) {
 
 export default function ModelCenterPage() {
   const [controlPlane, setControlPlane] = useState<ModelControlPlane | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [Loading , setLoading ] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -50,14 +50,14 @@ export default function ModelCenterPage() {
   const [profileForm, setProfileForm] = useState<ModelProfilePayload>(EMPTY_PROFILE);
 
   const refresh = useCallback(async () => {
-    setLoading(true);
+    setLoading (true);
     setError('');
     try {
       setControlPlane(await getModelControlPlane());
     } catch (reason: unknown) {
       setError(getPublicError(reason).message);
     } finally {
-      setLoading(false);
+      setLoading (false);
     }
   }, []);
 
@@ -151,7 +151,7 @@ export default function ModelCenterPage() {
         </div>
       )}
 
-      {loading && !controlPlane ? (
+      {Loading && !controlPlane ? (
         <div className="model-center-empty" role="status">
           Synchronizing model directory…
         </div>
