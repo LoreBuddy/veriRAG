@@ -506,6 +506,22 @@
   font-size: 13px;
 }
 
+.learning-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.learning-pagination .learning-button {
+  gap: 8px;
+}
+
 .learning-topic-summary {
   display: flex;
   flex-wrap: wrap;
@@ -896,6 +912,14 @@
   .learning-article-actions {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .learning-pagination {
+    gap: 8px;
+  }
+
+  .learning-pagination .learning-button {
+    padding-inline: 10px;
   }
 
   .learning-action-group {

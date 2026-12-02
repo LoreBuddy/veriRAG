@@ -39,6 +39,7 @@ interface CreateWikiNodeInput {
 type ChildLoadResult = { ok: true; nodes: WikiNode[] } | { ok: false; error: string };
 
 const ROOT_PARENT_KEY = '__root__';
+const ARTICLE_PAGE_SIZE = 10;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null;
@@ -131,6 +132,7 @@ export default function LearningPage() {
     const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [selectedArticle, setSelectedArticle] = useState<LearningArticle | null>(null);
+    const [articlePage, setArticlePage] = useState(1);
     const [creatingArticle, setCreatingArticle] = useState(false);
     const [titleDraft, setTitleDraft] = useState('');
     const [contentDraft, setContentDraft] = useState('');
@@ -143,6 +145,7 @@ export default function LearningPage() {
     const childrenCache = useRef(new Map<string, WikiNode[]>());
     const pendingChildren = useRef(new Map<string, Promise<ChildLoadResult>>());
     const selectionAttempt = useRef(0);
+    const learningScrollAreaRef = useRef<HTMLDivElement>(null);
 
     const loadChildren = useCallback(async (parentId: string | null, force = false): Promise<ChildLoadResult> => {
         const key = parentId ?? ROOT_PARENT_KEY;
@@ -251,6 +254,12 @@ export default function LearningPage() {
     const topics = selectedSubcategory ? childrenByParent.get(selectedSubcategory.id) ?? [] : [];
     const selectedTopic = topics.find((topic) => topic.id === selectedTopicId);
     const articles = selectedTopic ? childrenByParent.get(selectedTopic.id) ?? [] : [];
+    const articlePageCount = Math.max(1, Math.ceil(articles.length / ARTICLE_PAGE_SIZE));
+    const currentArticlePage = Math.min(articlePage, articlePageCount);
+    const visibleArticles = articles.slice(
+        (currentArticlePage - 1) * ARTICLE_PAGE_SIZE,
+        currentArticlePage * ARTICLE_PAGE_SIZE
+    );
     const nodeCatalogById = new Map<string, WikiNode>(
         nodeCatalog.map((node): [string, WikiNode] => [node.id, node])
     );
@@ -272,6 +281,7 @@ export default function LearningPage() {
         setSelectedCategoryId(categoryId);
         setSelectedSubcategoryId(subcategoryId);
         setSelectedTopicId('');
+        setArticlePage(1);
         setExpandedCategories((current) => new Set(current).add(categoryId));
         setSelectedArticle(null);
         setCreatingArticle(false);
@@ -289,6 +299,7 @@ export default function LearningPage() {
     const selectTopic = (topicId: string) => {
         selectionAttempt.current += 1;
         setSelectedTopicId(topicId);
+        setArticlePage(1);
         setSelectedArticle(null);
         setCreatingArticle(false);
         setEditing(false);
@@ -310,6 +321,11 @@ export default function LearningPage() {
         setCreatingArticle(false);
         setEditing(false);
         setSaveError('');
+    };
+
+    const navigateArticlePage = (page: number) => {
+        setArticlePage(page);
+        if (learningScrollAreaRef.current) learningScrollAreaRef.current.scrollTop = 0;
     };
 
     const startNewArticle = async (topicId = selectedTopicId) => {
@@ -428,6 +444,7 @@ export default function LearningPage() {
                     content: createdNode.content ?? '',
                     tag: createdNode.tag ?? '',
                 };
+                setArticlePage(Math.floor(articles.length / ARTICLE_PAGE_SIZE) + 1);
                 setChildrenByParent((current) => {
                     const next = new Map(current);
                     const updatedNodes = [...(current.get(selectedTopic.id) ?? []), createdNode].sort(
@@ -702,7 +719,7 @@ export default function LearningPage() {
                             </nav>
                         )}
 
-                        <div className="learning-scroll-area">
+                        <div className="learning-scroll-area" ref={learningScrollAreaRef}>
                             {selectedArticle || creatingArticle ? (
                                 <article className="learning-article">
                                     <div className="learning-article-actions">
@@ -812,7 +829,7 @@ export default function LearningPage() {
                             ) : selectedTopic && childrenByParent.has(selectedTopic.id) ? (
                                 <>
                                     <div className="learning-article-grid">
-                                        {articles.map((article) => (
+                                        {visibleArticles.map((article) => (
                                             <button
                                                 type="button"
                                                 className="learning-article-card"
@@ -843,6 +860,33 @@ export default function LearningPage() {
                                             </div>
                                         )}
                                     </div>
+                                    {articlePageCount > 1 && (
+                                        <nav className="learning-pagination" aria-label="Article pagination">
+                                            <button
+                                                type="button"
+                                                className="learning-button is-secondary"
+                                                aria-label="Previous article page"
+                                                disabled={currentArticlePage === 1}
+                                                onClick={() => navigateArticlePage(currentArticlePage - 1)}
+                                            >
+                                                <i className="fa-solid fa-chevron-left" aria-hidden="true" />
+                                                Previous
+                                            </button>
+                                            <span aria-live="polite">
+                                                Page {currentArticlePage} of {articlePageCount}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                className="learning-button is-secondary"
+                                                aria-label="Next article page"
+                                                disabled={currentArticlePage === articlePageCount}
+                                                onClick={() => navigateArticlePage(currentArticlePage + 1)}
+                                            >
+                                                Next
+                                                <i className="fa-solid fa-chevron-right" aria-hidden="true" />
+                                            </button>
+                                        </nav>
+                                    )}
                                     <div className="learning-topic-summary">
                                         <span>
                                             <i className="fa-regular fa-file-lines" aria-hidden="true" />

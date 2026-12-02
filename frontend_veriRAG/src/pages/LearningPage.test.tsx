@@ -18,9 +18,10 @@ function node(
     parentId: string | null,
     level: number,
     name: string,
-    content: string | null = null
+    content: string | null = null,
+    sortOrder = 1
 ) {
-    return { _id: id, parentId, level, name, icon: null, content, tag: null, sortOrder: 1 };
+    return { _id: id, parentId, level, name, icon: null, content, tag: null, sortOrder };
 }
 
 describe('LearningPage lazy hierarchy Loading ', () => {
@@ -163,6 +164,58 @@ describe('LearningPage lazy hierarchy Loading ', () => {
         expect(sourceLink?.href).toBe('https://modelcontextprotocol.io/specification/2025-11-25/server/tools');
         expect(sourceLink?.target).toBe('_blank');
         expect(sourceLink?.rel).toBe('noopener noreferrer');
+    });
+
+    it('paginates articles and resets to the first page when changing topics', async () => {
+        const originalGet = wikiGet.getMockImplementation();
+        wikiGet.mockImplementation((url: string, config?: { params?: { parentId?: string } }) => {
+            if (url === '/nodes/topic-a/children') {
+                return Promise.resolve({
+                    data: Array.from({ length: 21 }, (_, index) =>
+                        node(`article-${index + 1}`, 'topic-a', 4, `Article ${index + 1}`, null, index + 1)
+                    ),
+                });
+            }
+            if (!originalGet) throw new Error('Missing wiki GET mock');
+            return originalGet(url, config);
+        });
+
+        await act(async () => {
+            root.render(<LearningPage />);
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        const getArticleTitles = () =>
+            Array.from(container.querySelectorAll('.learning-article-card strong')).map((title) => title.textContent);
+        expect(getArticleTitles()).toHaveLength(10);
+        expect(container.textContent).toContain('Page 1 of 3');
+        expect(getArticleTitles()).toContain('Article 1');
+        expect(getArticleTitles()).toContain('Article 10');
+
+        await act(async () => {
+            container.querySelector<HTMLButtonElement>('[aria-label="Next article page"]')?.click();
+        });
+        expect(container.textContent).toContain('Page 2 of 3');
+        expect(getArticleTitles()).toHaveLength(10);
+        expect(getArticleTitles()).toContain('Article 11');
+        expect(getArticleTitles()).not.toContain('Article 10');
+
+        await act(async () => {
+            container.querySelector<HTMLButtonElement>('[aria-label="Next article page"]')?.click();
+        });
+        expect(container.textContent).toContain('Page 3 of 3');
+        expect(getArticleTitles()).toEqual(['Article 21']);
+        expect(container.querySelector<HTMLButtonElement>('[aria-label="Next article page"]')?.disabled).toBe(true);
+
+        const secondTopic = Array.from(container.querySelectorAll<HTMLButtonElement>('.learning-topic-tab')).find(
+            (button) => button.textContent?.includes('Topic Second')
+        );
+        await act(async () => {
+            secondTopic?.click();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+        expect(container.querySelector('.learning-pagination')).toBeNull();
+        expect(getArticleTitles()).toEqual(['Existing article']);
     });
 
     it('creates an article under the selected topic and adds it to the cached list', async () => {
