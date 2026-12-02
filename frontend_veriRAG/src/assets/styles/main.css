@@ -378,10 +378,26 @@ html[data-theme='light'] .sidebar {
   border-radius: 14px;
   background: var(--surface);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
 }
 
 html[data-theme='light'] .workspace-switcher {
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.76);
+}
+
+.workspace-switcher:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
+  transform: translateY(-1px);
+}
+
+.workspace-switcher:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
 }
 
 .workspace-orb {
