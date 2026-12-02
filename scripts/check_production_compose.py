@@ -17,8 +17,8 @@ REQUIRED = (
     "MINIO_ROOT_PASSWORD",
 )
 PLACEHOLDERS = {
-    "POSTGRES_DB": "supermew_config_check",
-    "POSTGRES_USER": "supermew_config_check",
+    "POSTGRES_DB": "veriRAG_config_check",
+    "POSTGRES_USER": "veriRAG_config_check",
     "POSTGRES_PASSWORD": "config-check-password",
     "REDIS_PASSWORD": "config-check-redis-password",
     "MINIO_ROOT_USER": "config-check-minio",

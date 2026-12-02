@@ -1194,7 +1194,7 @@ class AgentRuntimeFactoryTests(unittest.TestCase):
 
         self.assertIsInstance(runtime, AgentRuntime)
         self.assertIs(fake_model, built["model"])
-        self.assertEqual("supermew_agent", built["name"])
+        self.assertEqual("veriRAG_agent", built["name"])
         self.assertIs(AgentRuntimeContext, built["context_schema"])
         self.assertEqual(
             DEFAULT_MIDDLEWARE_ORDER, tuple(item.name for item in built["middleware"])

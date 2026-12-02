@@ -1,7 +1,7 @@
 import type { AuthSession } from '@/auth/session';
 import type { ThreadSummary } from '@/types/threads';
 import type { AdminNav, Nav, Theme } from '@/types/app';
-import superMewMark from '@/assets/images/supermew-mark.png';
+import veriRAGMark from '@/assets/images/veriRAG-mark.png';
 import NavButton from './NavButton';
 import ThemeToggle from './ThemeToggle';
 
@@ -46,7 +46,7 @@ export default function Sidebar({
         <aside className="sidebar">
             <div className="sidebar-header">
                 <div className="logo-icon">
-                    <img src={superMewMark} className="brand-mark-image" alt="" />
+                    <img src={veriRAGMark} className="brand-mark-image" alt="" />
                 </div>
                 <div className="brand-copy">
                     <h1>veriRAG</h1>
@@ -104,7 +104,7 @@ export default function Sidebar({
                             </button>
                         ))}
                         {!threads.length && (
-                            <div className="recent-empty">No history yet. Ask SuperMew a question.</div>
+                            <div className="recent-empty">No history yet. Ask veriRAG a question.</div>
                         )}
                     </div>
                 </>

@@ -12,7 +12,7 @@ from app.tools.registry import ToolAccess
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Validate and inspect the SuperMew Skill/Tool registries.",
+        description="Validate and inspect the veriRAG Skill/Tool registries.",
     )
     parser.add_argument(
         "command",

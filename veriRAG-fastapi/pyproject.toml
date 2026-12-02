@@ -69,9 +69,9 @@ study = [
 ]
 
 [project.scripts]
-supermew-auth-cleanup = "app.auth.cleanup:main"
-supermew-indexing-worker = "app.workers.indexing:main"
-supermew-registry = "app.tools.registry_cli:main"
+veriRAG-auth-cleanup = "app.auth.cleanup:main"
+veriRAG-indexing-worker = "app.workers.indexing:main"
+veriRAG-registry = "app.tools.registry_cli:main"
 
 [tool.setuptools.packages.find]
 include = ["app*"]

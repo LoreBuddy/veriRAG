@@ -14,7 +14,7 @@ from app.sandbox.docker import SubprocessDockerCommandRunner
 
 RUNNER_PATH = Path(__file__).parents[1] / "docker" / "sandbox" / "runner.py"
 DOCKERFILE_PATH = Path(__file__).parents[1] / "docker" / "sandbox" / "Dockerfile"
-SPEC = importlib.util.spec_from_file_location("supermew_sandbox_runner", RUNNER_PATH)
+SPEC = importlib.util.spec_from_file_location("veriRAG_sandbox_runner", RUNNER_PATH)
 assert SPEC is not None and SPEC.loader is not None
 runner = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(runner)
@@ -26,7 +26,7 @@ def test_sandbox_image_requires_an_explicit_base_and_fixed_non_root_runner():
     assert "FROM ${PYTHON_BASE_IMAGE}" in dockerfile
     assert "USER 65532:65532" in dockerfile
     assert (
-        'ENTRYPOINT ["/usr/local/bin/python", "-I", "-B", "/opt/supermew/runner.py"]'
+        'ENTRYPOINT ["/usr/local/bin/python", "-I", "-B", "/opt/veriRAG/runner.py"]'
     ) in dockerfile
     assert "VOLUME" not in dockerfile
     assert "ADD " not in dockerfile

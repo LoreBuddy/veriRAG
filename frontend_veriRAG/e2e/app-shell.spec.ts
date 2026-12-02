@@ -173,7 +173,7 @@ test('projects a durable Run event stream into the chat UI', async ({ page }) =>
   await page.getByLabel('Password').fill('safe-password');
   await page.getByRole('button', { name: 'Open workspace' }).click();
 
-  const input = page.getByPlaceholder(/andSuperMewSay something./);
+  const input = page.getByPlaceholder(/andveriRAGSay something./);
   await expect(input).toBeVisible();
   await input.fill('Validate Durable Operation');
   await page.getByRole('button', { name: 'Send message' }).click();
@@ -188,7 +188,7 @@ test('projects a durable Run event stream into the chat UI', async ({ page }) =>
   expect(createThreadRequest).toEqual({ title: 'Validate Durable Operation' });
   expect(createdThreadId).toBe('thread_e2e_1');
   expect(lastEventId).toBe('0');
-  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['supermew-theme']);
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['veriRAG-theme']);
 });
 
 test('silently restores an HttpOnly refresh session without rendering the login panel', async ({
@@ -208,11 +208,11 @@ test('silently restores an HttpOnly refresh session without rendering the login 
 
   await page.goto('/');
 
-  await expect(page.getByPlaceholder(/andSuperMewSay something./)).toBeVisible();
+  await expect(page.getByPlaceholder(/andveriRAGSay something./)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sign in to veriRAG' })).toBeHidden();
   await expect(page.getByText('restored-user')).toBeVisible();
   await expect.poll(() => threadAuthorization).toBe('Bearer restored-token');
-  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['supermew-theme']);
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['veriRAG-theme']);
 });
 
 test('returns from history to the chat draft without creating an empty Thread', async ({
@@ -271,7 +271,7 @@ test('returns from history to the chat draft without creating an empty Thread', 
   await page.getByRole('button', { name: 'Smart Chat', exact: true }).click();
 
   await expect(page.getByRole('heading', { name: 'History' })).toBeHidden();
-  await expect(page.getByPlaceholder(/andSuperMewSay something./)).toBeVisible();
+  await expect(page.getByPlaceholder(/andveriRAGSay something./)).toBeVisible();
   expect(createThreadCalls).toBe(0);
 });
 
@@ -305,7 +305,7 @@ test('keeps a failed logout locally revoked across a page reload', async ({ page
   await expect.poll(() => logoutCalls).toBe(2);
   expect(refreshCalls).toBe(1);
   expect(
-    await page.evaluate(() => sessionStorage.getItem('supermew-auth-revocation-pending'))
+    await page.evaluate(() => sessionStorage.getItem('veriRAG-auth-revocation-pending'))
   ).toBe('1');
-  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['supermew-theme']);
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['veriRAG-theme']);
 });

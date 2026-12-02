@@ -20,7 +20,7 @@ from app.sandbox import (
 )
 
 
-IMAGE = "registry.example/supermew-sandbox@sha256:" + ("b" * 64)
+IMAGE = "registry.example/veriRAG-sandbox@sha256:" + ("b" * 64)
 
 
 class FakeAdapter:

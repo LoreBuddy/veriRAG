@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import superMewMark from '@/assets/images/supermew-mark.png';
+import veriRAGMark from '@/assets/images/veriRAG-mark.png';
 import { logout } from '@/too/auth/logout';
 import { useChatStore } from '@/too/chat/chat-store';
 import { useAuthStore } from '@/stores/auth-store';
@@ -36,7 +36,7 @@ export default function Sidebar() {
         <aside className="sidebar">
             <div className="sidebar-header">
                 <div className="logo-icon">
-                    <img src={superMewMark} className="brand-mark-image" alt="" />
+                    <img src={veriRAGMark} className="brand-mark-image" alt="" />
                 </div>
                 <div className="brand-copy">
                     <h1>veriRAG</h1>
@@ -46,7 +46,7 @@ export default function Sidebar() {
             <div className="workspace-switcher">
                 <span className="workspace-orb" aria-hidden="true" />
                 <span className="workspace-copy">
-                    <strong>SuperMew Knowledge space</strong>
+                    <strong>veriRAG Knowledge space</strong>
                     <small>{session ? `${threads.length} conversations · Private` : 'Sign in to connect private knowledge'}</small>
                 </span>
                 <i className="fa-solid fa-chevron-down" aria-hidden="true" />
@@ -102,7 +102,7 @@ export default function Sidebar() {
                             </button>
                         ))}
                         {!threads.length && (
-                            <div className="recent-empty">No history yet. Ask SuperMew a question.</div>
+                            <div className="recent-empty">No history yet. Ask veriRAG a question.</div>
                         )}
                     </div>
                 </>

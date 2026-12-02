@@ -150,7 +150,7 @@ def supervise_services(
 
     try:
         for command in commands:
-            print(f"[supermew] starting {command.name}: {shlex.join(command.argv)}")
+            print(f"[veriRAG] starting {command.name}: {shlex.join(command.argv)}")
             process = process_factory(
                 command.argv,
                 cwd=cwd,
@@ -164,7 +164,7 @@ def supervise_services(
                 if exit_code is None:
                     continue
                 print(
-                    f"[supermew] {service.command.name} exited with code "
+                    f"[veriRAG] {service.command.name} exited with code "
                     f"{exit_code}; stopping remaining services",
                     file=sys.stderr if exit_code else sys.stdout,
                 )
@@ -173,7 +173,7 @@ def supervise_services(
             if stop_event.wait(poll_seconds):
                 return 128 + requested_signal if requested_signal else 0
     except OSError as exc:
-        print(f"[supermew] failed to start services: {exc}", file=sys.stderr)
+        print(f"[veriRAG] failed to start services: {exc}", file=sys.stderr)
         return 1
     finally:
         _shutdown_services(
@@ -186,8 +186,8 @@ def supervise_services(
 
 def _argument_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="supermew-start",
-        description="同时启动 SuperMew API、索引 worker 与 Evaluation worker",
+        prog="veriRAG-start",
+        description="同时启动 veriRAG API、索引 worker 与 Evaluation worker",
     )
     parser.add_argument("--host", help="覆盖 API 监听地址")
     parser.add_argument("--port", type=int, help="覆盖 API 监听端口")

@@ -791,7 +791,7 @@ export default function KnowledgeBasePage() {
         <div>
           <span className="panel-eyebrow">Mew memory</span>
           <h1>Knowledge Base</h1>
-          <p>ManagementSuperMewYeah.Retrievaldocument, index and data source。</p>
+          <p>ManagementveriRAGYeah.Retrievaldocument, index and data source。</p>
         </div>
         <button
           type="button"
@@ -856,7 +856,7 @@ export default function KnowledgeBasePage() {
           <div className="documents-section-head">
             <div>
               <h2 id="documents-heading">All documents</h2>
-              <p>{filteredDocuments.length} Information availableSuperMewRetrieval</p>
+              <p>{filteredDocuments.length} Information availableveriRAGRetrieval</p>
             </div>
             <label className="document-search">
               <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
@@ -900,7 +900,7 @@ export default function KnowledgeBasePage() {
                 </span>
               )}
               <h3>{searchQuery ? 'No matching documents' : 'The Knowledge Base is empty'}</h3>
-              <p>{searchQuery ? 'Try another keyword.。' : 'Upload from RightPageA piece of information, Jean.SuperMewStart learning.。'}</p>
+              <p>{searchQuery ? 'Try another keyword.。' : 'Upload from RightPageA piece of information, Jean.veriRAGStart learning.。'}</p>
             </div>
           ) : (
             <div className="documents-list">

@@ -136,10 +136,10 @@ const generationStatus = computed(() => {
   if (chatStore.currentRunStatus === 'creating') return 'OngoingCreateRun';
   if (['queued', 'pending'].includes(chatStore.currentRunStatus || '')) return 'Run Queued';
   if (chatStore.currentRunStatus === 'cancelling') return 'Aborting running';
-  if (chatStore.currentRunStatus === 'running') return 'SuperMew is thinking';
+  if (chatStore.currentRunStatus === 'running') return 'veriRAG is thinking';
   if (chatStore.currentRunStatus === 'waiting_input') return 'Waiting for your replacement.';
   if (chatStore.currentPendingHitl) return 'Waiting for your replacement.';
-  return 'SuperMew is online';
+  return 'veriRAG is online';
 });
 
 const contextSyncLabel = computed(() => {

@@ -1,4 +1,4 @@
-import superMewMascot from '@/assets/images/supermew-mascot.webp';
+import veriRAGMascot from '@/assets/images/veriRAG-mascot.webp';
 import type { Capabilities } from '@/hooks/useCapabilities';
 import ModeCard from './ModeCard';
 
@@ -22,11 +22,11 @@ export default function WelcomeScreen({ caps }: { caps: Capabilities }) {
 
     return (
         <section className="welcome-screen">
-            <img src={superMewMascot} className="welcome-avatar" alt="" />
+            <img src={veriRAGMascot} className="welcome-avatar" alt="" />
             <span className="welcome-eyebrow">
-                <i className="fa-solid fa-sparkles" /> SuperMew is ready
+                <i className="fa-solid fa-sparkles" /> veriRAG is ready
             </span>
-            <h2>Hi, I am SuperMew.</h2>
+            <h2>Hi, I am veriRAG.</h2>
             <p>I’ll search your Knowledge Base, show the process, and link key conclusions to the original evidence.</p>
             <div className="welcome-mode-grid" aria-label="Choose a mode">
                 <ModeCard

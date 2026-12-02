@@ -36,7 +36,7 @@ logger = logging.getLogger(__name__)
 
 def _argument_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="supermew-indexing-worker",
+        prog="veriRAG-indexing-worker",
         description="运行持久化索引 worker 或执行受控清理队列运维操作",
     )
     commands = parser.add_subparsers(dest="command")

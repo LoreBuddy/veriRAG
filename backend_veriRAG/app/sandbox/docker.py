@@ -36,7 +36,7 @@ _EXPECTED_ENTRYPOINT = (
     "/usr/local/bin/python",
     "-I",
     "-B",
-    "/opt/supermew/runner.py",
+    "/opt/veriRAG/runner.py",
 )
 _RUNNER_KEYS = frozenset(
     {
@@ -61,7 +61,7 @@ class DockerSandboxConfig:
     docker_host: str | None = None
     require_rootless: bool = False
     user: str = "65532:65532"
-    managed_label: str = "com.supermew.sandbox.managed=true"
+    managed_label: str = "com.veriRAG.sandbox.managed=true"
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "image", validate_image_digest(self.image))
@@ -82,7 +82,7 @@ class DockerSandboxConfig:
             raise TypeError("require_rootless must be a bool")
         if self.user != "65532:65532":
             raise ValueError("Sandbox workload user is fixed and non-root")
-        if self.managed_label != "com.supermew.sandbox.managed=true":
+        if self.managed_label != "com.veriRAG.sandbox.managed=true":
             raise ValueError("managed_label is fixed")
 
     def __repr__(self) -> str:
@@ -441,7 +441,7 @@ class DockerSandboxAdapter:
             or deadline_at <= self._monotonic()
         ):
             raise SandboxError(SandboxErrorCode.TIMEOUT)
-        container_name = f"supermew-{spec.invocation_id}"
+        container_name = f"veriRAG-{spec.invocation_id}"
         cleanup_target = container_name
         registered = False
         try:
@@ -536,7 +536,7 @@ class DockerSandboxAdapter:
             "--label",
             self.config.managed_label,
             "--label",
-            f"com.supermew.sandbox.invocation={spec.invocation_id}",
+            f"com.veriRAG.sandbox.invocation={spec.invocation_id}",
             "--network",
             "none",
             "--read-only",

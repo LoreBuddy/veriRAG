@@ -29,7 +29,7 @@ class RateLimiter:
         *,
         identity_hmac_key: bytes | str,
         matcher: RateLimitPolicyMatcher = DEFAULT_ROUTE_POLICY_MATCHER,
-        key_prefix: str = "supermew",
+        key_prefix: str = "veriRAG",
     ) -> None:
         key = (
             identity_hmac_key.encode("utf-8")

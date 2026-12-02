@@ -226,7 +226,7 @@ def test_tavily_extract_request_uses_fixed_endpoint_and_required_parameters() ->
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
     provider = TavilyKeylessProvider(
-        user_agent="SuperMew-Test/1.0",
+        user_agent="veriRAG-Test/1.0",
         provider_response_max_bytes=64_000,
         client=client,
     )
@@ -276,7 +276,7 @@ def test_tavily_search_uses_only_fixed_search_endpoint() -> None:
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
     provider = TavilyKeylessProvider(
-        user_agent="SuperMew-Test/1.0",
+        user_agent="veriRAG-Test/1.0",
         provider_response_max_bytes=64_000,
         client=client,
     )

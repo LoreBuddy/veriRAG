@@ -82,7 +82,7 @@ class CustomHttpToolRuntime:
         dns_timeout_seconds: float = 2.0,
         dns_max_concurrency: int = 4,
         max_dns_addresses: int = 8,
-        user_agent: str = "SuperMew-CustomTool/1.0",
+        user_agent: str = "veriRAG-CustomTool/1.0",
     ) -> None:
         self._resolver = SystemWebDnsResolver(
             timeout_seconds=dns_timeout_seconds,

@@ -15,7 +15,7 @@
         >
           <div class="auth-panel auth-restore-panel">
             <span class="auth-mini-logo" aria-hidden="true">
-              <img :src="superMewMark" class="brand-mark-image" alt="" />
+              <img :src="veriRAGMark" class="brand-mark-image" alt="" />
             </span>
             <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
             <h1>正在恢复登录状态</h1>
@@ -56,7 +56,7 @@ import { useCapabilityStore } from '@/stores/capabilities';
 import { useCapabilityAdminStore } from '@/stores/capabilityAdmin';
 import { useModelStore } from '@/stores/models';
 import { useEvaluationStore } from '@/stores/evaluations';
-import superMewMark from '@/assets/images/supermew-mark.png';
+import veriRAGMark from '@/assets/images/veriRAG-mark.png';
 
 const HistorySidebar = defineAsyncComponent(() => import('@/components/HistorySidebar.vue'));
 const ChatArea = defineAsyncComponent(() => import('@/components/Chat/ChatArea.vue'));
@@ -91,13 +91,13 @@ const evaluationStore = useEvaluationStore();
 
 type Theme = 'dark' | 'light';
 
-const storedTheme = localStorage.getItem('supermew-theme');
+const storedTheme = localStorage.getItem('veriRAG-theme');
 const theme = ref<Theme>(storedTheme === 'light' ? 'light' : 'dark');
 
 const applyTheme = (nextTheme: Theme) => {
   document.documentElement.dataset.theme = nextTheme;
   document.documentElement.style.colorScheme = nextTheme;
-  localStorage.setItem('supermew-theme', nextTheme);
+  localStorage.setItem('veriRAG-theme', nextTheme);
 };
 
 const toggleTheme = () => {

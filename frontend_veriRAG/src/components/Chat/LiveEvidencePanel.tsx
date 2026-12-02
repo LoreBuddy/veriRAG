@@ -134,7 +134,7 @@ function fallbackTimeline(
         kind: 'retrieval',
         eventType: 'retrieval.progress',
         status: isRunning ? 'running' : 'completed',
-        title: isRunning ? 'ConnectingSuperMew Agent' : 'Just answer the question.Completed',
+        title: isRunning ? 'ConnectingveriRAG Agent' : 'Just answer the question.Completed',
         detail: isRunning ? 'Prepare to understand problems and choose tools' : 'Not produced this timeRetrievalTracks',
         timestamp: '',
         toolName: null,

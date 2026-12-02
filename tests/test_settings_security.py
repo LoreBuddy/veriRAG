@@ -62,7 +62,7 @@ def make_settings(
         ),
         storage=StorageSettings(
             _env_file=None,
-            DATABASE_URL="postgresql+psycopg2://app:strong@db/supermew",
+            DATABASE_URL="postgresql+psycopg2://app:strong@db/veriRAG",
         ),
         worker=WorkerSettings(_env_file=None),
         observability=ObservabilitySettings(_env_file=None),
@@ -266,7 +266,7 @@ class SettingsSecurityTests(unittest.TestCase):
 
     def test_production_requires_postgresql_for_worker_claim_fencing(self):
         settings = make_settings(secret="x" * 40, environment="production")
-        settings.storage.database_url = SecretStr("sqlite:///supermew.db")
+        settings.storage.database_url = SecretStr("sqlite:///veriRAG.db")
 
         with self.assertRaisesRegex(ValueError, "必须使用 PostgreSQL"):
             settings.validate_startup()
@@ -514,7 +514,7 @@ class SettingsSecurityTests(unittest.TestCase):
         self.assertEqual(3, web.fetch_chunks_per_source)
         self.assertEqual(6_144, web.fetch_response_max_bytes)
         self.assertEqual(12_288, web.fetch_run_total_max_bytes)
-        self.assertEqual("SuperMew-WebResearch/2.0", web.user_agent)
+        self.assertEqual("veriRAG-WebResearch/2.0", web.user_agent)
 
     def test_enabled_web_research_is_keyless_in_every_environment(self):
         settings = make_settings(secret="x" * 40)

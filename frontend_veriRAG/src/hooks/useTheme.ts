@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Theme } from '@/types/app';
 
-const STORAGE_KEY = 'supermew-theme';
+const STORAGE_KEY = 'veriRAG-theme';
 
 export function useTheme() {
     const [theme, setTheme] = useState<Theme>(

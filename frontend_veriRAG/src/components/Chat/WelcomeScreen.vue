@@ -1,8 +1,8 @@
 <template>
   <section class="welcome-screen">
-    <img :src="superMewMascot" class="welcome-avatar" alt="" aria-hidden="true" />
-    <span class="welcome-eyebrow"><i class="fa-solid fa-sparkles"></i> SuperMew is ready</span>
-    <h2>Hi, I am SuperMew.</h2>
+    <img :src="veriRAGMascot" class="welcome-avatar" alt="" aria-hidden="true" />
+    <span class="welcome-eyebrow"><i class="fa-solid fa-sparkles"></i> veriRAG is ready</span>
+    <h2>Hi, I am veriRAG.</h2>
     <p>I’ll search your Knowledge Base while answering, show the process, and link every key conclusion to its original evidence.</p>
 
     <div class="welcome-mode-grid" aria-label="Choose a mode">
@@ -50,7 +50,7 @@ import {
 } from '@/capabilities/skillPresentation';
 import { useCapabilityStore } from '@/stores/capabilities';
 import type { CapabilitySkill } from '@/types/capabilities';
-import superMewMascot from '@/assets/images/supermew-mascot.webp';
+import veriRAGMascot from '@/assets/images/veriRAG-mascot.webp';
 
 const capabilityStore = useCapabilityStore();
 const featuredNames = ['knowledge-base', 'web-research', 'sql-assistant', 'sandbox'];

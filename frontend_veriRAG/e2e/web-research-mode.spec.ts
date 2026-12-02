@@ -171,7 +171,7 @@ test('selects web research and sends its explicit skill activation', async ({ pa
   });
 
   await page.goto('/');
-  await expect(page.getByPlaceholder(/andSuperMewSay something./)).toBeVisible();
+  await expect(page.getByPlaceholder(/andveriRAGSay something./)).toBeVisible();
   const webResearch = page.getByRole('button', { name: /Web Research/ });
   await expect(webResearch).toBeEnabled();
   await webResearch.click();
@@ -286,7 +286,7 @@ test('shows structured provider failure details in live evidence', async ({ page
   });
 
   await page.goto('/');
-  const input = page.getByPlaceholder(/andSuperMewSay something./);
+  const input = page.getByPlaceholder(/andveriRAGSay something./);
   await expect(input).toBeVisible();
   await input.fill('Test model service error details');
   await page.getByRole('button', { name: 'Send message' }).click();

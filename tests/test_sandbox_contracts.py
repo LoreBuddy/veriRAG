@@ -17,7 +17,7 @@ from app.sandbox import (
 )
 
 
-IMAGE = "registry.example/supermew-sandbox@sha256:" + ("a" * 64)
+IMAGE = "registry.example/veriRAG-sandbox@sha256:" + ("a" * 64)
 
 
 def _identity() -> SandboxIdentity:

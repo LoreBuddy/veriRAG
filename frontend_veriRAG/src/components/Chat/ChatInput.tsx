@@ -14,13 +14,13 @@ interface ChatInputProps {
 const PLACEHOLDERS = {
     'web-research': 'Describe a public topic to research...',
     'knowledge-base': 'Ask about uploaded documents and specify the sources you need...',
-    default: 'Ask SuperMew anything...',
+    default: 'Ask veriRAG anything...',
 } as const;
 
 const FOOTERS = {
     'web-research': 'Web information can change; verify the source and publication date.',
     'knowledge-base': 'Answers will use uploaded documents and link to the original evidence.',
-    default: 'SuperMew · Credible knowledge desk',
+    default: 'veriRAG · Credible knowledge desk',
 } as const;
 
 export default function ChatInput({ caps, hasMessages, input, onInputChange, sending, onSend }: ChatInputProps) {

@@ -35,7 +35,7 @@ def test_app_middleware_keeps_request_id_cors_and_security_headers_on_429():
         security=SimpleNamespace(
             cors_origins=["https://frontend.example.test"],
             cors_allow_credentials=True,
-            refresh_cookie_name="supermew_refresh",
+            refresh_cookie_name="veriRAG_refresh",
         )
     )
     with (
@@ -82,7 +82,7 @@ def test_cross_site_auth_form_is_rejected_before_rate_limit_consumption():
         security=SimpleNamespace(
             cors_origins=["https://frontend.example.test"],
             cors_allow_credentials=True,
-            refresh_cookie_name="supermew_refresh",
+            refresh_cookie_name="veriRAG_refresh",
         )
     )
     with (
@@ -121,7 +121,7 @@ def test_auth_401_response_is_explicitly_no_store():
         security=SimpleNamespace(
             cors_origins=["https://frontend.example.test"],
             cors_allow_credentials=True,
-            refresh_cookie_name="supermew_refresh",
+            refresh_cookie_name="veriRAG_refresh",
         )
     )
     with (

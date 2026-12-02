@@ -66,7 +66,7 @@ export default function Composer({ onSend }: ComposerProps) {
                     value={input}
                     onChange={(event) => setInput(event.target.value)}
                     onKeyDown={onKeyDown}
-                    placeholder={selected ? 'Describe a public topic to research...' : 'Ask SuperMew anything...'}
+                    placeholder={selected ? 'Describe a public topic to research...' : 'Ask veriRAG anything...'}
                     rows={1}
                 />
                 <button
@@ -83,7 +83,7 @@ export default function Composer({ onSend }: ComposerProps) {
                 <span>
                     {selected
                         ? 'Web information can change; verify the source and publication date.'
-                        : 'SuperMew · Credible knowledge desk'}
+                        : 'veriRAG · Credible knowledge desk'}
                 </span>
                 <span>
                     <kbd>Enter</kbd> Send · <kbd>Shift</kbd> + <kbd>Enter</kbd> New line

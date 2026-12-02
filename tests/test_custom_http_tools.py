@@ -39,7 +39,7 @@ def _profile(**overrides) -> ManagedHttpToolRecord:
 def _runtime(client) -> CustomHttpToolRuntime:
     runtime = object.__new__(CustomHttpToolRuntime)
     runtime._client = client
-    runtime._user_agent = "SuperMew-Test/1.0"
+    runtime._user_agent = "veriRAG-Test/1.0"
     return runtime
 
 

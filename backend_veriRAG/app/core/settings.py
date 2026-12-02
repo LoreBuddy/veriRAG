@@ -407,7 +407,7 @@ class SecuritySettings(_EnvSettings):
         validation_alias="AUTH_REFRESH_LEDGER_RETENTION_DAYS",
     )
     refresh_cookie_name: str = Field(
-        default="supermew_refresh",
+        default="veriRAG_refresh",
         min_length=1,
         max_length=64,
         pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
@@ -461,7 +461,7 @@ class RateLimitSettings(_EnvSettings):
         validation_alias="RATE_LIMIT_HMAC_KEY",
     )
     key_prefix: str = Field(
-        default="supermew",
+        default="veriRAG",
         min_length=1,
         max_length=64,
         pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
@@ -481,7 +481,7 @@ class StorageSettings(_EnvSettings):
         validation_alias="REDIS_URL",
     )
     redis_key_prefix: str = Field(
-        default="supermew", validation_alias="REDIS_KEY_PREFIX"
+        default="veriRAG", validation_alias="REDIS_KEY_PREFIX"
     )
     upload_dir: Path = Field(
         default=BACKEND_ROOT / "data" / "documents",
@@ -1127,7 +1127,7 @@ class WebResearchSettings(_EnvSettings):
         validation_alias="WEB_RESEARCH_MAX_CONCURRENCY",
     )
     user_agent: str = Field(
-        default="SuperMew-WebResearch/2.0",
+        default="veriRAG-WebResearch/2.0",
         min_length=1,
         max_length=256,
         validation_alias="WEB_RESEARCH_USER_AGENT",
@@ -1153,7 +1153,7 @@ _WEAK_SECRETS = {
     "change-this-secret",
     "replace-with-strong-random-secret",
     "secret",
-    "supermew",
+    "veriRAG",
 }
 
 

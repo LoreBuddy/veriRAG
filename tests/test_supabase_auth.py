@@ -177,7 +177,7 @@ def test_exchange_maps_supabase_uuid_and_never_accepts_client_role(
         auth_routes.token_service,
         "set_refresh_cookie",
         lambda response, _token: response.set_cookie(
-            "supermew_refresh", "server-refresh", httponly=True
+            "veriRAG_refresh", "server-refresh", httponly=True
         ),
     )
     db = _Database()

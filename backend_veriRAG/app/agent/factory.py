@@ -38,7 +38,7 @@ from app.tools.sandbox import make_sandbox_execute
 
 
 SYSTEM_PROMPT = (
-    "You are SuperMew, a concise knowledge and tool assistant. "
+    "You are veriRAG, a concise knowledge and tool assistant. "
     "Use only currently exposed tools and never repeat an identical tool call in one turn. "
     "Use search_knowledge_base for uploaded or organizational knowledge. When the "
     "knowledge-base Skill is active, call it before answering and use the user's query "
@@ -420,7 +420,7 @@ class AgentRuntimeFactory:
             system_prompt=SYSTEM_PROMPT,
             middleware=build_default_middleware(budget),
             context_schema=AgentRuntimeContext,
-            name="supermew_agent",
+            name="veriRAG_agent",
         )
         return AgentRuntime(agent=agent, context=context)
 

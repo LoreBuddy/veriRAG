@@ -2,7 +2,7 @@
   <aside class="sidebar">
     <div class="sidebar-header">
       <div class="logo-icon" aria-hidden="true">
-        <img :src="superMewMark" class="brand-mark-image" alt="" />
+        <img :src="veriRAGMark" class="brand-mark-image" alt="" />
       </div>
       <div class="brand-copy">
         <h1>veriRAG</h1>
@@ -178,7 +178,7 @@ import { useChatStore } from '@/stores/chat';
 import { useThreadStore } from '@/stores/threads';
 import { useCapabilityStore } from '@/stores/capabilities';
 import type { ThreadListItem } from '@/types/threads';
-import superMewMark from '@/assets/images/supermew-mark.png';
+import veriRAGMark from '@/assets/images/veriRAG-mark.png';
 
 defineProps<{
   theme: 'dark' | 'light';

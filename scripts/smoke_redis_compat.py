@@ -178,7 +178,7 @@ async def _exercise_rate_limit_fail_closed() -> str:
     limiter = RateLimiter(
         RedisRateLimitAdapter("redis://127.0.0.1:0/0"),
         identity_hmac_key=secrets.token_bytes(32),
-        key_prefix=f"supermew:compat:unavailable:{uuid4().hex}",
+        key_prefix=f"veriRAG:compat:unavailable:{uuid4().hex}",
     )
     try:
         try:
@@ -202,8 +202,8 @@ async def main() -> None:
     redis_url = os.environ["REDIS_URL"]
     host = os.getenv("REDIS_HOST", "127.0.0.1")
     port = int(os.getenv("REDIS_PORT", "6379"))
-    prefix = f"supermew:compat:{uuid4().hex}"
-    rate_limit_prefix = f"supermew:compat:rate:{uuid4().hex}"
+    prefix = f"veriRAG:compat:{uuid4().hex}"
+    rate_limit_prefix = f"veriRAG:compat:rate:{uuid4().hex}"
     rate_limit_hmac_key = secrets.token_bytes(32)
     run_id = f"run_{uuid4().hex}"
 

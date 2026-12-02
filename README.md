@@ -1,14 +1,14 @@
-# SuperMew 项目说明
+# veriRAG 项目说明
 
-SuperMew 是一个Knowledge Base优先、面向真实运行与评测的 Agent 平台。它以持久化 Thread、可恢复
+veriRAG 是一个Knowledge Base优先、面向真实运行与评测的 Agent 平台。它以持久化 Thread、可恢复
 Run、版本化 Event、不可变 Document Version 和明确的 Provider 失败语义为核心，提供 RAG、
 HITL、RAG 效果评测以及可审计的 Skill / Tool 执行。
 
-[![zread](https://img.shields.io/badge/Ask_Zread-_.svg?style=flat&color=00b0aa&labelColor=000000&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTQuOTYxNTYgMS42MDAxSDIuMjQxNTZDMS44ODgxIDEuNjAwMSAxLjYwMTU2IDEuODg2NjQgMS42MDE1NiAyLjI0MDFWNC45NjAxQzEuNjAxNTYgNS4zMTM1NiAxLjg4ODEgNS42MDAxIDIuMjQxNTYgNS42MDAxSDQuOTYxNTZDNS4zMTUwMiA1LjYwMDEgNS42MDE1NiA1LjMxMzU2IDUuNjAxNTYgNC45NjAxVjIuMjQwMUM1LjYwMTU2IDEuODg2NjQgNS4zMTUwMiAxLjYwMDEgNC45NjE1NiAxLjYwMDFaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik00Ljk2MTU2IDEwLjM5OTlIMi4yNDE1NkMxLjg4ODEgMTAuMzk5OSAxLjYwMTU2IDEwLjY4NjQgMS42MDE1NiAxMS4wMzk5VjEzLjc1OTlDMS42MDE1NiAxNC4xMTM0IDEuODg4MSAxNC4zOTk5IDIuMjQxNTYgMTQuMzk5OUg0Ljk2MTU2QzUuMzE1MDIgMTQuMzk5OSA1LjYwMTU2IDE0LjExMzQgNS42MDE1NiAxMy43NTk5VjExLjAzOTlDNS42MDE1NiAxMC42ODY0IDUuMzE1MDIgMTAuMzk5OSA0Ljk2MTU2IDEwLjM5OTlaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik0xMy43NTg0IDEuNjAwMUgxMS4wMzg0QzEwLjY4NSAxLjYwMDEgMTAuMzk4NCAxLjg4NjY0IDEwLjM5ODQgMi4yNDAxVjQuOTYwMUMxMC4zOTg0IDUuMzEzNTYgMTAuNjg1IDUuNjAwMSAxMS4wMzg0IDUuNjAwMUgxMy43NTg0QzE0LjExMTkgNS42MDAxIDE0LjM5ODQgNS4zMTM1NiAxNC4zOTg0IDQuOTYwMVYyLjI0MDFDMTQuMzk4NCAxLjg4NjY0IDE0LjExMTkgMS42MDAxIDEzLjc1ODQgMS42MDAxWiIgZmlsbD0iI2ZmZiIvPgo8cGF0aCBkPSJNNCAxMkwxMiA0TDQgMTJaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik00IDEyTDEyIDQiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K&logoColor=ffffff)](https://zread.ai/icey1287/SuperMew)
+[![zread](https://img.shields.io/badge/Ask_Zread-_.svg?style=flat&color=00b0aa&labelColor=000000&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTQuOTYxNTYgMS42MDAxSDIuMjQxNTZDMS44ODgxIDEuNjAwMSAxLjYwMTU2IDEuODg2NjQgMS42MDE1NiAyLjI0MDFWNC45NjAxQzEuNjAxNTYgNS4zMTM1NiAxLjg4ODEgNS42MDAxIDIuMjQxNTYgNS42MDAxSDQuOTYxNTZDNS4zMTUwMiA1LjYwMDEgNS42MDE1NiA1LjMxMzU2IDUuNjAxNTYgNC45NjAxVjIuMjQwMUM1LjYwMTU2IDEuODg2NjQgNS4zMTUwMiAxLjYwMDEgNC45NjE1NiAxLjYwMDFaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik00Ljk2MTU2IDEwLjM5OTlIMi4yNDE1NkMxLjg4ODEgMTAuMzk5OSAxLjYwMTU2IDEwLjY4NjQgMS42MDE1NiAxMS4wMzk5VjEzLjc1OTlDMS42MDE1NiAxNC4xMTM0IDEuODg4MSAxNC4zOTk5IDIuMjQxNTYgMTQuMzk5OUg0Ljk2MTU2QzUuMzE1MDIgMTQuMzk5OSA1LjYwMTU2IDE0LjExMzQgNS42MDE1NiAxMy43NTk5VjExLjAzOTlDNS42MDE1NiAxMC42ODY0IDUuMzE1MDIgMTAuMzk5OSA0Ljk2MTU2IDEwLjM5OTlaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik0xMy43NTg0IDEuNjAwMUgxMS4wMzg0QzEwLjY4NSAxLjYwMDEgMTAuMzk4NCAxLjg4NjY0IDEwLjM5ODQgMi4yNDAxVjQuOTYwMUMxMC4zOTg0IDUuMzEzNTYgMTAuNjg1IDUuNjAwMSAxMS4wMzg0IDUuNjAwMUgxMy43NTg0QzE0LjExMTkgNS42MDAxIDE0LjM5ODQgNS4zMTM1NiAxNC4zOTg0IDQuOTYwMVYyLjI0MDFDMTQuMzk4NCAxLjg4NjY0IDE0LjExMTkgMS42MDAxIDEzLjc1ODQgMS42MDAxWiIgZmlsbD0iI2ZmZiIvPgo8cGF0aCBkPSJNNCAxMkwxMiA0TDQgMTJaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik00IDEyTDEyIDQiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K&logoColor=ffffff)](https://zread.ai/icey1287/veriRAG)
 
 ## 项目概览
 
-SuperMew 不把一次聊天请求视为一个不可恢复的 HTTP 调用，而是将用户输入、Agent 执行、工具
+veriRAG 不把一次聊天请求视为一个不可恢复的 HTTP 调用，而是将用户输入、Agent 执行、工具
 调用、检索证据、人工确认和最终结果建模为一组可以持久化、重放和审计的领域对象。
 
 - **对话与执行**：Thread 保存长期会话边界，Message 保存事实历史，Run 表示一次可恢复执行，
@@ -296,8 +296,8 @@ schema/table allowlist、RLS 和 `admin` 角色：
 
 ```dotenv
 SQL_ASSISTANT_ENABLED=true
-SQL_ASSISTANT_DSN=postgresql://supermew_sql_reader:<secret>@db/analytics?sslmode=require
-SQL_ASSISTANT_EXPECTED_ROLE=supermew_sql_reader
+SQL_ASSISTANT_DSN=postgresql://veriRAG_sql_reader:<secret>@db/analytics?sslmode=require
+SQL_ASSISTANT_EXPECTED_ROLE=veriRAG_sql_reader
 SQL_ASSISTANT_ALLOWED_SCHEMAS=analytics
 SQL_ASSISTANT_ALLOWED_TABLES=analytics.orders,analytics.customers
 SQL_ASSISTANT_SENSITIVE_COLUMNS=analytics.customers.email
@@ -353,7 +353,7 @@ Sandbox 默认关闭。启用后使用本地 digest-pinned image、固定非 roo
 SANDBOX_ENABLED=true
 SANDBOX_ADAPTER=docker
 SANDBOX_DOCKER_IMAGE=sha256:<local-image-sha256>
-SANDBOX_DOCKER_HOST=unix:///path/to/supermew-rootless.sock
+SANDBOX_DOCKER_HOST=unix:///path/to/veriRAG-rootless.sock
 SANDBOX_REQUIRE_ROOTLESS=true
 ```
 
@@ -400,7 +400,7 @@ AUTH_REFRESH_LEDGER_RETENTION_DAYS=30
 RATE_LIMIT_ENABLED=true
 RATE_LIMIT_BACKEND=redis
 RATE_LIMIT_HMAC_KEY=<至少 32 字符且不同于 JWT_SECRET_KEY 的随机 Secret>
-RATE_LIMIT_KEY_PREFIX=supermew
+RATE_LIMIT_KEY_PREFIX=veriRAG
 ```
 
 Supabase 身份交换、Thread Run、HITL resume、上传与 general API 使用独立限流 policy。Rate Limit 只读取经过
@@ -414,10 +414,10 @@ Supabase 身份交换、Thread Run、HITL resume、上传与 general API 使用�
 
 ## 目录与架构
 
-![SuperMew 系统架构图](docs/architecture/assets/supermew-system-architecture.png)
+![veriRAG 系统架构图](docs/architecture/assets/veriRAG-system-architecture.png)
 
-[查看交互式架构图](docs/architecture/supermew-system-architecture.html) ·
-[查看 Archify 可编辑真源](docs/architecture/supermew-system-architecture.archify.json)
+[查看交互式架构图](docs/architecture/veriRAG-system-architecture.html) ·
+[查看 Archify 可编辑真源](docs/architecture/veriRAG-system-architecture.archify.json)
 
 ### 后端
 

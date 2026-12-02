@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本文件是 SuperMew 仓库的 **Agent 总导航与仓库级约束**，适用于 Codex、Claude Code 等编码 Agent。它不是 README 的替代品；产品说明留在 `README.md`，领域语言留在 `CONTEXT.md`，架构决策留在 `docs/adr/`，运维步骤留在 `docs/runbooks/`。
+本文件是 veriRAG 仓库的 **Agent 总导航与仓库级约束**，适用于 Codex、Claude Code 等编码 Agent。它不是 README 的替代品；产品说明留在 `README.md`，领域语言留在 `CONTEXT.md`，架构决策留在 `docs/adr/`，运维步骤留在 `docs/runbooks/`。
 
 同级 `CLAUDE.md` 仅通过 `@AGENTS.md` 导入本文件，不要在两个文件中维护重复规则。
 
@@ -18,9 +18,9 @@
 - 文档：[`docs/AGENTS.md`](docs/AGENTS.md)
 - 测试：[`tests/AGENTS.md`](tests/AGENTS.md)
 
-## SuperMew 是什么
+## veriRAG 是什么
 
-SuperMew 是Knowledge Base优先、面向真实运行与评测的 Agent 平台。它以持久化 **Thread**、可恢复 **Run**、版本化 **Event**、不可变 **Document Version**、冻结的 **Model Snapshot** 和可审计 **Tool** 执行为核心，让 RAG、HITL、Skill、Guardrail、Sandbox 与 RAG Evaluation 共享明确的生命周期和事实来源。
+veriRAG 是Knowledge Base优先、面向真实运行与评测的 Agent 平台。它以持久化 **Thread**、可恢复 **Run**、版本化 **Event**、不可变 **Document Version**、冻结的 **Model Snapshot** 和可审计 **Tool** 执行为核心，让 RAG、HITL、Skill、Guardrail、Sandbox 与 RAG Evaluation 共享明确的生命周期和事实来源。
 
 主要技术栈：
 
@@ -44,7 +44,7 @@ SuperMew 是Knowledge Base优先、面向真实运行与评测的 Agent 平台�
 ## 仓库地图
 
 ```text
-SuperMew/
+veriRAG/
 ├── backend/                 # API、Agent、RAG、持久运行、能力与安全实现
 ├── frontend/                # Vue 3 前端与浏览器状态投影
 ├── contracts/               # Run Event / Tool Result JSON Schema 真源

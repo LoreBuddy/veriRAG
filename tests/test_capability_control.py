@@ -34,7 +34,7 @@ def capability_control():
         update={
             "storage": StorageSettings(
                 _env_file=None,
-                DATABASE_URL="postgresql://app_user:app-password@db/supermew",
+                DATABASE_URL="postgresql://app_user:app-password@db/veriRAG",
             )
         }
     )

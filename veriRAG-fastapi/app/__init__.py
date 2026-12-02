@@ -1,1 +1,1 @@
-"""SuperMew backend package."""
+"""veriRAG backend package."""

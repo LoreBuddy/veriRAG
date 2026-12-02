@@ -59,7 +59,7 @@ export default function HistoryDrawer() {
                                 alt=""
                             />
                             <h3>No history yet</h3>
-                            <p>Start a conversation and SuperMew will save it here.</p>
+                            <p>Start a conversation and veriRAG will save it here.</p>
                         </div>
                     ) : (
                         threads.map((thread) => (

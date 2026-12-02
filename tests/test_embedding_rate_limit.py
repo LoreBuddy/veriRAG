@@ -66,13 +66,13 @@ class RedisEmbeddingRequestPacerTests(unittest.IsolatedAsyncioTestCase):
         worker_client = FakeRedisClient([[1, 0]])
         api_pacer = RedisEmbeddingRequestPacer(
             redis_url="redis://localhost:6379/0",
-            key_prefix="supermew",
+            key_prefix="veriRAG",
             requests_per_minute=60,
             client=api_client,
         )
         worker_pacer = RedisEmbeddingRequestPacer(
             redis_url="redis://localhost:6379/0",
-            key_prefix="supermew",
+            key_prefix="veriRAG",
             requests_per_minute=60,
             client=worker_client,
         )

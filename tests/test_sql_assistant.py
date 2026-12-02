@@ -28,7 +28,7 @@ from app.sql_assistant.runtime import SqlAssistantRuntime
 def _settings(**overrides: Any) -> SqlAssistantSettings:
     values: dict[str, Any] = {
         "enabled": True,
-        "dsn": SecretStr("postgresql://reader:private@db.example/supermew"),
+        "dsn": SecretStr("postgresql://reader:private@db.example/veriRAG"),
         "expected_role": "sql_reader",
         "allowed_schemas_raw": "public",
         "allowed_tables_raw": "public.accounts",

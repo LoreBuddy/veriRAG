@@ -25,8 +25,8 @@ const credentialClient = axios.create({
     withCredentials: true,
 });
 
-const PENDING_REVOCATION_KEY = 'supermew-auth-revocation-pending';
-const REFRESH_LOCK_NAME = 'supermew-auth-refresh-v1';
+const PENDING_REVOCATION_KEY = 'veriRAG-auth-revocation-pending';
+const REFRESH_LOCK_NAME = 'veriRAG-auth-refresh-v1';
 const listeners = new Set<AuthSessionListener>();
 let currentSession: AuthSession | null = null;
 let refreshPromise: Promise<AuthSession> | null = null;

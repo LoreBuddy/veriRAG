@@ -144,7 +144,7 @@ class WebResearchRuntimeConfig:
     provider_response_max_bytes: int = 2 * 1024 * 1024
     fetch_chunks_per_source: int = 3
     max_concurrency: int = 4
-    user_agent: str = "SuperMew-WebResearch/2.0"
+    user_agent: str = "veriRAG-WebResearch/2.0"
     limits: WebResearchLimits = DEFAULT_WEB_RESEARCH_LIMITS
 
     def __post_init__(self) -> None:

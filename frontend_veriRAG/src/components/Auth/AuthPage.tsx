@@ -1,4 +1,4 @@
-import superMewMark from '@/assets/images/supermew-mark.png';
+import veriRAGMark from '@/assets/images/veriRAG-mark.png';
 import type { useAuth } from '@/hooks/useAuth';
 
 type Auth = ReturnType<typeof useAuth>;
@@ -14,7 +14,7 @@ function AuthShowcase() {
         <div className="auth-showcase">
             <div className="auth-showcase-badge">
                 <i className="fa-solid fa-sparkles" />
-                <span>SuperMew Knowledge Copilot</span>
+                <span>veriRAG Knowledge Copilot</span>
             </div>
             <h2>
                 ♪ Let every knowledge
@@ -48,7 +48,7 @@ export default function AuthPage({ auth }: { auth: Auth }) {
             <div className="auth-panel">
                 <div className="auth-panel-heading">
                     <span className="auth-mini-logo">
-                        <img src={superMewMark} className="brand-mark-image" alt="" />
+                        <img src={veriRAGMark} className="brand-mark-image" alt="" />
                     </span>
                     <div>
                         <span className="auth-eyebrow">{isLogin ? 'Welcome back' : 'Create account'}</span>

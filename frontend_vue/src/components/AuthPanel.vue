@@ -3,7 +3,7 @@
     <div class="auth-showcase">
       <div class="auth-showcase-badge">
         <i class="fa-solid fa-sparkles"></i>
-        <span>SuperMew Knowledge Copilot</span>
+        <span>veriRAG Knowledge Copilot</span>
       </div>
       <h2>让每一份知识<br />都有清晰的回声。</h2>
       <p>混合检索、并行 Agent、证据精排与可追溯引用， 现在都汇聚在同一个工作台里。</p>
@@ -26,7 +26,7 @@
     <div class="auth-panel">
       <div class="auth-panel-heading">
         <span class="auth-mini-logo" aria-hidden="true">
-          <img :src="superMewMark" class="brand-mark-image" alt="" />
+          <img :src="veriRAGMark" class="brand-mark-image" alt="" />
         </span>
         <div>
           <span class="auth-eyebrow">{{
@@ -128,7 +128,7 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth';
-import superMewMark from '@/assets/images/supermew-mark.png';
+import veriRAGMark from '@/assets/images/veriRAG-mark.png';
 
 const authStore = useAuthStore();
 

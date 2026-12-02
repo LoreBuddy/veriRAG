@@ -54,7 +54,7 @@ def _row(
 def main() -> int:
     collection = os.getenv(
         "MILVUS_SMOKE_COLLECTION",
-        f"supermew_compat_smoke_{uuid4().hex[:12]}",
+        f"veriRAG_compat_smoke_{uuid4().hex[:12]}",
     )
     store = MilvusStore().with_collection(collection)
     store.drop_collection()

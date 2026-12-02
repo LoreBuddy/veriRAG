@@ -210,7 +210,7 @@ describe('in-memory authentication session', () => {
     expect(refreshCalls).toBe(2);
     expect(maximumActiveRequests).toBe(1);
     expect(locks.maximumActive).toBe(1);
-    expect(new Set(locks.names)).toEqual(new Set(['supermew-auth-refresh-v1']));
+    expect(new Set(locks.names)).toEqual(new Set(['veriRAG-auth-refresh-v1']));
   });
 
   it('does not send a queued refresh after the local session changes while waiting for the lock', async () => {
@@ -218,7 +218,7 @@ describe('in-memory authentication session', () => {
     vi.stubGlobal('navigator', { locks });
     const lockAcquired = deferred<void>();
     const releaseLock = deferred<void>();
-    const holder = locks.request('supermew-auth-refresh-v1', async () => {
+    const holder = locks.request('veriRAG-auth-refresh-v1', async () => {
       lockAcquired.resolve();
       await releaseLock.promise;
     });

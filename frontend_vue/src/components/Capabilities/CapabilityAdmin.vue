@@ -651,7 +651,7 @@
                   v-model="toolDraft.staticHeaders"
                   rows="5"
                   spellcheck="false"
-                  placeholder='{"X-Client":"SuperMew"}'
+                  placeholder='{"X-Client":"veriRAG"}'
                 ></textarea>
                 <small>Authorization、X-API-Key 等敏感 Header 必须使用右侧 Secret 引用。</small>
               </label>

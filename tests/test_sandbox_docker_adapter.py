@@ -20,12 +20,12 @@ from app.sandbox.docker import (
 )
 
 
-IMAGE = "registry.example/supermew-sandbox@sha256:" + ("c" * 64)
+IMAGE = "registry.example/veriRAG-sandbox@sha256:" + ("c" * 64)
 ENTRYPOINT = [
     "/usr/local/bin/python",
     "-I",
     "-B",
-    "/opt/supermew/runner.py",
+    "/opt/veriRAG/runner.py",
 ]
 
 
@@ -130,7 +130,7 @@ def _started_adapter(runner: FakeDockerRunner | None = None):
     adapter = DockerSandboxAdapter(
         config=DockerSandboxConfig(
             image=IMAGE,
-            docker_host="unix:///run/supermew-sandbox/docker.sock",
+            docker_host="unix:///run/veriRAG-sandbox/docker.sock",
             require_rootless=True,
         ),
         runner=runner,
@@ -415,7 +415,7 @@ def test_config_rejects_mutable_images_remote_daemons_and_root_workload():
 
 
 def test_docker_config_and_command_result_reprs_redact_host_details() -> None:
-    host = "unix:///private/run/supermew/docker.sock"
+    host = "unix:///private/run/veriRAG/docker.sock"
     config = DockerSandboxConfig(image=IMAGE, docker_host=host)
     result = _result(
         stdout=b"private sandbox output",

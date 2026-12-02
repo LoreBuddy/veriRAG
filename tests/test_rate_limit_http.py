@@ -154,7 +154,7 @@ class RateLimitHttpIdentityTests(unittest.IsolatedAsyncioTestCase):
             bearer_subject_resolver=lambda _token: "alice",
         )
         bearer = b"authorization", b"Bearer access-secret"
-        cookie = b"cookie", b"other=x; supermew_refresh=refresh-secret"
+        cookie = b"cookie", b"other=x; veriRAG_refresh=refresh-secret"
         cases = (
             ("/auth/login", (bearer, cookie), "host:203.0.113.7"),
             ("/auth/login/", (bearer, cookie), "host:203.0.113.7"),
@@ -195,7 +195,7 @@ class RateLimitHttpIdentityTests(unittest.IsolatedAsyncioTestCase):
                 middleware,
                 method="POST",
                 path="/auth/refresh",
-                headers=((b"cookie", f"supermew_refresh={refresh}".encode("ascii")),),
+                headers=((b"cookie", f"veriRAG_refresh={refresh}".encode("ascii")),),
             )
 
         self.assertEqual(
@@ -241,7 +241,7 @@ class RateLimitHttpIdentityTests(unittest.IsolatedAsyncioTestCase):
             middleware,
             method="POST",
             path="/auth/refresh",
-            headers=((b"cookie", b"supermew_refresh=" + (b"x" * 4_097)),),
+            headers=((b"cookie", b"veriRAG_refresh=" + (b"x" * 4_097)),),
         )
 
         self.assertEqual("host:203.0.113.7", limiter.checks[0].client_identity)
@@ -398,7 +398,7 @@ class RateLimitHttpResponseTests(unittest.IsolatedAsyncioTestCase):
             middleware,
             method="POST",
             path="/auth/refresh",
-            headers=((b"cookie", b"supermew_refresh=refresh-response-secret"),),
+            headers=((b"cookie", b"veriRAG_refresh=refresh-response-secret"),),
         )
 
         self.assertEqual(503, _status(messages))

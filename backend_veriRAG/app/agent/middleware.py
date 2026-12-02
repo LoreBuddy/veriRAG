@@ -57,8 +57,8 @@ DEFAULT_MIDDLEWARE_ORDER = (
     "ClarificationHITLMiddleware",
 )
 
-_DYNAMIC_CONTEXT_MARKER = "supermew_dynamic_context"
-_ACTIVE_SKILL_MARKER = "supermew_active_skill"
+_DYNAMIC_CONTEXT_MARKER = "veriRAG_dynamic_context"
+_ACTIVE_SKILL_MARKER = "veriRAG_active_skill"
 _WEB_TOOL_NAMES = frozenset({"web_fetch", "web_search"})
 _WEB_CONTEXT_BUDGET_ERROR = "WEB_TOOL_RESULT_CONTEXT_BUDGET_EXCEEDED"
 _FINAL_RESPONSE_INSTRUCTION = (

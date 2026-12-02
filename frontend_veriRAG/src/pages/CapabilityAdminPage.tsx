@@ -1086,7 +1086,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     }
                     rows={5}
                     spellCheck={false}
-                    placeholder='{"X-Client":"SuperMew"}'
+                    placeholder='{"X-Client":"veriRAG"}'
                   />
                   <small>Authorization、X-API-Key Waiting for sensitivity. Header Must Use Right Secret References。</small>
                 </label>

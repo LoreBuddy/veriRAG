@@ -5,7 +5,7 @@
         <span class="hitl-icon"><i class="fa-solid fa-circle-question"></i></span>
         <span>
           <strong>I need you to fill me in.</strong>
-          <small>SuperMewIt will follow your choice.RetrievalProcess</small>
+          <small>veriRAGIt will follow your choice.RetrievalProcess</small>
         </span>
       </div>
       <div class="hitl-panel-prompt">{{ chatStore.currentPendingHitl.prompt }}</div>

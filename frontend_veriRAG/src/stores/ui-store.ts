@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 export type Theme = 'dark' | 'light';
 
-const THEME_KEY = 'supermew-theme';
+const THEME_KEY = 'veriRAG-theme';
 
 function readTheme(): Theme {
     try {

@@ -174,7 +174,7 @@ export const useChatStore = defineStore('chat', {
       if (skillName === 'sql-assistant') return 'DescriptionOperational issues, indicators, dimensions and time frames to be analysed…';
       if (skillName === 'sandbox') return 'Enter the code to be executed in a quarantine environment…';
       if (skillName === 'knowledge-base') return 'Ask about uploaded documents and specify the sources you need...';
-      return 'Ask SuperMew anything... (Shift+Enter New line)';
+      return 'Ask veriRAG anything... (Shift+Enter New line)';
     },
   },
 

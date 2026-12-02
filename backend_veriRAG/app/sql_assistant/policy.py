@@ -26,7 +26,7 @@ from app.sql_assistant.contracts import (
 
 
 _DIALECT = "postgres"
-_RESULT_ALIAS = "_supermew_sql_result"
+_RESULT_ALIAS = "_veriRAG_sql_result"
 DEFAULT_ALLOWED_FUNCTIONS = frozenset(
     {
         "abs",

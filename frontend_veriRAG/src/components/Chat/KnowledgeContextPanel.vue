@@ -154,7 +154,7 @@ const runSteps = computed<RunStepView[]>(() => {
     return [
       {
         key: 'answer',
-        label: isRunning.value ? 'ConnectingSuperMew Agent' : 'Just answer the question.Completed',
+        label: isRunning.value ? 'ConnectingveriRAG Agent' : 'Just answer the question.Completed',
         detail: isRunning.value ? 'Prepare to understand problems and choose tools' : 'Not produced this timeRetrievalTracks',
       },
     ];

@@ -188,7 +188,7 @@ test('projects a durable Run event stream into the chat UI', async ({ page }) =>
   expect(createThreadRequest).toEqual({ title: '验证持久化运行' });
   expect(createdThreadId).toBe('thread_e2e_1');
   expect(lastEventId).toBe('0');
-  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['supermew-theme']);
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['veriRAG-theme']);
 });
 
 test('silently restores an HttpOnly refresh session without rendering the login panel', async ({
@@ -212,7 +212,7 @@ test('silently restores an HttpOnly refresh session without rendering the login 
   await expect(page.getByRole('heading', { name: '登录veriRAG' })).toBeHidden();
   await expect(page.getByText('restored-user')).toBeVisible();
   await expect.poll(() => threadAuthorization).toBe('Bearer restored-token');
-  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['supermew-theme']);
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['veriRAG-theme']);
 });
 
 test('returns from history to the chat draft without creating an empty Thread', async ({
@@ -305,7 +305,7 @@ test('keeps a failed logout locally revoked across a page reload', async ({ page
   await expect.poll(() => logoutCalls).toBe(2);
   expect(refreshCalls).toBe(1);
   expect(
-    await page.evaluate(() => sessionStorage.getItem('supermew-auth-revocation-pending'))
+    await page.evaluate(() => sessionStorage.getItem('veriRAG-auth-revocation-pending'))
   ).toBe('1');
-  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['supermew-theme']);
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['veriRAG-theme']);
 });

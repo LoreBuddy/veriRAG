@@ -69,7 +69,7 @@ TOOL_RESULT_V1_SCHEMA: dict[str, object] = json.loads(
       "type": "object"
     }
   },
-  "$id": "https://supermew.local/contracts/tool_result_v1.json",
+  "$id": "https://veriRAG.local/contracts/tool_result_v1.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "allOf": [
@@ -148,7 +148,7 @@ TOOL_RESULT_V1_SCHEMA: dict[str, object] = json.loads(
     "artifacts",
     "observability_metadata"
   ],
-  "title": "SuperMew Tool Result v1",
+  "title": "veriRAG Tool Result v1",
   "type": "object"
 }"""
 )

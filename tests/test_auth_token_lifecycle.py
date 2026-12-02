@@ -46,7 +46,7 @@ def _security_settings(*, secure: bool = False) -> SecuritySettings:
         JWT_SECRET_KEY="test-auth-secret-which-is-longer-than-thirty-two-chars",
         JWT_EXPIRE_MINUTES=5,
         JWT_REFRESH_EXPIRE_DAYS=7,
-        AUTH_REFRESH_COOKIE_NAME="supermew_refresh",
+        AUTH_REFRESH_COOKIE_NAME="veriRAG_refresh",
         AUTH_REFRESH_COOKIE_SECURE=secure,
         AUTH_REFRESH_COOKIE_SAMESITE="lax",
     )

@@ -23,8 +23,8 @@ import type {
 import type { ThreadMessage, ThreadSummary } from '@/types/threads';
 import type { EvidenceMessage } from '@/components/Chat/LiveEvidencePanel';
 import LiveEvidencePanel from '@/components/Chat/LiveEvidencePanel';
-import superMewMark from '@/assets/images/supermew-mark.png';
-import superMewMascot from '@/assets/images/supermew-mascot.webp';
+import veriRAGMark from '@/assets/images/veriRAG-mark.png';
+import veriRAGMascot from '@/assets/images/veriRAG-mascot.webp';
 import emptyHistory from '@/assets/images/empty-history.webp';
 
 const CapabilityAdminPage = lazy(() => import('@/components/Capabilities/CapabilityAdminPage'));
@@ -76,7 +76,7 @@ function toMessage(message: ThreadMessage): Message | null {
 }
 
 export default function App() {
-    const [theme, setTheme] = useState<Theme>(localStorage.getItem('supermew-theme') === 'light' ? 'light' : 'dark');
+    const [theme, setTheme] = useState<Theme>(localStorage.getItem('veriRAG-theme') === 'light' ? 'light' : 'dark');
     const [session, setSession] = useState<AuthSession | null>(getAuthSession());
     const [authResolved, setAuthResolved] = useState(false);
     const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
@@ -105,7 +105,7 @@ export default function App() {
     useEffect(() => {
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
-        localStorage.setItem('supermew-theme', theme);
+        localStorage.setItem('veriRAG-theme', theme);
     }, [theme]);
 
     useEffect(() => {
@@ -625,7 +625,7 @@ export default function App() {
                 <aside className="sidebar">
                     <div className="sidebar-header">
                         <div className="logo-icon">
-                            <img src={superMewMark} className="brand-mark-image" alt="" />
+                            <img src={veriRAGMark} className="brand-mark-image" alt="" />
                         </div>
                         <div className="brand-copy">
                             <h1>veriRAG</h1>
@@ -711,7 +711,7 @@ export default function App() {
                                     </button>
                                 ))}
                                 {!threads.length && (
-                                    <div className="recent-empty">No history yet. Ask SuperMew a question.</div>
+                                    <div className="recent-empty">No history yet. Ask veriRAG a question.</div>
                                 )}
                             </div>
                         </>
@@ -811,7 +811,7 @@ export default function App() {
                                                 alt=""
                                             />
                                             <h3>No history yet</h3>
-                                            <p>Start a conversation and SuperMew will save it here.</p>
+                                            <p>Start a conversation and veriRAG will save it here.</p>
                                         </div>
                                     ) : (
                                         threads.map((thread) => (
@@ -834,7 +834,7 @@ export default function App() {
                         <section className="auth-page auth-restore-page" role="status">
                             <div className="auth-panel auth-restore-panel">
                                 <span className="auth-mini-logo">
-                                    <img src={superMewMark} className="brand-mark-image" alt="" />
+                                    <img src={veriRAGMark} className="brand-mark-image" alt="" />
                                 </span>
                                 <i className="fa-solid fa-spinner fa-spin" />
                                 <h1>Restoring sign-in...</h1>
@@ -846,7 +846,7 @@ export default function App() {
                             <div className="auth-showcase">
                                 <div className="auth-showcase-badge">
                                     <i className="fa-solid fa-sparkles" />
-                                    <span>SuperMew Knowledge Copilot</span>
+                                    <span>veriRAG Knowledge Copilot</span>
                                 </div>
                                 <h2>
                                     ♪ Let every knowledge
@@ -881,7 +881,7 @@ export default function App() {
                             <div className="auth-panel">
                                 <div className="auth-panel-heading">
                                     <span className="auth-mini-logo">
-                                        <img src={superMewMark} className="brand-mark-image" alt="" />
+                                        <img src={veriRAGMark} className="brand-mark-image" alt="" />
                                     </span>
                                     <div>
                                         <span className="auth-eyebrow">
@@ -963,7 +963,7 @@ export default function App() {
                                         <h1>{threadId ? 'Knowledge Chat' : 'New chat'}</h1>
                                         <span className="header-status-line">
                                             <span className="status-dot" />
-                                            <span>{sending ? 'SuperMew is thinking' : 'SuperMew is online'}</span>
+                                            <span>{sending ? 'veriRAG is thinking' : 'veriRAG is online'}</span>
                                             <span>·</span>
                                             <span>Context synced</span>
                                         </span>
@@ -982,11 +982,11 @@ export default function App() {
                                 <div className="chat-container">
                                     {messages.length === 0 ? (
                                         <section className="welcome-screen">
-                                            <img src={superMewMascot} className="welcome-avatar" alt="" />
+                                            <img src={veriRAGMascot} className="welcome-avatar" alt="" />
                                             <span className="welcome-eyebrow">
-                                                <i className="fa-solid fa-sparkles" /> SuperMew is ready
+                                                <i className="fa-solid fa-sparkles" /> veriRAG is ready
                                             </span>
-                                            <h2>Hi, I am SuperMew.</h2>
+                                            <h2>Hi, I am veriRAG.</h2>
                                             <p>I’ll search your Knowledge Base, show the process, and link key conclusions to the original evidence.</p>
                                             <div className="welcome-mode-grid" aria-label="Choose a mode">
                                                 <button
@@ -1229,7 +1229,7 @@ export default function App() {
                                                     ? 'Describe a public topic to research...'
                                                     : selectedMode === 'knowledge-base'
                                                         ? 'Ask about uploaded documents and specify the sources you need...'
-                                                        : 'Ask SuperMew anything...'
+                                                        : 'Ask veriRAG anything...'
                                             }
                                             rows={1}
                                         />
@@ -1253,7 +1253,7 @@ export default function App() {
                                                 ? 'Web information can change; verify the source and publication date.'
                                                 : selectedMode === 'knowledge-base'
                                                     ? 'Answers will use uploaded documents and link to the original evidence.'
-                                                    : 'SuperMew · Credible knowledge desk'}
+                                                    : 'veriRAG · Credible knowledge desk'}
                                         </span>
                                         <span>
                                             <kbd>Enter</kbd> Send · <kbd>Shift</kbd> + <kbd>Enter</kbd> New line

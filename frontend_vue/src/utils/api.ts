@@ -157,7 +157,7 @@ const AUTH_LIFECYCLE_PATHS = new Set([
 function requestPath(url: string | undefined): string {
   if (!url) return '';
   try {
-    return new URL(url, 'http://supermew.local').pathname.replace(/\/+$/, '') || '/';
+    return new URL(url, 'http://veriRAG.local').pathname.replace(/\/+$/, '') || '/';
   } catch {
     return url.split('?')[0].replace(/\/+$/, '') || '/';
   }

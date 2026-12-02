@@ -62,9 +62,9 @@ import socket
 
 print(f"uid={os.getuid()}")
 print(f"gid={os.getgid()}")
-print(f"secret={os.getenv('SUPERMEW_HOST_SECRET')}")
+print(f"secret={os.getenv('veriRAG_HOST_SECRET')}")
 try:
-    open('/etc/supermew-probe', 'w').write('no')
+    open('/etc/veriRAG-probe', 'w').write('no')
 except OSError:
     print('rootfs=readonly')
 else:

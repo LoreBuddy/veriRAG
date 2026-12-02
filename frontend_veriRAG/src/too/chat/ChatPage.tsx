@@ -58,7 +58,7 @@ export default function ChatPage() {
                         <h1>{threadId ? 'Knowledge Chat' : 'New chat'}</h1>
                         <span className="header-status-line">
                             <span className="status-dot" />
-                            <span>{sending ? 'SuperMew is thinking' : 'SuperMew is online'}</span>
+                            <span>{sending ? 'veriRAG is thinking' : 'veriRAG is online'}</span>
                             <span>·</span>
                             <span>Context synced</span>
                         </span>

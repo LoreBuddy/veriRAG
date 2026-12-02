@@ -1,6 +1,6 @@
 <template>
   <section class="welcome-screen">
-    <img :src="superMewMascot" class="welcome-avatar" alt="" aria-hidden="true" />
+    <img :src="veriRAGMascot" class="welcome-avatar" alt="" aria-hidden="true" />
     <span class="welcome-eyebrow"><i class="fa-solid fa-sparkles"></i> 喵喵已准备好</span>
     <h2>你好，我是喵喵。</h2>
     <p>我会在回答时检索你的Knowledge Base、展示处理过程，并把每个关键结论链接回原始证据。</p>
@@ -50,7 +50,7 @@ import {
 } from '@/capabilities/skillPresentation';
 import { useCapabilityStore } from '@/stores/capabilities';
 import type { CapabilitySkill } from '@/types/capabilities';
-import superMewMascot from '@/assets/images/supermew-mascot.webp';
+import veriRAGMascot from '@/assets/images/veriRAG-mascot.webp';
 
 const capabilityStore = useCapabilityStore();
 const featuredNames = ['knowledge-base', 'web-research', 'sql-assistant', 'sandbox'];
