@@ -381,12 +381,12 @@ export default function SupportPage() {
                                     <button
                                         type="button"
                                         className="support-button support-button-primary"
-                                        aria-label="Edit ticket"
+                                        aria-label="Edit"
                                         onClick={startEditing}
                                         disabled={!writeToken.trim()}
                                         title={!writeToken.trim() ? 'Enter the Support API write token to edit' : undefined}
                                     >
-                                        Edit ticket
+                                        Edit
                                     </button>
                                 )}
                             </div>
