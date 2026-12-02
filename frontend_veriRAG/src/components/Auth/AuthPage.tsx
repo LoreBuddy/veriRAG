@@ -17,9 +17,7 @@ function AuthShowcase() {
                 <span>veriRAG Knowledge Copilot</span>
             </div>
             <h2>
-                ♪ Let every knowledge
-                <br />
-                There is a clear echo.。
+                ♪ Real Data<br />Real Agent, Real RAG <br />Real Answers                
             </h2>
             <p>Hybrid retrieval, parallel agents, evidence ranking, and traceable citations in one workspace.</p>
             <div className="auth-feature-list">
