@@ -65,7 +65,7 @@ export function useAuth() {
             if (result.error) throw result.error;
             if (!result.data.session) {
                 setPassword('');
-                setAuthNotice('注册成功，请检查邮箱并完成验证，然后登录。');
+                setAuthNotice('RegistrationSuccess，Check it out.Email. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .。');
                 return;
             }
             const response = await api.post<AuthSession>('/auth/supabase/exchange', {
@@ -76,7 +76,7 @@ export function useAuth() {
             installAuthSession(response.data);
             setPassword('');
         } catch (error: unknown) {
-            setAuthNotice(error instanceof Error ? error.message : '认证失败，请检查邮箱和密码');
+            setAuthNotice(error instanceof Error ? error.message : 'AuthenticationFailed，Check it out.EmailandPassword');
         } finally {
             setAuthLoading(false);
         }

@@ -9,7 +9,7 @@ export default function MessageItem({ message }: { message: EvidenceMessage }) {
             className={message.isUser ? 'chat-message chat-message-user' : 'chat-message'}
         >
             <div className="message-bubble" aria-live={message.isThinking ? 'polite' : undefined}>
-                {message.text || (message.isThinking ? '正在处理…' : '')}
+                {message.text || (message.isThinking ? 'Processing…' : '')}
             </div>
             {!message.isUser && Boolean(chunks?.length) && (
                 <details
@@ -19,9 +19,9 @@ export default function MessageItem({ message }: { message: EvidenceMessage }) {
                     <summary className="references-title">
                         <span>
                             <i className="fa-solid fa-link" aria-hidden="true" />
-                            参考来源
+                            References
                         </span>
-                        <small>{chunks?.length} 个片段</small>
+                        <small>{chunks?.length} individualchunks</small>
                     </summary>
                     <ul className="sources-list references-list">
                         {chunks?.map((source, index) => (
@@ -33,7 +33,7 @@ export default function MessageItem({ message }: { message: EvidenceMessage }) {
                                 <button
                                     className="ref-index"
                                     type="button"
-                                    aria-label={`跳转到引用 ${index + 1}`}
+                                    aria-label={`Jump to Reference ${index + 1}`}
                                     onClick={() => scrollToSource(message.id, index + 1)}
                                 >
                                     {index + 1}
@@ -45,13 +45,13 @@ export default function MessageItem({ message }: { message: EvidenceMessage }) {
                                             {source.filename}
                                         </strong>
                                         {source.page_number && (
-                                            <span className="source-page">第 {source.page_number} 页</span>
+                                            <span className="source-page">Page {source.page_number} page</span>
                                         )}
                                     </div>
                                     <div className="source-meta-line">
                                         RRF #{source.rrf_rank || index + 1}
                                         {source.rerank_score != null &&
-                                            ` · 精排 ${source.rerank_score.toFixed(2)}`}
+                                            ` · Prefecture ${source.rerank_score.toFixed(2)}`}
                                     </div>
                                     {source.text && <p className="source-excerpt">{source.text}</p>}
                                 </div>

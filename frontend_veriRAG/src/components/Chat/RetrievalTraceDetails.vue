@@ -1,32 +1,32 @@
 <template>
   <div v-if="msg.ragTrace" class="message-meta">
     <details class="reasoning-details">
-      <summary>检索过程</summary>
+      <summary>RetrievalProcess</summary>
       <div class="reasoning-content">
         <div class="trace-line">
-          工具：{{ msg.ragTrace.tool_used ? msg.ragTrace.tool_name : '未使用' }}
+          Tools：{{ msg.ragTrace.tool_used ? msg.ragTrace.tool_name : 'Unused' }}
         </div>
         <div v-if="msg.ragTrace.retrieval_stage" class="trace-line">
-          检索阶段：{{ msg.ragTrace.retrieval_stage }}
+          RetrievalPhase：{{ msg.ragTrace.retrieval_stage }}
         </div>
         <div v-if="msg.ragTrace.retrieval_status" class="trace-line">
-          检索状态：{{ formatRetrievalStatus(msg.ragTrace.retrieval_status) }}
+          RetrievalStatus：{{ formatRetrievalStatus(msg.ragTrace.retrieval_status) }}
         </div>
         <div v-if="msg.ragTrace.retrieval_outcome" class="trace-line">
-          领域结果：{{ msg.ragTrace.retrieval_outcome }}
+          Area results：{{ msg.ragTrace.retrieval_outcome }}
         </div>
         <div v-if="msg.ragTrace.hitl_resumed" class="trace-line">
-          HITL续跑：是
-          <span v-if="msg.ragTrace.hitl_answer">（补充：{{ msg.ragTrace.hitl_answer }}）</span>
+          HITLContinue: Yes
+          <span v-if="msg.ragTrace.hitl_answer">（Supplementary：{{ msg.ragTrace.hitl_answer }}）</span>
         </div>
         <div v-if="msg.ragTrace.hitl_resume_strategy" class="trace-line">
-          HITL续跑策略：{{ formatHitlResumeStrategy(msg.ragTrace.hitl_resume_strategy) }}
+          HITLRerun strategy：{{ formatHitlResumeStrategy(msg.ragTrace.hitl_resume_strategy) }}
         </div>
         <div
           v-if="msg.ragTrace.evidence_relevance || msg.ragTrace.evidence_answerability"
           class="trace-line"
         >
-          证据评分： 相关性 {{ msg.ragTrace.evidence_relevance || '—' }} / 可回答性
+          EvidenceRating： Relevance {{ msg.ragTrace.evidence_relevance || '—' }} / Answerability
           {{ msg.ragTrace.evidence_answerability || '—' }}
           <span
             v-if="
@@ -34,35 +34,35 @@
               msg.ragTrace.evidence_confidence !== undefined
             "
           >
-            / 置信度 {{ Number(msg.ragTrace.evidence_confidence).toFixed(2) }}
+            / Confidence {{ Number(msg.ragTrace.evidence_confidence).toFixed(2) }}
           </span>
         </div>
         <div
           v-if="msg.ragTrace.evidence_ambiguity && msg.ragTrace.evidence_ambiguity !== 'none'"
           class="trace-line"
         >
-          歧义类型：{{ msg.ragTrace.evidence_ambiguity }}
+          Fugitive type：{{ msg.ragTrace.evidence_ambiguity }}
         </div>
         <div v-if="msg.ragTrace.hitl_prompt" class="trace-line">
-          HITL提示：{{ msg.ragTrace.hitl_prompt }}
+          HITLHint：{{ msg.ragTrace.hitl_prompt }}
         </div>
         <div
           v-if="msg.ragTrace.hitl_options && msg.ragTrace.hitl_options.length"
           class="trace-line"
         >
-          HITL选项：{{ msg.ragTrace.hitl_options.join(' / ') }}
+          HITLOptions：{{ msg.ragTrace.hitl_options.join(' / ') }}
         </div>
-        <div v-if="msg.ragTrace.route" class="trace-line">评分决策：{{ msg.ragTrace.route }}</div>
+        <div v-if="msg.ragTrace.route" class="trace-line">Rating decision-making：{{ msg.ragTrace.route }}</div>
         <div v-if="msg.ragTrace.retrieval_pipeline" class="trace-line">
-          检索流水线：{{ msg.ragTrace.retrieval_pipeline }}
+          RetrievalWaterlines：{{ msg.ragTrace.retrieval_pipeline }}
         </div>
         <div v-if="msg.ragTrace.retrieval_mode" class="trace-line">
-          检索模式：{{ msg.ragTrace.retrieval_mode }}
+          RetrievalMode：{{ msg.ragTrace.retrieval_mode }}
         </div>
         <div v-if="msg.ragTrace.retrieval_target_count !== undefined" class="trace-line">
-          检索目标：{{ msg.ragTrace.retrieval_target_count }} 个 （必需
-          {{ msg.ragTrace.retrieval_required_target_count ?? 0 }}，可选
-          {{ msg.ragTrace.retrieval_optional_target_count ?? 0 }}，缺失
+          RetrievalObjective：{{ msg.ragTrace.retrieval_target_count }} individual （Required
+          {{ msg.ragTrace.retrieval_required_target_count ?? 0 }}，Optional
+          {{ msg.ragTrace.retrieval_optional_target_count ?? 0 }}，Missing
           {{ msg.ragTrace.retrieval_optional_missing_count ?? 0 }}）
         </div>
         <div
@@ -70,7 +70,7 @@
           :key="target.collection_name"
           class="trace-line"
         >
-          {{ target.collection_name }} · {{ target.mode }} · {{ target.hit_count }} 条
+          {{ target.collection_name }} · {{ target.mode }} · {{ target.hit_count }} Article
         </div>
         <div
           v-if="msg.ragTrace.candidate_k !== null && msg.ragTrace.candidate_k !== undefined"
@@ -79,17 +79,17 @@
           {{ formatCandidateKLabel(msg.ragTrace) }}
         </div>
         <div v-if="hasRetrievalFunnel(msg.ragTrace)" class="trace-line trace-funnel">
-          检索漏斗：Milvus 召回 {{ msg.ragTrace.recall_count ?? '—' }} → 去重
-          {{ msg.ragTrace.deduplicated_recall_count ?? msg.ragTrace.recall_count ?? '—' }} → 合并后
-          {{ msg.ragTrace.post_merge_candidate_count ?? '—' }} → 精排输入
-          {{ msg.ragTrace.rerank_candidate_count ?? msg.ragTrace.candidate_count ?? '—' }} → 输出
+          RetrievalFunnel：Milvus Call back. {{ msg.ragTrace.recall_count ?? '—' }} → Go on, get heavy.
+          {{ msg.ragTrace.deduplicated_recall_count ?? msg.ragTrace.recall_count ?? '—' }} → After Merge
+          {{ msg.ragTrace.post_merge_candidate_count ?? '—' }} → Precise Input
+          {{ msg.ragTrace.rerank_candidate_count ?? msg.ragTrace.candidate_count ?? '—' }} → Output
           top{{ msg.ragTrace.retrieval_top_k ?? (msg.ragTrace.retrieved_chunks || []).length }} （{{
             (msg.ragTrace.retrieved_chunks || []).length
           }}
-          条）
+          Article）
         </div>
         <div v-if="msg.ragTrace.leaf_retrieve_level" class="trace-line">
-          叶子召回层级：L{{ msg.ragTrace.leaf_retrieve_level }}
+          Leaf recall level：L{{ msg.ragTrace.leaf_retrieve_level }}
         </div>
         <div
           v-if="
@@ -98,7 +98,7 @@
           "
           class="trace-line"
         >
-          Auto-merging启用：{{ msg.ragTrace.auto_merge_enabled ? '是' : '否' }}
+          Auto-mergingEnabled：{{ msg.ragTrace.auto_merge_enabled ? 'Yes.' : 'Yes' }}
         </div>
         <div
           v-if="
@@ -107,34 +107,34 @@
           "
           class="trace-line"
         >
-          Auto-merging应用：{{ msg.ragTrace.auto_merge_applied ? '是' : '否' }}
+          Auto-mergingApply：{{ msg.ragTrace.auto_merge_applied ? 'Yes.' : 'Yes' }}
         </div>
         <div v-if="msg.ragTrace.auto_merge_threshold" class="trace-line">
-          合并阈值：{{ msg.ragTrace.auto_merge_threshold }}
+          Merge threshold：{{ msg.ragTrace.auto_merge_threshold }}
         </div>
         <div v-if="msg.ragTrace.auto_merge_replaced_chunks" class="trace-line">
-          合并替换片段：{{ msg.ragTrace.auto_merge_replaced_chunks }}
+          Merge Replacechunks：{{ msg.ragTrace.auto_merge_replaced_chunks }}
         </div>
         <div v-if="msg.ragTrace.auto_merge_steps" class="trace-line">
-          合并轮次：{{ msg.ragTrace.auto_merge_steps }}
+          Merge Rounds：{{ msg.ragTrace.auto_merge_steps }}
         </div>
         <div
           v-if="msg.ragTrace.rerank_enabled !== null && msg.ragTrace.rerank_enabled !== undefined"
           class="trace-line"
         >
-          Rerank已配置：{{ msg.ragTrace.rerank_enabled ? '是' : '否' }}
+          RerankConfigured：{{ msg.ragTrace.rerank_enabled ? 'Yes.' : 'Yes' }}
         </div>
         <div
           v-if="msg.ragTrace.rerank_applied !== null && msg.ragTrace.rerank_applied !== undefined"
           class="trace-line"
         >
-          Rerank已执行：{{ msg.ragTrace.rerank_applied ? '是' : '否' }}
+          RerankImplemented：{{ msg.ragTrace.rerank_applied ? 'Yes.' : 'Yes' }}
         </div>
         <div v-if="msg.ragTrace.rerank_model" class="trace-line">
-          Rerank模型：{{ msg.ragTrace.rerank_model }}
+          RerankModel：{{ msg.ragTrace.rerank_model }}
         </div>
         <div v-if="msg.ragTrace.rerank_skip_reason" class="trace-line">
-          Rerank跳过：{{ msg.ragTrace.rerank_skip_reason }}
+          RerankSkip：{{ msg.ragTrace.rerank_skip_reason }}
         </div>
         <div
           v-if="
@@ -143,53 +143,53 @@
           "
           class="trace-line"
         >
-          Rerank输入：{{ msg.ragTrace.rerank_candidate_count }} 条
+          RerankEnter：{{ msg.ragTrace.rerank_candidate_count }} Article
           <span v-if="msg.ragTrace.rerank_candidate_limit_applied">
-            （候选上限 {{ msg.ragTrace.rerank_candidate_limit }}）
+            （Candidature upper limit {{ msg.ragTrace.rerank_candidate_limit }}）
           </span>
           <span v-if="msg.ragTrace.rerank_truncated_document_count">
-            ，截断 {{ msg.ragTrace.rerank_truncated_document_count }} 条
+            ，Cut {{ msg.ragTrace.rerank_truncated_document_count }} Article
           </span>
         </div>
         <div v-if="msg.ragTrace.rerank_error_code" class="trace-line">
-          Rerank降级：{{ msg.ragTrace.rerank_error_code }}
+          RerankDowngrade：{{ msg.ragTrace.rerank_error_code }}
           <span v-if="msg.ragTrace.rerank_attempts">
-            （尝试 {{ msg.ragTrace.rerank_attempts }} 次）
+            （Try {{ msg.ragTrace.rerank_attempts }} Times）
           </span>
         </div>
         <div v-if="msg.ragTrace.retrieval_degraded_code" class="trace-line">
-          检索降级：{{ msg.ragTrace.retrieval_degraded_code }}
+          RetrievalDowngrade：{{ msg.ragTrace.retrieval_degraded_code }}
         </div>
         <div
           v-if="msg.ragTrace.coverage_gap_codes && msg.ragTrace.coverage_gap_codes.length"
           class="trace-line"
         >
-          覆盖缺口：{{ msg.ragTrace.coverage_gap_codes.join(' / ') }}
+          Override gap：{{ msg.ragTrace.coverage_gap_codes.join(' / ') }}
         </div>
         <div
           v-if="msg.ragTrace.coverage_gap_questions && msg.ragTrace.coverage_gap_questions.length"
           class="trace-line"
         >
-          未覆盖子问题：{{ msg.ragTrace.coverage_gap_questions.join(' / ') }}
+          Uncovered Subissues：{{ msg.ragTrace.coverage_gap_questions.join(' / ') }}
         </div>
         <div v-if="msg.ragTrace.rewrite_method" class="trace-line">
-          查询重写方式：{{ formatRewriteMethod(msg.ragTrace.rewrite_method) }}
+          Query rewrite：{{ formatRewriteMethod(msg.ragTrace.rewrite_method) }}
         </div>
         <div v-if="msg.ragTrace.step_back_question" class="trace-line">
-          退步问题：{{ msg.ragTrace.step_back_question }}
+          Retrogression：{{ msg.ragTrace.step_back_question }}
         </div>
         <div v-if="msg.ragTrace.hyde_document" class="trace-line">
-          HyDE 假设文档：{{ msg.ragTrace.hyde_document }}
+          HyDE Assumptions Document：{{ msg.ragTrace.hyde_document }}
         </div>
         <div v-if="msg.ragTrace.rewritten_query" class="trace-line">
-          重写检索查询：{{ msg.ragTrace.rewritten_query }}
+          RewriteRetrievalQuery：{{ msg.ragTrace.rewritten_query }}
         </div>
 
-        <!-- 复杂度路由信息 -->
+        <!-- Complexity route information -->
         <div v-if="msg.ragTrace.complexity" class="trace-line trace-complexity">
-          问题复杂度：
+          Complexity of issues：
           <span :class="msg.ragTrace.complexity === 'complex' ? 'tag-complex' : 'tag-simple'">
-            {{ msg.ragTrace.complexity === 'complex' ? '复杂' : '简单' }}
+            {{ msg.ragTrace.complexity === 'complex' ? 'Complex' : 'Simple' }}
           </span>
           <span v-if="msg.ragTrace.complexity_reason" class="trace-detail"
             >（{{ msg.ragTrace.complexity_reason }}）</span
@@ -202,7 +202,7 @@
         >
           <div class="trace-sub-questions">
             <div class="trace-sub-qs-header">
-              子问题分解（{{ msg.ragTrace.sub_questions.length }} 个）：
+              Decompose the sub-issue（{{ msg.ragTrace.sub_questions.length }} individual）：
             </div>
             <ul class="trace-sub-qs-list">
               <li
@@ -216,23 +216,23 @@
           </div>
         </div>
         <div v-if="msg.ragTrace.sub_agent_count" class="trace-line">
-          并行子 Agent 数量：{{ msg.ragTrace.sub_agent_count }}
+          Parallel Agent Number：{{ msg.ragTrace.sub_agent_count }}
         </div>
         <div v-if="msg.ragTrace.synthesis_merged_count" class="trace-line">
-          合成合并文档数：{{ msg.ragTrace.synthesis_merged_count }}
+          Synthetic consolidation of documents：{{ msg.ragTrace.synthesis_merged_count }}
         </div>
 
-        <!-- 子 Agent 检索详情（可折叠） -->
+        <!-- Son Agent RetrievalDetails（Collapseable） -->
         <div
           v-if="msg.ragTrace.sub_traces && msg.ragTrace.sub_traces.length"
           class="trace-sub-traces"
         >
           <details class="sub-traces-details">
             <summary class="sub-traces-title">
-              <i class="fas fa-layer-group"></i> 子 Agent 检索详情（{{
+              <i class="fas fa-layer-group"></i> Son Agent RetrievalDetails（{{
                 msg.ragTrace.sub_traces.length
               }}
-              个）
+              individual）
             </summary>
             <div
               v-for="(st, stIdx) in msg.ragTrace.sub_traces"
@@ -240,20 +240,20 @@
               class="sub-trace-block"
             >
               <div class="sub-trace-header">
-                子问题 {{ stIdx + 1 }}：{{ msg.ragTrace.sub_questions?.[stIdx] || st.query || '—' }}
+                Sub-issue {{ stIdx + 1 }}：{{ msg.ragTrace.sub_questions?.[stIdx] || st.query || '—' }}
               </div>
               <div v-if="st.retrieval_stage" class="trace-line">
-                检索阶段：{{ st.retrieval_stage }}
+                RetrievalPhase：{{ st.retrieval_stage }}
               </div>
               <div v-if="st.retrieval_mode" class="trace-line">
-                检索模式：{{ st.retrieval_mode }}
+                RetrievalMode：{{ st.retrieval_mode }}
               </div>
-              <div v-if="st.route" class="trace-line">评分决策：{{ st.route }}</div>
+              <div v-if="st.route" class="trace-line">Rating decision-making：{{ st.route }}</div>
               <div
                 v-if="st.retrieved_chunks && st.retrieved_chunks.length"
                 class="sub-trace-chunks"
               >
-                检索到 {{ st.retrieved_chunks.length }} 个片段
+                RetrievalPresent. {{ st.retrieved_chunks.length }} individualchunks
               </div>
             </div>
           </details>
@@ -265,7 +265,7 @@
           "
           class="sources"
         >
-          <div class="sources-title">初次检索结果</div>
+          <div class="sources-title">InitialRetrievalResult</div>
           <ul class="sources-list">
             <li
               v-for="(chunk, sIndex) in msg.ragTrace.initial_retrieved_chunks"
@@ -275,16 +275,16 @@
               <div class="source-title-line">
                 <span class="source-file">{{ chunk.filename }}</span>
                 <span v-if="chunk.page_number" class="source-page"
-                  >（第 {{ chunk.page_number }} 页）</span
+                  >（Page {{ chunk.page_number }} page）</span
                 >
               </div>
               <div class="source-meta-line">
-                <span class="source-page">RRF名次：#{{ chunk.rrf_rank || sIndex + 1 }}</span>
+                <span class="source-page">RRFName：#{{ chunk.rrf_rank || sIndex + 1 }}</span>
                 <span
                   v-if="chunk.rerank_score !== null && chunk.rerank_score !== undefined"
                   class="source-page"
                 >
-                  Rerank分数：{{ Number(chunk.rerank_score).toFixed(4) }}
+                  RerankScore：{{ Number(chunk.rerank_score).toFixed(4) }}
                 </span>
               </div>
               <div v-if="chunk.text" class="source-excerpt">{{ chunk.text }}</div>
@@ -298,7 +298,7 @@
           "
           class="sources"
         >
-          <div class="sources-title">重写后检索结果</div>
+          <div class="sources-title">After rewriteRetrievalResult</div>
           <ul class="sources-list">
             <li
               v-for="(chunk, sIndex) in msg.ragTrace.rewrite_retrieved_chunks"
@@ -308,16 +308,16 @@
               <div class="source-title-line">
                 <span class="source-file">{{ chunk.filename }}</span>
                 <span v-if="chunk.page_number" class="source-page"
-                  >（第 {{ chunk.page_number }} 页）</span
+                  >（Page {{ chunk.page_number }} page）</span
                 >
               </div>
               <div class="source-meta-line">
-                <span class="source-page">RRF名次：#{{ chunk.rrf_rank || sIndex + 1 }}</span>
+                <span class="source-page">RRFName：#{{ chunk.rrf_rank || sIndex + 1 }}</span>
                 <span
                   v-if="chunk.rerank_score !== null && chunk.rerank_score !== undefined"
                   class="source-page"
                 >
-                  Rerank分数：{{ Number(chunk.rerank_score).toFixed(4) }}
+                  RerankScore：{{ Number(chunk.rerank_score).toFixed(4) }}
                 </span>
               </div>
               <div v-if="chunk.text" class="source-excerpt">{{ chunk.text }}</div>
@@ -342,16 +342,16 @@ const formatCandidateKLabel = (trace: RagTrace) => {
   }
   const k = trace.candidate_k;
   if (trace.candidate_k_config_error) {
-    return `Milvus 候选池：${k}（${trace.candidate_k_config_error}，已回退倍数计算）`;
+    return `Milvus Candidate pool：${k}（${trace.candidate_k_config_error}，Reverted multiple calculation）`;
   }
   if (trace.candidate_k_source === 'env') {
-    return `Milvus 候选池：${k}（环境变量 RETRIEVAL_CANDIDATE_K）`;
+    return `Milvus Candidate pool：${k}（Environmental variables RETRIEVAL_CANDIDATE_K）`;
   }
   const multiplier = trace.retrieval_candidate_multiplier;
   if (multiplier !== null && multiplier !== undefined) {
-    return `Milvus 候选池：${k}（top_k × ${multiplier}）`;
+    return `Milvus Candidate pool：${k}（top_k × ${multiplier}）`;
   }
-  return `Milvus 候选池：${k}`;
+  return `Milvus Candidate pool：${k}`;
 };
 
 const hasRetrievalFunnel = (trace: RagTrace) => {
@@ -367,19 +367,19 @@ const hasRetrievalFunnel = (trace: RagTrace) => {
 
 const formatRetrievalStatus = (status: string) => {
   const labels: Record<string, string> = {
-    answerable: '可回答',
-    partial: '部分证据',
-    needs_rewrite: '需要改写',
-    needs_clarification: '需要补充条件',
-    needs_scope_selection: '需要选择方向',
-    no_knowledge: '无可用知识',
+    answerable: 'Answerable',
+    partial: 'ComponentEvidence',
+    needs_rewrite: 'Rewrite required',
+    needs_clarification: 'Need additional conditions.',
+    needs_scope_selection: 'You need to choose the direction.',
+    no_knowledge: 'No available knowledge',
   };
   return labels[status] || status;
 };
 
 const formatHitlResumeStrategy = (strategy: string) => {
   const labels: Record<string, string> = {
-    targeted_retrieval: '基于用户补充的针对性检索',
+    targeted_retrieval: 'User-based targetingRetrieval',
   };
   return labels[strategy] || strategy;
 };

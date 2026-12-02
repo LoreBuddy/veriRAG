@@ -5,8 +5,8 @@
   >
     <details ref="detailsRef" class="references-details">
       <summary class="references-title">
-        <span><i class="fa-regular fa-bookmark"></i> 引用来源</span>
-        <small>{{ msg.ragTrace.retrieved_chunks.length }} 个证据片段</small>
+        <span><i class="fa-regular fa-bookmark"></i> ReferencesSources</span>
+        <small>{{ msg.ragTrace.retrieved_chunks.length }} individualEvidencechunks</small>
       </summary>
       <ul class="sources-list references-list">
         <li
@@ -30,7 +30,7 @@
                 ><i class="fa-regular fa-file-lines"></i>{{ chunk.filename }}</span
               >
               <span v-if="chunk.page_number" class="source-page"
-                >第 {{ chunk.page_number }} 页</span
+                >Page {{ chunk.page_number }} page</span
               >
             </div>
             <div class="source-meta-line">

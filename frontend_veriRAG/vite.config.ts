@@ -43,7 +43,7 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
-      // 代理后端接口，方便开发联调
+      // Proxy backend APIs for local development
       '/auth': 'http://localhost:8000',
       '/documents': 'http://localhost:8000',
       '/health': 'http://localhost:8000',

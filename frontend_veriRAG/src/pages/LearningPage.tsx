@@ -323,7 +323,7 @@ export default function LearningPage() {
         return (
             <div className="learning-state">
                 <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />
-                <span>正在加载知识层级…</span>
+                <span>LoadingLevel of knowledge…</span>
             </div>
         );
     }
@@ -333,14 +333,14 @@ export default function LearningPage() {
             <div className="learning-state">
                 <div className="learning-state-card" role="alert">
                     <i className="fa-solid fa-triangle-exclamation" aria-hidden="true" />
-                    <h1>无法加载学习内容</h1>
+                    <h1>Unable to load learning content</h1>
                     <p>{error}</p>
                     <button
                         type="button"
                         className="learning-button is-primary"
                         onClick={() => setLoadAttempt((attempt) => attempt + 1)}
                     >
-                        重试
+                        Retry
                     </button>
                 </div>
             </div>
@@ -351,7 +351,7 @@ export default function LearningPage() {
         <div className="learning-page">
             <aside
                 className={`learning-tree-sidebar${sidebarCollapsed ? ' is-collapsed' : ''}`}
-                aria-label="学习内容层级"
+                aria-label="Learning content level"
             >
                 <div className="learning-tree-header">
                     <div className="learning-tree-brand">
@@ -361,15 +361,15 @@ export default function LearningPage() {
                         {!sidebarCollapsed && (
                             <span>
                                 <strong>Learning</strong>
-                                <small>{loadedArticleCount} 篇已加载文章</small>
+                                <small>{loadedArticleCount} Loaded article</small>
                             </span>
                         )}
                     </div>
                     <button
                         type="button"
                         className="learning-collapse-button"
-                        aria-label={sidebarCollapsed ? '展开层级侧栏' : '折叠层级侧栏'}
-                        title={sidebarCollapsed ? '展开层级侧栏' : '折叠层级侧栏'}
+                        aria-label={sidebarCollapsed ? 'Expand Layerbar' : 'Collapse Level Sidebar'}
+                        title={sidebarCollapsed ? 'Expand Layerbar' : 'Collapse Level Sidebar'}
                         onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
                     >
                         <i
@@ -379,7 +379,7 @@ export default function LearningPage() {
                     </button>
                 </div>
 
-                <nav className="learning-tree" aria-label="知识分类">
+                <nav className="learning-tree" aria-label="Classification of knowledge">
                     {rootNodes.map((category) => {
                         const expanded = expandedCategories.has(category.id);
                         const activeCategory = category.id === selectedCategoryId;
@@ -424,13 +424,13 @@ export default function LearningPage() {
                                 {expanded && !sidebarCollapsed && (
                                     <div className="learning-subcategories">
                                         {loadingParents.has(category.id) && (
-                                            <p className="learning-tree-empty" role="status">加载中…</p>
+                                            <p className="learning-tree-empty" role="status">Loading…</p>
                                         )}
                                         {categoryLoadError && (
                                             <p className="learning-tree-empty" role="alert">
                                                 {categoryLoadError}{' '}
                                                 <button type="button" onClick={() => void loadChildren(category.id, true)}>
-                                                    重试
+                                                    Retry
                                                 </button>
                                             </p>
                                         )}
@@ -452,7 +452,7 @@ export default function LearningPage() {
                                         {childrenByParent.has(category.id) &&
                                             categorySubcategories.length === 0 &&
                                             !categoryLoadError && (
-                                            <p className="learning-tree-empty">暂无子分类</p>
+                                            <p className="learning-tree-empty">No child classification for now</p>
                                         )}
                                     </div>
                                 )}
@@ -460,7 +460,7 @@ export default function LearningPage() {
                         );
                     })}
                     {rootNodes.length === 0 && (
-                        <p className="learning-tree-empty">暂时没有可展示的知识层级</p>
+                        <p className="learning-tree-empty">There is no demonstrated level of knowledge for the moment</p>
                     )}
                 </nav>
             </aside>
@@ -472,12 +472,12 @@ export default function LearningPage() {
                             <div>
                                 <span className="learning-eyebrow">KNOWLEDGE LIBRARY</span>
                                 <h1>{selectedSubcategory.name}</h1>
-                                <p>{selectedCategory?.name ?? '知识库'} · {topics.length} 个主题</p>
+                                <p>{selectedCategory?.name ?? 'Knowledge base'} · {topics.length} A theme.</p>
                             </div>
                         </header>
 
                         {topics.length > 0 && (
-                            <nav className="learning-topic-tabs" aria-label="主题">
+                            <nav className="learning-topic-tabs" aria-label="Theme">
                                 {topics.map((topic) => {
                                     const active = topic.id === selectedTopicId;
                                     return (
@@ -502,7 +502,7 @@ export default function LearningPage() {
                                     <div className="learning-article-actions">
                                         <button type="button" className="learning-text-button" onClick={closeArticle}>
                                             <i className="fa-solid fa-arrow-left" aria-hidden="true" />
-                                            返回文章列表
+                                            BackArticle List
                                         </button>
                                         {editing ? (
                                             <div className="learning-action-group">
@@ -517,7 +517,7 @@ export default function LearningPage() {
                                                         setSaveError('');
                                                     }}
                                                 >
-                                                    取消
+                                                    Cancel
                                                 </button>
                                                 <button
                                                     type="button"
@@ -525,7 +525,7 @@ export default function LearningPage() {
                                                     disabled={saving || !titleDraft.trim()}
                                                     onClick={() => void saveArticle()}
                                                 >
-                                                    {saving ? '保存中…' : '保存'}
+                                                    {saving ? 'SaveMedium…' : 'Save'}
                                                 </button>
                                             </div>
                                         ) : (
@@ -535,7 +535,7 @@ export default function LearningPage() {
                                                 onClick={() => setEditing(true)}
                                             >
                                                 <i className="fa-solid fa-pen" aria-hidden="true" />
-                                                编辑文章
+                                                EditArticles
                                             </button>
                                         )}
                                     </div>
@@ -543,7 +543,7 @@ export default function LearningPage() {
                                     {editing ? (
                                         <div className="learning-editor">
                                             <label>
-                                                文章标题
+                                                Article Title
                                                 <input
                                                     value={titleDraft}
                                                     maxLength={200}
@@ -551,7 +551,7 @@ export default function LearningPage() {
                                                 />
                                             </label>
                                             <label>
-                                                文章内容
+                                                Articles
                                                 <textarea
                                                     rows={18}
                                                     value={contentDraft}
@@ -566,10 +566,10 @@ export default function LearningPage() {
                                                 <h2>{selectedArticle.title}</h2>
                                                 <small>
                                                     <i className="fa-regular fa-file-lines" aria-hidden="true" />
-                                                    知识库文章
+                                                    Knowledge-base articles
                                                 </small>
                                             </header>
-                                            <ArticleBody content={selectedArticle.content || '这篇文章还没有内容。'} />
+                                            <ArticleBody content={selectedArticle.content || 'This article is not yet available.。'} />
                                         </>
                                     )}
                                     {saveError && (
@@ -581,7 +581,7 @@ export default function LearningPage() {
                             ) : selectedTopic && loadingParents.has(selectedTopic.id) ? (
                                 <div className="learning-state" role="status">
                                     <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />
-                                    <span>正在加载文章…</span>
+                                    <span>LoadingArticles…</span>
                                 </div>
                             ) : selectedTopic && parentLoadErrors.has(selectedTopic.id) ? (
                                 <div className="learning-empty" role="alert">
@@ -591,7 +591,7 @@ export default function LearningPage() {
                                         className="learning-button is-secondary"
                                         onClick={() => void loadChildren(selectedTopic.id, true)}
                                     >
-                                        重试
+                                        Retry
                                     </button>
                                 </div>
                             ) : selectedTopic && childrenByParent.has(selectedTopic.id) ? (
@@ -616,7 +616,7 @@ export default function LearningPage() {
                                                     <strong>{article.name}</strong>
                                                 </span>
                                                 <span className="learning-card-excerpt">
-                                                    {article.content || '暂无文章摘要'}
+                                                    {article.content || 'No summary article available'}
                                                 </span>
                                                 {article.tag && <span className="learning-card-tag">{article.tag}</span>}
                                             </button>
@@ -624,25 +624,25 @@ export default function LearningPage() {
                                         {articles.length === 0 && (
                                             <div className="learning-empty">
                                                 <i className="fa-regular fa-folder-open" aria-hidden="true" />
-                                                <p>这个主题下还没有文章</p>
+                                                <p>There is no article on this subject.</p>
                                             </div>
                                         )}
                                     </div>
                                     <div className="learning-topic-summary">
                                         <span>
                                             <i className="fa-regular fa-file-lines" aria-hidden="true" />
-                                            {articles.length} 篇文章
+                                            {articles.length} Articles
                                         </span>
                                         <span>
                                             <i className="fa-regular fa-bookmark" aria-hidden="true" />
-                                            {topics.length} 个主题
+                                            {topics.length} A theme.
                                         </span>
                                     </div>
                                 </>
                             ) : loadingParents.has(selectedSubcategory.id) ? (
                                 <div className="learning-state" role="status">
                                     <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />
-                                    <span>正在加载主题…</span>
+                                    <span>LoadingTheme…</span>
                                 </div>
                             ) : parentLoadErrors.has(selectedSubcategory.id) ? (
                                 <div className="learning-empty" role="alert">
@@ -652,18 +652,18 @@ export default function LearningPage() {
                                         className="learning-button is-secondary"
                                         onClick={() => void selectSubcategory(selectedCategory?.id ?? '', selectedSubcategory.id, true)}
                                     >
-                                        重试
+                                        Retry
                                     </button>
                                 </div>
                             ) : childrenByParent.has(selectedSubcategory.id) && topics.length === 0 ? (
                                 <div className="learning-empty">
                                     <i className="fa-solid fa-book-open" aria-hidden="true" />
-                                    <p>这个分类下还没有主题</p>
+                                    <p>There is no subject in this category.</p>
                                 </div>
                             ) : (
                                 <div className="learning-empty">
                                     <i className="fa-solid fa-book-open" aria-hidden="true" />
-                                    <p>选择一个主题查看文章</p>
+                                    <p>Select a theme to view articles</p>
                                 </div>
                             )}
                         </div>
@@ -671,7 +671,7 @@ export default function LearningPage() {
                 ) : (
                     <div className="learning-empty">
                         <i className="fa-solid fa-folder-tree" aria-hidden="true" />
-                        <p>从左侧选择一个知识分类</p>
+                        <p>Select a knowledge classification from the left</p>
                     </div>
                 )}
             </main>

@@ -37,21 +37,21 @@ describe('run event reducer', () => {
     expect(state.timeline.at(-1)).toMatchObject({
       error: {
         code: 'WEB_SEARCH_UNAVAILABLE',
-        message: '网络搜索请求失败，未能获取本次搜索结果',
+        message: 'The web search request failed, so no results were retrieved.',
         retryable: false,
       },
     });
     state = applyRunEvent(
       state,
       event(3, 'message.completed', {
-        content: '基于已有来源回答，并说明搜索失败。',
+        content: 'Based on ExistingSourcesAnswer the question and specify the search.Failed。',
         status: 'completed',
       })
     );
     expect(state.status).toBe('running');
     state = applyRunEvent(state, event(4, 'run.completed', { status: 'succeeded' }));
     expect(state.status).toBe('completed');
-    expect(state.messageText).toBe('基于已有来源回答，并说明搜索失败。');
+    expect(state.messageText).toBe('Based on ExistingSourcesAnswer the question and specify the search.Failed。');
     expect(
       state.timeline.find((item) => item.toolCallId === 'search-failed')?.error?.retryable
     ).toBe(false);
@@ -118,7 +118,7 @@ describe('run event reducer', () => {
       event(1, 'run.cancelled', {
         error: {
           code: 'RUN_CANCELLED',
-          message: '运行已由用户取消。',
+          message: 'Run by UserCancel。',
           retryable: false,
         },
       })
@@ -160,7 +160,7 @@ describe('run event reducer', () => {
     state = applyRunEvent(state, event(1, 'run.started'));
     state = applyRunEvent(state, event(2, 'run.waiting_input'));
 
-    expect(state.timeline[0]).toMatchObject({ title: '开始执行', status: 'completed' });
+    expect(state.timeline[0]).toMatchObject({ title: 'Started', status: 'completed' });
   });
 
   it('projects same-Run HITL pause and resume state', () => {
@@ -171,8 +171,8 @@ describe('run event reducer', () => {
       event(2, 'hitl.required', {
         hitl_token: 'hitl_1',
         checkpoint_id: 'checkpoint_1',
-        prompt: '请补充角色名',
-        options: ['丹瑾', '丹恒'],
+        prompt: 'Please add a name.',
+        options: ['Dan Zheng.', 'Tanchun!'],
         route: 'clarify',
       })
     );
@@ -181,17 +181,17 @@ describe('run event reducer', () => {
     expect(state.pendingHitl).toEqual({
       hitlToken: 'hitl_1',
       checkpointId: 'checkpoint_1',
-      prompt: '请补充角色名',
-      options: ['丹瑾', '丹恒'],
+      prompt: 'Please add a name.',
+      options: ['Dan Zheng.', 'Tanchun!'],
       route: 'clarify',
       retrievalStatus: null,
       originalQuestion: null,
     });
 
-    state = applyRunEvent(state, event(3, 'hitl.resumed', { answer: '丹瑾' }));
+    state = applyRunEvent(state, event(3, 'hitl.resumed', { answer: 'Dan Zheng.' }));
     expect(state.status).toBe('running');
     expect(state.pendingHitl).toBeNull();
-    expect(state.lastResumeAnswer).toBe('丹瑾');
+    expect(state.lastResumeAnswer).toBe('Dan Zheng.');
   });
 
   it('adds active execution intervals across HITL without counting human wait time', () => {
@@ -214,11 +214,11 @@ describe('run event reducer', () => {
 
     state = applyRunEvent(
       state,
-      event(4, 'hitl.required', { prompt: '请补充角色名' }, { timestamp: '2026-07-14T00:00:21Z' })
+      event(4, 'hitl.required', { prompt: 'Please add a name.' }, { timestamp: '2026-07-14T00:00:21Z' })
     );
     state = applyRunEvent(
       state,
-      event(5, 'hitl.resumed', { answer: '丹瑾' }, { timestamp: '2026-07-14T00:00:51Z' })
+      event(5, 'hitl.resumed', { answer: 'Dan Zheng.' }, { timestamp: '2026-07-14T00:00:51Z' })
     );
     state = applyRunEvent(
       state,
@@ -239,7 +239,7 @@ describe('run event reducer', () => {
       state,
       event(1, 'tool.progress', {
         tool_name: 'search_knowledge_base',
-        step: { label: '检索中' },
+        step: { label: 'RetrievalMedium' },
       })
     );
     state = applyRunEvent(
@@ -254,12 +254,12 @@ describe('run event reducer', () => {
       state,
       event(3, 'warning.created', {
         code: 'CANCEL_REQUESTED',
-        message: '用户已请求停止运行',
+        message: 'User requested to stop running',
       })
     );
 
     expect(state.toolProgress).toEqual([
-      { toolName: 'search_knowledge_base', step: { label: '检索中' } },
+      { toolName: 'search_knowledge_base', step: { label: 'RetrievalMedium' } },
     ]);
     expect(state.toolFailures[0]).toMatchObject({
       toolName: 'rerank',
@@ -283,10 +283,10 @@ describe('run event reducer', () => {
 
     expect(state.warnings[0]).toMatchObject({
       code: 'PROVIDER_AUTHENTICATION_FAILED',
-      message: '相关性排序服务暂时不可用，已使用原始排序',
+      message: 'The reranking service is unavailable; original ranking was used.',
     });
     expect(state.timeline[0]).toMatchObject({
-      title: '相关性排序已降级',
+      title: 'Relevance Sorted down',
       status: 'warning',
     });
   });
@@ -305,11 +305,11 @@ describe('run event reducer', () => {
 
     expect(state.warnings[0]).toMatchObject({
       code: 'CONTEXT_TRIMMED',
-      message: '已自动整理较早上下文以继续运行',
+      message: 'Earlier context was summarized automatically so the run could continue.',
       retryable: false,
     });
     expect(state.timeline[0]).toMatchObject({
-      title: '上下文已整理',
+      title: 'Context collated',
       status: 'warning',
     });
   });
@@ -367,7 +367,7 @@ describe('run event reducer', () => {
     ]);
     expect(state.timeline.at(-1)).toMatchObject({
       kind: 'artifact',
-      title: '生成 Artifact：result.json',
+      title: 'Generate Artifact：result.json',
     });
   });
 
@@ -392,7 +392,7 @@ describe('run event reducer', () => {
     );
     expect(state.error).toMatchObject({
       code: 'MODEL_RATE_LIMITED',
-      message: '上游模型服务当前繁忙，请稍后重试',
+      message: 'The model provider is busy. Please try again later.',
       retryable: true,
       retryAfterSeconds: 3,
     });

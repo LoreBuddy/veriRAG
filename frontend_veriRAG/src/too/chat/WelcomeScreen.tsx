@@ -8,29 +8,29 @@ export default function WelcomeScreen() {
         status === 'error'
             ? error
             : reason === 'permission_required'
-              ? '当前账号权限不足'
+              ? 'Your account does not have permission'
               : reason === 'not_configured'
-                ? '请管理员在 Skill / Tool 管理中启用'
+                ? 'Ask an administrator to enable it in Skill / Tool management'
                 : undefined;
 
     const webResearchHint =
         status === 'loading'
-            ? '正在检查可用性…'
+            ? 'Checking availability...'
             : skill?.available
-              ? '查询公开来源'
+              ? 'Search public sources'
               : reason === 'permission_required'
-                ? '当前账号权限不足'
-                : '需管理员启用网络研究';
+                ? 'Your account does not have permission'
+                : 'An administrator must enable Web Research';
 
     return (
         <section className="welcome-screen">
             <img src={superMewMascot} className="welcome-avatar" alt="" />
             <span className="welcome-eyebrow">
-                <i className="fa-solid fa-sparkles" /> 喵喵已准备好
+                <i className="fa-solid fa-sparkles" /> SuperMew is ready
             </span>
-            <h2>你好，我是喵喵。</h2>
-            <p>我会检索Knowledge Base、展示处理过程，并把关键结论链接回原始证据。</p>
-            <div className="welcome-mode-grid" aria-label="快速选择能力">
+            <h2>Hi, I am SuperMew.</h2>
+            <p>I’ll search your Knowledge Base, show the process, and link key conclusions to the original evidence.</p>
+            <div className="welcome-mode-grid" aria-label="Choose a mode">
                 <button
                     type="button"
                     className={selected ? '' : 'active'}
@@ -41,7 +41,7 @@ export default function WelcomeScreen() {
                         <i className="fa-regular fa-message" />
                     </span>
                     <strong>Smart Chat</strong>
-                    <small>自动选择工具</small>
+                    <small>AutoSelect Tool</small>
                 </button>
 
                 <button type="button">
@@ -49,7 +49,7 @@ export default function WelcomeScreen() {
                         <i className="fa-solid fa-book-open" />
                     </span>
                     <strong>Knowledge Base</strong>
-                    <small>检索私有知识</small>
+                    <small>Search private knowledge</small>
                 </button>
                 
                 <button
@@ -63,7 +63,7 @@ export default function WelcomeScreen() {
                     <span>
                         <i className="fa-solid fa-globe" />
                     </span>
-                    <strong>网络研究</strong>
+                    <strong>Web Research</strong>
                     <small>{webResearchHint}</small>
                 </button>
                 
@@ -71,16 +71,16 @@ export default function WelcomeScreen() {
                     <span>
                         <i className="fa-solid fa-database" />
                     </span>
-                    <strong>SQL 助手</strong>
-                    <small>只读分析数据</small>
+                    <strong>SQL Assistant</strong>
+                    <small>Analyze data in read-only mode</small>
                 </button>
                 
                 <button type="button">
                     <span>
                         <i className="fa-solid fa-terminal" />
                     </span>
-                    <strong>代码沙盒</strong>
-                    <small>隔离执行代码</small>
+                    <strong>Code Sandbox</strong>
+                    <small>Run code in an isolated environment</small>
                 </button>
             </div>
             {status === 'error' && (

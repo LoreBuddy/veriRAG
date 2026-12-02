@@ -4,21 +4,21 @@ import { createSkillMessage } from './skillMessage';
 describe('createSkillMessage', () => {
     it('adds the selected skill activation and trims the prompt', () => {
         expect(
-            createSkillMessage('  查找私有文档  ', {
+            createSkillMessage('  FindPrivateDocument  ', {
                 name: 'knowledge-base',
                 activation: '/knowledge-base',
                 available: true,
             })
-        ).toBe('/knowledge-base\n查找私有文档');
+        ).toBe('/knowledge-base\nFindPrivateDocument');
     });
 
     it('falls back to a plain prompt when the skill is unavailable', () => {
         expect(
-            createSkillMessage(' 查找私有文档 ', {
+            createSkillMessage(' FindPrivateDocument ', {
                 name: 'knowledge-base',
                 activation: '/knowledge-base',
                 available: false,
             })
-        ).toBe('查找私有文档');
+        ).toBe('FindPrivateDocument');
     });
 });

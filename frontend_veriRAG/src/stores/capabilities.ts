@@ -192,7 +192,7 @@ export const useCapabilityStore = defineStore('capabilities', {
     openApproval() {
       const draft = this.pendingApprovalDraft;
       if (!draft || !draft.toolNames.length || draft.confirmed) {
-        throw capabilityError('POLICY_DENIED', '当前没有待确认的工具审批。');
+        throw capabilityError('POLICY_DENIED', 'No tool to be validated at present。');
       }
       this.approvalOpen = true;
       this.centerOpen = false;
@@ -223,18 +223,18 @@ export const useCapabilityStore = defineStore('capabilities', {
       const normalizedName = skillName?.trim() || null;
       if (normalizedName) {
         if (!this.catalog) {
-          throw capabilityError('CONFLICT', '能力目录尚未加载，请刷新后重试。', true);
+          throw capabilityError('CONFLICT', 'Capability directory not loaded, pleaseRefreshBackRetry。', true);
         }
         const skill = this.catalog.skills.find((item) => item.name === normalizedName);
         if (!skill) {
-          throw capabilityError('NOT_FOUND', '所选能力不存在或已被移除。');
+          throw capabilityError('NOT_FOUND', 'The selected capacity does not exist or has been removed。');
         }
         if (!skill.available) {
           const code =
             skill.availability_reason === 'permission_required'
               ? 'PERMISSION_DENIED'
               : 'TOOL_UNAVAILABLE';
-          throw capabilityError(code, '所选能力当前不可用，不能启动 Run。');
+          throw capabilityError(code, 'The selected capabilities are not currently available, they cannot be started Run。');
         }
       }
 
@@ -278,7 +278,7 @@ export const useCapabilityStore = defineStore('capabilities', {
 
     setSandboxLanguage(language: SandboxLanguage) {
       if (language !== 'python' && language !== 'sh') {
-        throw capabilityError('INVALID_REQUEST', 'Sandbox 只支持 python 或 sh。');
+        throw capabilityError('INVALID_REQUEST', 'Sandbox Support only python or sh。');
       }
       this.sandboxLanguage = language;
     },
@@ -295,7 +295,7 @@ export const useCapabilityStore = defineStore('capabilities', {
         draft.toolNames.length !== selected.approval_tools.length ||
         !selected.approval_tools.every((name) => draft.toolNames.includes(name))
       ) {
-        throw capabilityError('POLICY_DENIED', '当前没有可确认的工具审批。');
+        throw capabilityError('POLICY_DENIED', 'Currently no identifiable tool approvals。');
       }
       this.pendingApprovalDraft = { ...draft, confirmed: true };
       this.approvalOpen = false;
@@ -311,7 +311,7 @@ export const useCapabilityStore = defineStore('capabilities', {
     composeExecutionMessage(userText: string): CapabilityExecutionMessage {
       const source = userText.trim();
       if (!source) {
-        throw capabilityError('INVALID_REQUEST', '请输入要执行的内容。');
+        throw capabilityError('INVALID_REQUEST', 'Please enter the contents to execute。');
       }
       if (!this.selectedSkillName) {
         return { message: source, approvedTools: [] };
@@ -319,19 +319,19 @@ export const useCapabilityStore = defineStore('capabilities', {
 
       const selected = this.selectedSkill;
       if (!selected || !selected.available || this.selectedModeUnavailableReason) {
-        throw capabilityError('PERMISSION_DENIED', '所选能力当前不可用，不能启动 Run。');
+        throw capabilityError('PERMISSION_DENIED', 'The selected capabilities are not currently available, they cannot be started Run。');
       }
       if (
         selected.approval_tools.length &&
         (!this.pendingApprovalDraft?.confirmed ||
           this.pendingApprovalDraft.skillName !== selected.name)
       ) {
-        throw capabilityError('PERMISSION_DENIED', '该能力需要先确认高风险工具审批。');
+        throw capabilityError('PERMISSION_DENIED', 'This capability requires first-hand confirmation of approval of high-risk tools。');
       }
 
       const message =
         selected.name === 'sandbox'
-          ? `/sandbox\n请调用 sandbox_execute，并严格使用以下 JSON 参数执行隔离代码：\n${JSON.stringify(
+          ? `/sandbox\nPlease call sandbox_execute，and strictly use the following: JSON Parameters perform quarantine code：\n${JSON.stringify(
               { language: this.sandboxLanguage, source },
               null,
               2

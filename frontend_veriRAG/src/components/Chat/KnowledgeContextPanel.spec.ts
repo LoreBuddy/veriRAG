@@ -30,8 +30,8 @@ describe('KnowledgeContextPanel', () => {
         runActiveDurationMs: 35_000,
         runActiveStartedAt: null,
         ragSteps: [
-          { label: '首次检索完成', elapsed_ms: 19_700 },
-          { label: 'HITL 恢复检索完成', elapsed_ms: 4_700 },
+          { label: 'First timeRetrievalCompleted', elapsed_ms: 19_700 },
+          { label: 'HITL RestoreRetrievalCompleted', elapsed_ms: 4_700 },
         ],
       },
     ];

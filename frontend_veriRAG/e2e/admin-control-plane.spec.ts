@@ -75,9 +75,9 @@ async function mockAdminShell(page: Page) {
 
 async function login(page: Page) {
   await page.goto('/');
-  await page.getByLabel('邮箱').fill('admin-tester@example.test');
-  await page.getByLabel('密码').fill('safe-password');
-  await page.getByRole('button', { name: '进入工作台' }).click();
+  await page.getByLabel('Email').fill('admin-tester@example.test');
+  await page.getByLabel('Password').fill('safe-password');
+  await page.getByRole('button', { name: 'Open workspace' }).click();
   await expect(page.getByRole('button', { name: 'LLM Models' })).toBeVisible();
 }
 
@@ -131,16 +131,16 @@ test('creates a Secret-free Model Profile and assigns it to the Evaluator role',
   await page.getByRole('button', { name: 'LLM Models' }).click();
 
   await expect(page.getByRole('heading', { name: 'LLM Models' })).toBeVisible();
-  await expect(page.getByText('服务端已配置')).toBeVisible();
-  await expect(page.getByText(/仅从 ARK_API_KEY 读取/)).toBeVisible();
+  await expect(page.getByText('Configured on the server')).toBeVisible();
+  await expect(page.getByText(/Read only from ARK_API_KEY/)).toBeVisible();
   await expect(page.getByLabel(/api key/i)).toHaveCount(0);
 
-  await page.getByRole('button', { name: '新建 Model Profile' }).click();
-  const dialog = page.getByRole('dialog', { name: '新建 Model Profile' });
-  await dialog.getByLabel('显示名称').fill('Evaluator Profile v2');
-  await dialog.getByLabel('模型标识').fill('evaluator-model-v2');
+  await page.getByRole('button', { name: 'New model profile' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New model profile' });
+  await dialog.getByLabel('Display name').fill('Evaluator Profile v2');
+  await dialog.getByLabel('Model ID').fill('evaluator-model-v2');
   await dialog.getByLabel('Base URL').fill('https://eval.example.test/v1');
-  await dialog.getByRole('button', { name: '创建 Profile' }).click();
+  await dialog.getByRole('button', { name: 'Create profile' }).click();
 
   await expect(page.getByText('Evaluator Profile v2', { exact: true })).toBeVisible();
   expect(createdRequest).toMatchObject({
@@ -153,9 +153,9 @@ test('creates a Secret-free Model Profile and assigns it to the Evaluator role',
     Object.keys(createdRequest || {}).some((key) => key.toLocaleLowerCase().includes('key'))
   ).toBe(false);
 
-  await page.getByLabel('Evaluator 模型').selectOption(`model_${'e'.repeat(32)}`);
+  await page.getByLabel('Evaluator model').selectOption(`model_${'e'.repeat(32)}`);
 
-  await expect(page.getByText(/已更新 evaluator 模型/)).toBeVisible();
+  await expect(page.getByText(/Evaluator model updated/)).toBeVisible();
   expect(assignmentRequest).toEqual({ profile_id: `model_${'e'.repeat(32)}` });
 });
 
@@ -177,7 +177,7 @@ test('imports a Dataset, runs automated evaluation, and inspects Report plus Cas
           id: 'no-knowledge-001',
           tags: ['smoke', 'routing'],
           critical: true,
-          question: 'Knowledge Base没有覆盖的问题应该如何回答？',
+          question: 'Knowledge BaseHow should questions not covered be answered?？',
           expected: {
             complexity: 'simple',
             route: 'no_knowledge',
@@ -288,7 +288,7 @@ test('imports a Dataset, runs automated evaluation, and inspects Report plus Cas
           actual: 0.96,
           baseline: null,
           threshold: 0.8,
-          detail: 'answer_correctness 达到发布门禁',
+          detail: 'answer_correctness Passing doorbar reached',
         },
       ],
       passed: true,
@@ -301,9 +301,9 @@ test('imports a Dataset, runs automated evaluation, and inspects Report plus Cas
     case_id: 'no-knowledge-001',
     position: 0,
     status: 'completed',
-    question: 'Knowledge Base没有覆盖的问题应该如何回答？',
-    generated_answer: '当前Knowledge Base没有足够证据回答这个问题。',
-    judge_reason: '答案正确说明证据不足，且没有生成无支持事实。',
+    question: 'Knowledge BaseHow should questions not covered be answered?？',
+    generated_answer: 'CurrentKnowledge BaseNot enough.EvidenceAnswer that question.。',
+    judge_reason: 'The answer is correct.EvidenceInadequate and unsupported facts not generated。',
     observation: {
       case_id: 'no-knowledge-001',
       complexity: 'simple',
@@ -396,12 +396,12 @@ test('imports a Dataset, runs automated evaluation, and inspects Report plus Cas
   await page.getByRole('button', { name: 'Evaluation' }).click();
 
   await expect(page.getByRole('heading', { name: 'Evaluation' })).toBeVisible();
-  await expect(page.getByText('四角色模型快照可创建')).toBeVisible();
-  await page.getByRole('button', { name: '导入 Dataset' }).click();
-  const importDialog = page.getByRole('dialog', { name: '导入 Evaluation Dataset' });
-  await importDialog.getByRole('button', { name: '填入示例' }).click();
+  await expect(page.getByText('Four role model snapshot.Create')).toBeVisible();
+  await page.getByRole('button', { name: 'Import dataset' }).click();
+  const importDialog = page.getByRole('dialog', { name: 'Import evaluation dataset' });
+  await importDialog.getByRole('button', { name: 'Fill in example' }).click();
   await expect(importDialog.getByText('rag_quality_eval_v1', { exact: true })).toBeVisible();
-  await importDialog.getByRole('button', { name: '导入 Dataset' }).click();
+  await importDialog.getByRole('button', { name: 'Import dataset' }).click();
 
   expect(datasetCreateRequest).toMatchObject({
     dataset: { schema_version: 1, name: 'rag_quality_eval_v1' },
@@ -409,20 +409,20 @@ test('imports a Dataset, runs automated evaluation, and inspects Report plus Cas
   await expect(page.getByLabel('Evaluation Dataset', { exact: true })).toHaveValue(
     datasetRecord.id
   );
-  await page.getByRole('button', { name: '启动 Evaluation Job' }).click();
+  await page.getByRole('button', { name: 'Start evaluation job' }).click();
 
   expect(jobCreateRequest).toEqual({ dataset_id: datasetRecord.id, baseline_job_id: null });
-  await expect(page.getByText('评估通过')).toBeVisible({ timeout: 8_000 });
+  await expect(page.getByText('Evaluation passed')).toBeVisible({ timeout: 8_000 });
   const metricGrid = page.locator('.metric-grid');
   await expect(metricGrid.getByText('Answer correctness', { exact: true })).toBeVisible();
   await expect(metricGrid.getByText('96%', { exact: true })).toBeVisible();
-  await expect(page.getByText('answer_correctness 达到发布门禁')).toBeVisible();
+  await expect(page.getByText('answer_correctness Passing doorbar reached')).toBeVisible();
 
   await page.getByRole('tab', { name: /Cases/ }).click();
   await expect(page.getByText('no-knowledge-001')).toBeVisible();
-  await page.getByRole('button', { name: '展开 no-knowledge-001' }).click();
-  await expect(page.getByText('当前Knowledge Base没有足够证据回答这个问题。')).toBeVisible();
-  await expect(page.getByText('答案正确说明证据不足，且没有生成无支持事实。')).toBeVisible();
+  await page.getByRole('button', { name: 'Expand no-knowledge-001' }).click();
+  await expect(page.getByText('CurrentKnowledge BaseNot enough.EvidenceAnswer that question.。')).toBeVisible();
+  await expect(page.getByText('The answer is correct.EvidenceInadequate and unsupported facts not generated。')).toBeVisible();
   await expect(page.getByText('document-public-identity')).toBeVisible();
   await expect(page.getByText('chunk-public-identity')).toBeVisible();
 });

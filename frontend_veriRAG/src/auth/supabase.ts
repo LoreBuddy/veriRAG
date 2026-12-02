@@ -8,7 +8,7 @@ export function getSupabaseClient(): SupabaseClient {
   const url = import.meta.env.VITE_SUPABASE_URL?.trim();
   const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
   if (!url || !publishableKey) {
-    throw new Error('Supabase 尚未配置，请联系管理员');
+    throw new Error('Supabase is not configured. Please contact an administrator.');
   }
 
   client = createClient(url, publishableKey, {

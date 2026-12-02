@@ -58,13 +58,13 @@ export function splitList(value: string): string[] {
 
 function requiredText(value: string, label: string): string {
   const normalized = value.trim();
-  if (!normalized) throw new Error(`${label}不能为空`);
+  if (!normalized) throw new Error(`${label}It cannot be empty`);
   return normalized;
 }
 
 function boundedNumber(value: number, label: string, minimum: number, maximum: number): number {
   if (!Number.isFinite(value) || value < minimum || value > maximum) {
-    throw new Error(`${label}必须在 ${minimum} 到 ${maximum} 之间`);
+    throw new Error(`${label}It must be. ${minimum} Present. ${maximum} Between`);
   }
   return value;
 }
@@ -74,10 +74,10 @@ function parseJsonRecord(value: string, label: string): Record<string, unknown> 
   try {
     parsed = JSON.parse(value);
   } catch {
-    throw new Error(`${label}必须是合法 JSON`);
+    throw new Error(`${label}It has to be legal. JSON`);
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error(`${label}必须是 JSON 对象`);
+    throw new Error(`${label}It must be. JSON Object`);
   }
   return parsed as Record<string, unknown>;
 }
@@ -86,7 +86,7 @@ function parseStringRecord(value: string, label: string): Record<string, string>
   const parsed = parseJsonRecord(value, label);
   for (const [name, item] of Object.entries(parsed)) {
     if (!name.trim() || typeof item !== 'string') {
-      throw new Error(`${label}的键和值都必须是字符串`);
+      throw new Error(`${label}Keys and values must be string`);
     }
   }
   return parsed as Record<string, string>;
@@ -94,8 +94,8 @@ function parseStringRecord(value: string, label: string): Record<string, string>
 
 export function buildManagedSkillPayload(draft: SkillFormDraft): ManagedSkillPayload {
   return {
-    description: requiredText(draft.description, 'Skill 描述'),
-    instructions: requiredText(draft.instructions, 'Skill 指令'),
+    description: requiredText(draft.description, 'Skill Description'),
+    instructions: requiredText(draft.instructions, 'Skill Command'),
     allowed_tools: [...new Set(draft.allowedTools.map((item) => item.trim()).filter(Boolean))],
     required_roles: splitList(draft.requiredRoles),
     required_secrets: splitList(draft.requiredSecrets),
@@ -106,31 +106,31 @@ export function buildManagedSkillPayload(draft: SkillFormDraft): ManagedSkillPay
 export function buildManagedHttpToolPayload(draft: HttpToolFormDraft): ManagedHttpToolPayload {
   const endpoint = requiredText(draft.endpoint, 'Endpoint');
   if (!endpoint.toLocaleLowerCase().startsWith('https://')) {
-    throw new Error('Endpoint 必须使用 HTTPS');
+    throw new Error('Endpoint Must use HTTPS');
   }
   return {
-    description: requiredText(draft.description, 'Tool 描述'),
-    group: requiredText(draft.group, 'Tool 分组'),
+    description: requiredText(draft.description, 'Tool Description'),
+    group: requiredText(draft.group, 'Tool Group'),
     endpoint,
     method: draft.method,
     input_schema: parseJsonRecord(draft.inputSchema, 'Input Schema'),
-    static_headers: parseStringRecord(draft.staticHeaders, '静态 Headers'),
+    static_headers: parseStringRecord(draft.staticHeaders, 'Static Headers'),
     secret_headers: parseStringRecord(draft.secretHeaders, 'Secret Headers'),
     required_roles: splitList(draft.requiredRoles),
     requires_approval: draft.requiresApproval,
     idempotent: draft.idempotent,
-    timeout_seconds: boundedNumber(draft.timeoutSeconds, '超时时间', 0.001, 120),
+    timeout_seconds: boundedNumber(draft.timeoutSeconds, 'Timeout', 0.001, 120),
     max_response_bytes: Math.trunc(
-      boundedNumber(draft.maxResponseBytes, '响应上限', 1024, 8_388_608)
+      boundedNumber(draft.maxResponseBytes, 'Response ceiling', 1024, 8_388_608)
     ),
     enabled: draft.enabled,
   };
 }
 
 export function buildSqlAssistantPayload(draft: SqlAssistantFormDraft): SqlAssistantConfigPayload {
-  const dsnSecretName = requiredText(draft.dsnSecretName, 'DSN Secret 名称');
+  const dsnSecretName = requiredText(draft.dsnSecretName, 'DSN Secret Name');
   if (!/^[A-Z][A-Z0-9_]{0,127}$/.test(dsnSecretName)) {
-    throw new Error('DSN Secret 名称必须使用大写字母、数字和下划线');
+    throw new Error('DSN Secret Names must be capital letters, numbers and underlined');
   }
   return {
     enabled: draft.enabled,
@@ -141,22 +141,22 @@ export function buildSqlAssistantPayload(draft: SqlAssistantFormDraft): SqlAssis
     sensitive_columns: splitList(draft.sensitiveColumns),
     statement_timeout_seconds: boundedNumber(
       draft.statementTimeoutSeconds,
-      'SQL 超时时间',
+      'SQL Timeout',
       0.001,
       120
     ),
-    max_rows: Math.trunc(boundedNumber(draft.maxRows, '最大行数', 1, 10_000)),
-    max_result_bytes: Math.trunc(boundedNumber(draft.maxResultBytes, '结果大小', 1024, 16_777_216)),
-    max_estimated_cost: boundedNumber(draft.maxEstimatedCost, '最大估算成本', 0.001, 1_000_000_000),
+    max_rows: Math.trunc(boundedNumber(draft.maxRows, 'Maximum number of rows', 1, 10_000)),
+    max_result_bytes: Math.trunc(boundedNumber(draft.maxResultBytes, 'Result Size', 1024, 16_777_216)),
+    max_estimated_cost: boundedNumber(draft.maxEstimatedCost, 'Maximum estimated cost', 0.001, 1_000_000_000),
     max_estimated_rows: Math.trunc(
-      boundedNumber(draft.maxEstimatedRows, '最大估算行数', 1, 1_000_000_000)
+      boundedNumber(draft.maxEstimatedRows, 'Maximum estimated rows', 1, 1_000_000_000)
     ),
     max_estimated_bytes: Math.trunc(
-      boundedNumber(draft.maxEstimatedBytes, '最大估算字节', 1024, 1_073_741_824)
+      boundedNumber(draft.maxEstimatedBytes, 'Maximum estimated bytes', 1024, 1_073_741_824)
     ),
     catalog_cache_ttl_seconds: boundedNumber(
       draft.catalogCacheTtlSeconds,
-      'Catalog 缓存时间',
+      'Catalog Cache Time',
       1,
       3600
     ),

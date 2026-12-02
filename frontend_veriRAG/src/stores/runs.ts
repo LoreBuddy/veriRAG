@@ -256,7 +256,7 @@ export const useRunsStore = defineStore('runs', {
                 status: 'cancelled',
                 rag_trace: current.ragTrace ?? {},
             });
-            emit('run.cancelled', { code: 'RUN_CANCELLED', message: '运行已由用户取消。' });
+            emit('run.cancelled', { code: 'RUN_CANCELLED', message: 'Run by UserCancel。' });
         },
 
         async create(command: CreateRunCommand): Promise<{

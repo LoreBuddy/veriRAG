@@ -6,23 +6,23 @@
         <span class="tdot"></span>
         <span class="tdot"></span>
       </div>
-      <span v-if="!msg.ragSteps || !msg.ragSteps.length" class="thinking-text">正在思考中...</span>
+      <span v-if="!msg.ragSteps || !msg.ragSteps.length" class="thinking-text">I am thinking....</span>
       <span v-else class="thinking-text">{{ msg.ragSteps[msg.ragSteps.length - 1].label }}</span>
-      <span class="thinking-elapsed">已等待 {{ elapsedSeconds }} 秒</span>
+      <span class="thinking-elapsed">Waited {{ elapsedSeconds }} sec</span>
     </div>
 
     <div v-if="waitingHint" class="thinking-hint">{{ waitingHint }}</div>
 
     <div v-if="msg.ragSteps && msg.ragSteps.length" class="thinking-trace-lines">
       <template v-for="(grp, gIdx) in msg._groupedSteps" :key="grp.group || `main-${gIdx}`">
-        <!-- 子 Agent 分组：带标题可折叠 -->
+        <!-- Son Agent Grouping: Collapse with title -->
         <div v-if="grp.group" class="step-group">
           <div class="step-group-header" @click="toggleGroup(gIdx)">
             <span class="step-group-arrow" :class="{ collapsed: grp.collapsed }">▶</span>
             <span class="step-group-label"
-              ><i class="fa-solid fa-code-branch"></i> 子问题：{{ grp.label }}</span
+              ><i class="fa-solid fa-code-branch"></i> Sub-issue：{{ grp.label }}</span
             >
-            <span class="step-group-count">{{ grp.steps.length }} 步</span>
+            <span class="step-group-count">{{ grp.steps.length }} Step</span>
           </div>
           <div v-show="!grp.collapsed" class="step-group-body">
             <div v-for="(step, sIdx) in grp.steps" :key="sIdx" class="thinking-trace-line">
@@ -36,7 +36,7 @@
           </div>
         </div>
 
-        <!-- 普通步骤：直接展示 -->
+        <!-- General steps: direct presentation -->
         <template v-else>
           <div
             v-for="(step, sIdx) in grp.steps"
@@ -77,10 +77,10 @@ const updateElapsed = () => {
 
 const waitingHint = computed(() => {
   if (elapsedSeconds.value >= 15) {
-    return '上游模型或检索服务响应较慢，你可以继续等待，也可以随时终止回答。';
+    return 'Upstream model orRetrievalThe service response is slow. You can wait, or you can stop at any time.。';
   }
   if (elapsedSeconds.value >= 10) {
-    return '仍在处理中，复杂问题的检索与证据评估可能需要更久。';
+    return 'It is still under way. Complex issues.RetrievalwithEvidenceThe assessment may take longer.。';
   }
   return '';
 });

@@ -48,7 +48,7 @@ export const useWebResearchStore = create<WebResearchState>((set, get) => ({
         } catch (error: unknown) {
             if (getAuthSession()?.username === username) {
                 set({
-                    error: error instanceof Error ? error.message : '网络研究能力目录加载失败。',
+                    error: error instanceof Error ? error.message : 'Web ResearchCapability DirectoryFailed to load。',
                     status: 'error',
                 });
             }

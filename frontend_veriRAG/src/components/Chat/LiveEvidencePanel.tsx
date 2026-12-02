@@ -134,8 +134,8 @@ function fallbackTimeline(
         kind: 'retrieval',
         eventType: 'retrieval.progress',
         status: isRunning ? 'running' : 'completed',
-        title: isRunning ? '正在连接喵喵 Agent' : '直接回答已完成',
-        detail: isRunning ? '准备理解问题与选择工具' : '本次未产生检索轨迹',
+        title: isRunning ? 'ConnectingSuperMew Agent' : 'Just answer the question.Completed',
+        detail: isRunning ? 'Prepare to understand problems and choose tools' : 'Not produced this timeRetrievalTracks',
         timestamp: '',
         toolName: null,
         toolCallId: null,
@@ -152,39 +152,39 @@ function fallbackTimeline(
   if (trace.complexity) {
     steps.push({
       key: 'complexity',
-      title: '意图与复杂度判断',
-      detail: trace.complexity === 'complex' ? '复杂问题 · 多步处理' : '简单问题 · 快速路径',
+      title: 'Intention and complexity judgements',
+      detail: trace.complexity === 'complex' ? 'Complex issues · Multi-step processing' : 'Simple question. · Fast Path',
     });
   }
   if (trace.sub_agent_count) {
     steps.push({
       key: 'sub-agents',
-      title: '子问题并行处理',
-      detail: `${trace.sub_agent_count} 路 Agent`,
+      title: 'Sub-issues dealt with in parallel',
+      detail: `${trace.sub_agent_count} Road Agent`,
     });
   }
   if (trace.tool_used || trace.retrieval_mode) {
     const output = trace.retrieved_chunks?.length;
     steps.push({
       key: 'retrieve',
-      title: trace.retrieval_mode || 'Knowledge Base检索',
+      title: trace.retrieval_mode || 'Knowledge BaseRetrieval',
       detail:
         trace.recall_count != null && output !== undefined
-          ? `${trace.recall_count} → ${output} 个片段`
-          : trace.retrieval_pipeline || '混合召回',
+          ? `${trace.recall_count} → ${output} individualchunks`
+          : trace.retrieval_pipeline || 'Mixed recall',
     });
   }
   if (trace.rerank_applied || trace.rerank_enabled) {
     steps.push({
       key: 'rerank',
-      title: '证据精排',
+      title: 'EvidencePrefecture',
       detail: trace.rerank_model || 'Rerank',
     });
   }
   steps.push({
     key: 'synthesis',
-    title: '证据合成',
-    detail: sourceCount ? `${sourceCount} 个来源已对齐` : '回答生成完成',
+    title: 'EvidenceSynth',
+    detail: sourceCount ? `${sourceCount} individualSourcesAlignment` : 'Answer generation complete',
   });
 
   return steps.map((step, index) => ({
@@ -217,11 +217,11 @@ function timelineIcon(status: RunTimelineItem['status']): string {
 
 function confidenceDescription(confidence: number | null, sourceCount: number): string {
   if (confidence === null) {
-    return sourceCount ? '已找到引用来源，等待证据评分。' : '本次回答没有可用的证据评分。';
+    return sourceCount ? 'QuotedSources，WaitEvidenceRating。' : 'This answer is not available.EvidenceRating。';
   }
-  if (confidence >= 85) return '来源相关性较高，证据之间未发现明显冲突。';
-  if (confidence >= 60) return '证据基本可用，建议同时查看原始引用。';
-  return '证据支撑较弱，请谨慎使用并进一步核验。';
+  if (confidence >= 85) return 'SourcesHigh relevance，EvidenceNo apparent conflict between them。';
+  if (confidence >= 60) return 'EvidenceEssentially available, suggest viewing original references at the same time。';
+  return 'EvidenceWeak support. Please use it carefully and further verify.。';
 }
 
 export default function LiveEvidencePanel({
@@ -297,21 +297,21 @@ export default function LiveEvidencePanel({
           )
         );
   const statusLabel = isRunning
-    ? '运行中'
+    ? 'Running'
     : isWaitingForInput
-      ? '等待补充'
+      ? 'Waiting for replenishment'
       : isFailed
-        ? '未完成'
+        ? 'Not completed'
         : latestMessage
-          ? '已完成'
-          : '待命';
+          ? 'Completed'
+          : 'Stand by.';
 
   return (
     <aside className="knowledge-context">
       <div className="context-header">
         <div>
           <span className="panel-eyebrow">Live evidence</span>
-          <h2>知识脉络</h2>
+          <h2>Knowledge Networks</h2>
         </div>
         <span className={`context-status${isRunning ? ' running' : ''}`}>
           <i
@@ -326,8 +326,8 @@ export default function LiveEvidencePanel({
         <>
           <div className="context-empty">
             <img src={emptyEvidence} className="context-empty-illustration" alt="" />
-            <h3>等待一次提问</h3>
-            <p>检索步骤、证据置信度和引用来源会实时出现在这里。</p>
+            <h3>Wait for a question.</h3>
+            <p>RetrievalSteps、EvidenceConfidenceAnd referencesSourcesIt will be here in real time.。</p>
           </div>
           {eventError && (
             <p className="live-evidence-error" role="alert">
@@ -340,14 +340,14 @@ export default function LiveEvidencePanel({
           <section className="context-card run-card">
             <div className="context-card-heading">
               <div>
-                <strong>本次 Agent 运行</strong>
+                <strong>This time. Agent Run</strong>
                 <small>{threadId.replace('thread_', '').slice(-8)}</small>
               </div>
               {(durationRecorded || totalDuration > 0) && (
                 <span>{formatMilliseconds(totalDuration)}</span>
               )}
             </div>
-            <div className="run-timeline" aria-label="工具执行时间线">
+            <div className="run-timeline" aria-label="Timeline for tool implementation">
               {timeline.map((item) => {
                 const showGuardrail =
                   item.guardrailDecision === 'DENY' ||
@@ -367,7 +367,7 @@ export default function LiveEvidencePanel({
                         <small>
                           {item.toolName}
                           {showGuardrail &&
-                            ` · ${item.guardrailDecision === 'REQUIRE_APPROVAL' ? '需要审批' : '策略拒绝'}`}
+                            ` · ${item.guardrailDecision === 'REQUIRE_APPROVAL' ? 'Approval required' : 'Strategy rejected'}`}
                         </small>
                       )}
                       {item.error && (
@@ -379,23 +379,23 @@ export default function LiveEvidencePanel({
                             className="run-error-details"
                             open={item.status === 'failed' || item.status === 'warning'}
                           >
-                            <summary>错误诊断</summary>
+                            <summary>Error Diagnosis</summary>
                             <dl>
                               <div>
-                                <dt>错误码</dt>
+                                <dt>Error Code</dt>
                                 <dd>
                                   <code>{item.error.code}</code>
                                 </dd>
                               </div>
                               {item.error.category && (
                                 <div>
-                                  <dt>类别</dt>
+                                  <dt>Category</dt>
                                   <dd>{item.error.category}</dd>
                                 </div>
                               )}
                               {item.error.stage && (
                                 <div>
-                                  <dt>阶段</dt>
+                                  <dt>Phase</dt>
                                   <dd>{item.error.stage}</dd>
                                 </div>
                               )}
@@ -406,18 +406,18 @@ export default function LiveEvidencePanel({
                                 </div>
                               )}
                               <div>
-                                <dt>可重试</dt>
-                                <dd>{item.error.retryable ? '是' : '否'}</dd>
+                                <dt>Yeah.Retry</dt>
+                                <dd>{item.error.retryable ? 'Yes.' : 'Yes'}</dd>
                               </div>
                               {item.error.retryAfterSeconds !== undefined && (
                                 <div>
-                                  <dt>建议等待</dt>
-                                  <dd>{item.error.retryAfterSeconds} 秒</dd>
+                                  <dt>Recommendation awaited</dt>
+                                  <dd>{item.error.retryAfterSeconds} sec</dd>
                                 </div>
                               )}
                               {item.error.requestId && (
                                 <div>
-                                  <dt>请求 ID</dt>
+                                  <dt>Request ID</dt>
                                   <dd>{item.error.requestId}</dd>
                                 </div>
                               )}
@@ -439,7 +439,7 @@ export default function LiveEvidencePanel({
             </div>
             {eventError && (
               <p className="live-evidence-error" role="status">
-                运行轨迹暂时不可用：{eventError}
+                Run track is temporarily unavailable：{eventError}
               </p>
             )}
           </section>
@@ -452,14 +452,14 @@ export default function LiveEvidencePanel({
               <strong>{confidence === null ? '—' : `${confidence}%`}</strong>
             </div>
             <div>
-              <strong>证据置信度</strong>
+              <strong>EvidenceConfidence</strong>
               <p>{confidenceDescription(confidence, sources.length)}</p>
             </div>
           </section>
 
           <div className="context-section-heading">
-            <strong>引用来源</strong>
-            <span>{sources.length ? `${sources.length} 个片段` : '暂无引用'}</span>
+            <strong>ReferencesSources</strong>
+            <span>{sources.length ? `${sources.length} individualchunks` : 'Not quoted at present'}</span>
           </div>
           {sources.length ? (
             <div className="context-sources">
@@ -477,7 +477,7 @@ export default function LiveEvidencePanel({
                   <span className="context-source-copy">
                     <strong>{source.filename}</strong>
                     <small>
-                      {source.page_number ? `第 ${source.page_number} 页 · ` : ''}
+                      {source.page_number ? `Page ${source.page_number} page · ` : ''}
                       RRF #{source.rrf_rank || index + 1}
                     </small>
                   </span>
@@ -494,10 +494,10 @@ export default function LiveEvidencePanel({
               <i className="fa-solid fa-route" aria-hidden="true" />
               <span>
                 {trace?.tool_used === false
-                  ? '本次为直接回答，未调用Knowledge Base。'
+                  ? 'This time it is a direct answer, no call.Knowledge Base。'
                   : isRunning
-                    ? '正在等待可引用证据。'
-                    : '本次回答没有可用的引用来源。'}
+                    ? 'Waiting for citationEvidence。'
+                    : 'No references available for this answerSources。'}
               </span>
             </div>
           )}

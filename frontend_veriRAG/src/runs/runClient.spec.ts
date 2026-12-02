@@ -125,7 +125,7 @@ describe('run client', () => {
       'run_1',
       {
         hitl_token: 'hitl_1',
-        answer: '丹瑾',
+        answer: 'Dan Zheng.',
         idempotency_key: 'resume_1',
       },
       'token'
@@ -139,7 +139,7 @@ describe('run client', () => {
       '/v1/runs/run_1/resume',
       {
         hitl_token: 'hitl_1',
-        answer: '丹瑾',
+        answer: 'Dan Zheng.',
         idempotency_key: 'resume_1',
       },
       { headers: { Authorization: 'Bearer token' } }
@@ -152,7 +152,7 @@ describe('run client', () => {
     await expect(getRun('run_1', 'token')).rejects.toMatchObject({
       code: 'NETWORK_UNAVAILABLE',
       retryable: true,
-      message: '无法连接服务，请检查网络后重试',
+      message: 'Unable to reach the service. Check your connection and try again.',
     });
   });
 });

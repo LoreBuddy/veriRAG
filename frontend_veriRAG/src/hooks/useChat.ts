@@ -121,14 +121,14 @@ export function useChat({
             } catch (error: unknown) {
                 if (generation === threadLoadGeneration.current) {
                     setEventError(
-                        error instanceof Error ? error.message : '运行轨迹加载失败，请稍后重试。'
+                        error instanceof Error ? error.message : 'Run TracksFailed to load，Please, later.Retry。'
                     );
                 }
             }
         } catch (error: unknown) {
             if (generation === threadLoadGeneration.current) {
                 setEventError(
-                    error instanceof Error ? error.message : 'History加载失败，请稍后重试。'
+                    error instanceof Error ? error.message : 'HistoryFailed to load，Please, later.Retry。'
                 );
             }
         }
@@ -212,7 +212,7 @@ export function useChat({
                 setThreads((current) => [
                     {
                         thread_id: thread.thread_id,
-                        title: thread.title || '新对话',
+                        title: thread.title || 'New chat',
                         message_count: thread.message_count,
                         updated_at: thread.updated_at,
                         version: thread.version,
@@ -283,7 +283,7 @@ export function useChat({
                     if (!isCurrentThread()) return;
                     setRunState(projection);
                     setEventError(
-                        error instanceof Error ? error.message : '运行轨迹加载失败，请稍后重试。'
+                        error instanceof Error ? error.message : 'Run TracksFailed to load，Please, later.Retry。'
                     );
                 }
             };
@@ -306,7 +306,7 @@ export function useChat({
                     text:
                         assistantMessage?.content ||
                         projection?.messageText ||
-                        '运行已完成，但没有返回助手内容。',
+                        'RunCompleted，But not yet.BackAssistant Content。',
                     status: assistantMessage?.status || 'completed',
                     isThinking: false,
                     ragTrace: assistantMessage?.rag_trace || null,
@@ -316,8 +316,8 @@ export function useChat({
                 patchMessage(assistantMessageId, (message) => ({
                     text:
                         run.status === 'waiting_input'
-                            ? projection?.pendingHitl?.prompt || '运行正在等待补充信息。'
-                            : run.error?.message || '运行未完成，请稍后重新连接。',
+                            ? projection?.pendingHitl?.prompt || 'Run is waiting for additional information。'
+                            : run.error?.message || 'Run incomplete, reconnect later。',
                     status: run.status,
                     isThinking: false,
                     isHitlRequest: run.status === 'waiting_input',
@@ -326,7 +326,7 @@ export function useChat({
             }
         } catch (error: unknown) {
             patchMessage(assistantMessageId, () => ({
-                text: error instanceof Error ? error.message : '发送失败，请稍后重试',
+                text: error instanceof Error ? error.message : 'SendFailed，Please, later.Retry',
                 status: 'failed',
                 isThinking: false,
             }));

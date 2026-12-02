@@ -4,8 +4,8 @@
       <div class="hitl-panel-header">
         <span class="hitl-icon"><i class="fa-solid fa-circle-question"></i></span>
         <span>
-          <strong>需要你补充一下</strong>
-          <small>喵喵会沿着你的选择继续原来的检索流程</small>
+          <strong>I need you to fill me in.</strong>
+          <small>SuperMewIt will follow your choice.RetrievalProcess</small>
         </span>
       </div>
       <div class="hitl-panel-prompt">{{ chatStore.currentPendingHitl.prompt }}</div>
@@ -32,7 +32,7 @@
           class="mode-trigger"
           :class="{ 'is-selected': capabilityStore.selectedSkill }"
           :disabled="chatStore.isInputLocked"
-          aria-label="选择运行模式"
+          aria-label="Choose a run mode"
           @click="capabilityStore.openPalette"
         >
           <span class="mode-trigger-icon"><i :class="modeIcon"></i></span>
@@ -45,7 +45,7 @@
             class="mode-approval-dot"
           >
             <i class="fa-solid fa-shield-halved"></i>
-            需审批
+            Required approval
           </span>
           <kbd>⌘K</kbd>
           <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
@@ -57,7 +57,7 @@
           :disabled="chatStore.isInputLocked"
           @click="capabilityStore.openCenter"
         >
-          查看能力
+          View Capability
         </button>
       </div>
 
@@ -73,18 +73,18 @@
               : 'fa-solid fa-triangle-exclamation'
           "
         ></i>
-        <span v-if="capabilityStore.loading">正在同步能力目录…</span>
+        <span v-if="capabilityStore.loading">Synchronizing Capability Directory…</span>
         <span v-else-if="selectedModeUnavailable">{{ unavailableModeMessage }}</span>
         <span v-else>{{ capabilityStore.error }}</span>
-        <button v-if="capabilityStore.error" type="button" @click="retryCapabilities">重试</button>
+        <button v-if="capabilityStore.error" type="button" @click="retryCapabilities">Retry</button>
         <button v-if="selectedModeUnavailable" type="button" @click="useGeneralMode">
-          切回通用
+          Cut back generic
         </button>
       </div>
 
       <section v-if="isSandbox || quickPrompts.length" class="mode-composer-panel">
-        <div v-if="isSandbox" class="sandbox-language" aria-label="代码沙盒执行语言">
-          <span>执行语言</span>
+        <div v-if="isSandbox" class="sandbox-language" aria-label="Code SandboxExecute Language">
+          <span>Execute Language</span>
           <button
             v-for="language in sandboxLanguages"
             :key="language.value"
@@ -95,11 +95,11 @@
           >
             {{ language.label }}
           </button>
-          <small><i class="fa-solid fa-wifi"></i> 无网络 · 无宿主挂载</small>
+          <small><i class="fa-solid fa-wifi"></i> No Network · Hostless Mount</small>
         </div>
 
         <div v-else-if="quickPrompts.length" class="mode-quick-prompts">
-          <span>快速开始</span>
+          <span>Quick Start</span>
           <button
             v-for="prompt in quickPrompts"
             :key="prompt"
@@ -117,8 +117,8 @@
       <button
         class="attach-btn"
         type="button"
-        title="当前版本暂不支持聊天附件"
-        aria-label="聊天附件暂不可用"
+        title="Chat attachments are not supported in this version"
+        aria-label="Chat attachments are unavailable"
         disabled
       >
         <i class="fa-solid fa-paperclip"></i>
@@ -143,8 +143,8 @@
         v-if="chatStore.isViewingStreamingThread"
         type="button"
         class="send-btn stop-btn"
-        title="终止回答"
-        aria-label="终止回答"
+        title="Abort answer."
+        aria-label="Abort answer."
         :disabled="chatStore.currentRunStatus === 'cancelling'"
         @click="chatStore.handleStop"
       >
@@ -156,8 +156,8 @@
         type="button"
         class="send-btn"
         :disabled="chatStore.isInputLocked"
-        :title="chatStore.isInputLocked ? '当前对话正在处理操作' : '发送'"
-        aria-label="发送消息"
+        :title="chatStore.isInputLocked ? 'Current dialogue is processing operations' : 'Send'"
+        aria-label="Send message"
         @click="onSend"
       >
         <i class="fa-regular fa-paper-plane"></i>
@@ -166,7 +166,7 @@
 
     <div class="input-footer">
       <span>{{ footerNotice }}</span>
-      <span><kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span>
+      <span><kbd>Enter</kbd> Send · <kbd>Shift</kbd> + <kbd>Enter</kbd> New line</span>
     </div>
   </div>
 </template>
@@ -207,42 +207,42 @@ const modeIcon = computed(() => {
 });
 
 const modeSummary = computed(() => {
-  if (capabilityStore.loading) return '能力目录同步中';
-  if (selectedModeUnavailable.value === 'permission_required') return '当前账号权限不足';
-  if (selectedModeUnavailable.value === 'not_configured') return '运行配置尚未就绪';
-  if (!capabilityStore.selectedSkill) return '自动选择合适的工具回答';
+  if (capabilityStore.loading) return 'Synchronization of Capability Directory';
+  if (selectedModeUnavailable.value === 'permission_required') return 'Your account does not have permission';
+  if (selectedModeUnavailable.value === 'not_configured') return 'Run Configuration Not Ready';
+  if (!capabilityStore.selectedSkill) return 'Automatically select the right tool answer';
   return skillDisplaySummary(capabilityStore.selectedSkill);
 });
 
 const quickPrompts = computed(() => {
   const name = capabilityStore.selectedSkillName;
   if (name === 'web-research') {
-    return ['调研最近 7 天的行业变化', '比较三个公开来源的说法', '核验一条新闻是否准确'];
+    return ['Recent research 7 The changes in the industry in the day', 'Compare three.public sourcesThe story.', 'Check if one of the reports is accurate.'];
   }
   if (name === 'sql-assistant') {
-    return ['分析最近 30 天核心指标趋势', '按维度比较业务表现', '检查异常波动并说明筛选条件'];
+    return ['Analysis of recent 30 Trends in day-to-day core indicators', 'Comparison of business performance by dimension', 'Check for abnormal fluctuations and indicate the conditions for the screening.'];
   }
   if (name === 'knowledge-base') {
-    return ['总结已上传文档的关键结论', '对比两份文档的差异', '查找原文证据并引用'];
+    return ['Summarize key conclusions of uploaded documents', 'Compare the difference between two documents', 'Find OriginalEvidence, and quote'];
   }
   return [];
 });
 
 const unavailableModeMessage = computed(() =>
   selectedModeUnavailable.value === 'permission_required'
-    ? '当前账号没有使用此模式所需的角色，无法发起任务。'
-    : '此模式所需的运行配置尚未就绪，无法发起任务。'
+    ? 'The current account does not have the role required to use this mode to start the task。'
+    : 'The operational configuration required for this mode is not ready to start the task。'
 );
 
 const footerNotice = computed(() => {
-  if (isSandbox.value) return '代码将在隔离环境中执行；请勿提交密钥或私有文档正文。';
+  if (isSandbox.value) return 'Codes will be executed in isolation; do not submit keys orPrivateDocument Body。';
   if (capabilityStore.selectedSkillName === 'sql-assistant') {
-    return '数据分析只允许受限的只读查询，结果仍需结合业务口径复核。';
+    return 'Data analysis allows restricted read-only access and results still need to be reviewed in the context of operational calibre。';
   }
   if (capabilityStore.selectedSkillName === 'web-research') {
-    return '网页信息具有时效性，请结合来源时间与覆盖范围复核。';
+    return 'NetworkpageThe information is time-sensitive, please combineSourcesTime and coverage review。';
   }
-  return 'AI 生成内容可能有误，重要结论请结合引用复核。';
+  return 'AI Possible error in generating content. Important findings to be reviewed in conjunction with reference。';
 });
 
 const handleCompositionStart = () => {

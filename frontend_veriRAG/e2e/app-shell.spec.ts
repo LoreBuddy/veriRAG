@@ -79,16 +79,16 @@ test('renders the unauthenticated application shell and registration mode', asyn
   await page.goto('/');
 
   await expect(page).toHaveTitle('veriRAG · Knowledge Copilot');
-  await expect(page.getByRole('status')).toContainText('正在恢复登录状态');
-  await expect(page.getByRole('heading', { name: '登录veriRAG' })).toBeHidden();
+  await expect(page.getByRole('status')).toContainText('Restoring sign-in...');
+  await expect(page.getByRole('heading', { name: 'Sign in to veriRAG' })).toBeHidden();
   releaseRefresh();
-  await expect(page.getByRole('heading', { name: '登录veriRAG' })).toBeVisible();
-  await expect(page.getByLabel('用户名')).toBeEditable();
-  await expect(page.getByLabel('密码')).toBeEditable();
+  await expect(page.getByRole('heading', { name: 'Sign in to veriRAG' })).toBeVisible();
+  await expect(page.getByLabel('Username')).toBeEditable();
+  await expect(page.getByLabel('Password')).toBeEditable();
 
-  await page.getByRole('button', { name: '还没有账号？创建一个' }).click();
-  await expect(page.getByRole('heading', { name: '注册veriRAG' })).toBeVisible();
-  await expect(page.getByLabel('账号角色')).toBeVisible();
+  await page.getByRole('button', { name: 'New here? Create an account' }).click();
+  await expect(page.getByRole('heading', { name: 'Create your veriRAG account' })).toBeVisible();
+  await expect(page.getByLabel('Account Role')).toBeVisible();
 });
 
 test('projects a durable Run event stream into the chat UI', async ({ page }) => {
@@ -116,7 +116,7 @@ test('projects a durable Run event stream into the chat UI', async ({ page }) =>
         status: 201,
         json: {
           thread_id: createdThreadId,
-          title: String(createThreadRequest?.title || '新对话'),
+          title: String(createThreadRequest?.title || 'New chat'),
           message_count: 0,
           version: 0,
           thread_status: 'active',
@@ -138,7 +138,7 @@ test('projects a durable Run event stream into the chat UI', async ({ page }) =>
     const events = [
       ['run.created', { status: 'queued', user_message_id: 101, assistant_message_id: 102 }],
       ['run.started', {}],
-      ['message.completed', { content: '这是来自持久化 Run 的回答。', status: 'completed' }],
+      ['message.completed', { content: 'It is coming from permanence. Run Answer。', status: 'completed' }],
       ['run.completed', {}],
     ];
     const body = events
@@ -169,23 +169,23 @@ test('projects a durable Run event stream into the chat UI', async ({ page }) =>
   });
 
   await page.goto('/');
-  await page.getByLabel('用户名').fill('e2e-user');
-  await page.getByLabel('密码').fill('safe-password');
-  await page.getByRole('button', { name: '进入工作台' }).click();
+  await page.getByLabel('Username').fill('e2e-user');
+  await page.getByLabel('Password').fill('safe-password');
+  await page.getByRole('button', { name: 'Open workspace' }).click();
 
-  const input = page.getByPlaceholder(/和喵喵说点什么/);
+  const input = page.getByPlaceholder(/andSuperMewSay something./);
   await expect(input).toBeVisible();
-  await input.fill('验证持久化运行');
-  await page.getByRole('button', { name: '发送消息' }).click();
+  await input.fill('Validate Durable Operation');
+  await page.getByRole('button', { name: 'Send message' }).click();
 
-  await expect(page.getByText('这是来自持久化 Run 的回答。')).toBeVisible();
+  await expect(page.getByText('It is coming from permanence. Run Answer。')).toBeVisible();
   expect(createRequest).toMatchObject({
-    message: '验证持久化运行',
+    message: 'Validate Durable Operation',
     multitask_strategy: 'reject',
     on_disconnect: 'continue',
     approved_tools: [],
   });
-  expect(createThreadRequest).toEqual({ title: '验证持久化运行' });
+  expect(createThreadRequest).toEqual({ title: 'Validate Durable Operation' });
   expect(createdThreadId).toBe('thread_e2e_1');
   expect(lastEventId).toBe('0');
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['supermew-theme']);
@@ -208,8 +208,8 @@ test('silently restores an HttpOnly refresh session without rendering the login 
 
   await page.goto('/');
 
-  await expect(page.getByPlaceholder(/和喵喵说点什么/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: '登录veriRAG' })).toBeHidden();
+  await expect(page.getByPlaceholder(/andSuperMewSay something./)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign in to veriRAG' })).toBeHidden();
   await expect(page.getByText('restored-user')).toBeVisible();
   await expect.poll(() => threadAuthorization).toBe('Bearer restored-token');
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['supermew-theme']);
@@ -232,7 +232,7 @@ test('returns from history to the chat draft without creating an empty Thread', 
         status: 201,
         json: {
           thread_id: 'thread-unexpected-empty',
-          title: '新对话',
+          title: 'New chat',
           message_count: 0,
           version: 0,
           thread_status: 'active',
@@ -249,7 +249,7 @@ test('returns from history to the chat draft without creating an empty Thread', 
         threads: [
           {
             thread_id: 'thread-existing',
-            title: '已有对话',
+            title: 'Dialogue exists',
             message_count: 2,
             version: 2,
             thread_status: 'active',
@@ -271,7 +271,7 @@ test('returns from history to the chat draft without creating an empty Thread', 
   await page.getByRole('button', { name: 'Smart Chat', exact: true }).click();
 
   await expect(page.getByRole('heading', { name: 'History' })).toBeHidden();
-  await expect(page.getByPlaceholder(/和喵喵说点什么/)).toBeVisible();
+  await expect(page.getByPlaceholder(/andSuperMewSay something./)).toBeVisible();
   expect(createThreadCalls).toBe(0);
 });
 
@@ -295,13 +295,13 @@ test('keeps a failed logout locally revoked across a page reload', async ({ page
 
   await page.goto('/');
   await expect(page.getByText('restored-user')).toBeVisible();
-  await page.getByRole('button', { name: '退出登录' }).click();
-  await expect(page.getByRole('heading', { name: '登录veriRAG' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in to veriRAG' })).toBeVisible();
   await expect.poll(() => logoutCalls).toBe(1);
 
   await page.reload();
 
-  await expect(page.getByRole('heading', { name: '登录veriRAG' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign in to veriRAG' })).toBeVisible();
   await expect.poll(() => logoutCalls).toBe(2);
   expect(refreshCalls).toBe(1);
   expect(

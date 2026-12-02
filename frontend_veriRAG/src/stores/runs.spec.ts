@@ -323,7 +323,7 @@ describe('durable runs store', () => {
       options.onEvent(
         event(1, 'hitl.required', {
           hitl_token: 'hitl_1',
-          prompt: '请补充角色名',
+          prompt: 'Please add a name.',
         })
       );
       return 1;
@@ -347,7 +347,7 @@ describe('durable runs store', () => {
       event(2, 'hitl.required', {
         hitl_token: 'hitl_1',
         checkpoint_id: 'checkpoint_1',
-        prompt: '请补充角色名',
+        prompt: 'Please add a name.',
       })
     );
     vi.mocked(resumeRun)
@@ -358,14 +358,14 @@ describe('durable runs store', () => {
         created: false,
       });
     vi.mocked(connectRunEventStream).mockImplementation(async (options) => {
-      options.onEvent(event(3, 'hitl.resumed', { answer: '丹瑾' }));
+      options.onEvent(event(3, 'hitl.resumed', { answer: 'Dan Zheng.' }));
       options.onEvent(event(4, 'run.completed'));
       return 4;
     });
     const command = {
       token: 'token',
       hitlToken: 'hitl_1',
-      answer: '丹瑾',
+      answer: 'Dan Zheng.',
     };
 
     await expect(store.resume('run_1', command)).rejects.toMatchObject({
@@ -376,19 +376,19 @@ describe('durable runs store', () => {
     expect(vi.mocked(resumeRun).mock.calls.map((call) => call[1])).toEqual([
       {
         hitl_token: 'hitl_1',
-        answer: '丹瑾',
+        answer: 'Dan Zheng.',
         idempotency_key: 'resume_generated_key',
       },
       {
         hitl_token: 'hitl_1',
-        answer: '丹瑾',
+        answer: 'Dan Zheng.',
         idempotency_key: 'resume_generated_key',
       },
     ]);
     expect(connectRunEventStream).toHaveBeenCalledWith(
       expect.objectContaining({ runId: 'run_1', after: 2 })
     );
-    expect(store.byId.run_1.lastResumeAnswer).toBe('丹瑾');
+    expect(store.byId.run_1.lastResumeAnswer).toBe('Dan Zheng.');
     expect(store.byId.run_1.status).toBe('completed');
     expect(store.pendingResumes.run_1).toBeUndefined();
   });
@@ -428,9 +428,9 @@ describe('durable runs store', () => {
     expect(store.byId.run_1.terminal).toBe(true);
     expect(store.byId.run_1.terminalSequence).toBeNull();
 
-    store.apply(event(1, 'message.completed', { content: '运行已由用户取消。' }));
+    store.apply(event(1, 'message.completed', { content: 'Run by UserCancel。' }));
     store.apply(event(2, 'run.cancelled'));
-    expect(store.byId.run_1.messageText).toBe('运行已由用户取消。');
+    expect(store.byId.run_1.messageText).toBe('Run by UserCancel。');
     expect(store.byId.run_1.terminalSequence).toBe(2);
   });
 

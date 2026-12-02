@@ -58,12 +58,12 @@ export const trendPosition = (value: number, domain: MetricTrendDomain) => {
 };
 
 export const gateValueFacts = (gate: RagGateResult): GateValueFact[] => [
-  { key: 'actual', label: '实际', value: gate.actual ?? null },
-  { key: 'threshold', label: '绝对阈值', value: gate.threshold ?? null },
+  { key: 'actual', label: 'Actual', value: gate.actual ?? null },
+  { key: 'threshold', label: 'Absolute threshold', value: gate.threshold ?? null },
   { key: 'baseline', label: 'Baseline', value: gate.baseline ?? null },
   {
     key: 'baseline_threshold',
-    label: '回归阈值',
+    label: 'Return threshold',
     value: gate.baseline_threshold ?? null,
   },
 ];

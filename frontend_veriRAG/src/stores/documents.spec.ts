@@ -21,45 +21,45 @@ const flushPromises = async () => {
 const createUploadJob = (overrides: Partial<UploadJob> = {}): UploadJob => ({
   job_id: 'job_upload_1',
   status: 'running',
-  message: '正在写入候选向量：450 / 770',
+  message: 'Writing candidate vector：450 / 770',
   steps: [
     {
       key: 'upload',
-      label: '文档上传',
+      label: 'Document upload',
       percent: 100,
       status: 'completed',
-      message: '文档上传完成',
+      message: 'Document uploadCompleted',
     },
     {
       key: 'reserve',
-      label: '候选版本准备',
+      label: 'Preparing candidate version',
       percent: 100,
       status: 'completed',
-      message: '候选版本已保留',
+      message: 'Can not open message',
     },
     {
       key: 'parse',
-      label: '解析与版本化分块',
+      label: 'Parse and version chunks',
       percent: 100,
       status: 'completed',
-      message: '解析完成',
+      message: 'Parsing complete',
     },
     {
       key: 'parent_store',
-      label: '候选父级分块写入',
+      label: 'Writing candidate parent chunks',
       percent: 100,
       status: 'completed',
-      message: '候选父级分块写入完成',
+      message: 'Writing candidate parent chunksCompleted',
     },
     {
       key: 'vector_store',
-      label: '候选向量写入',
+      label: 'Writing candidate embeddings',
       percent: 58,
       status: 'running',
       message: '450 / 770',
     },
-    { key: 'verify', label: '索引一致性核验', percent: 0, status: 'pending', message: '' },
-    { key: 'publish', label: '原子发布新版本', percent: 0, status: 'pending', message: '' },
+    { key: 'verify', label: 'Verifying index consistency', percent: 0, status: 'pending', message: '' },
+    { key: 'publish', label: 'Publish the new version atomically', percent: 0, status: 'pending', message: '' },
   ],
   ...overrides,
 });
@@ -70,21 +70,21 @@ const createDeleteJob = (overrides: Partial<DeleteJob> = {}): DeleteJob => ({
   document_id: 'doc-1',
   document_version_id: 'version-1',
   status: 'running',
-  message: '文档已不可检索，持久化 worker 正在清理物理数据',
+  message: 'Document is no longer availableRetrieval，Persistence worker Cleaning up physical data',
   created_at: '2026-07-16T01:00:00Z',
   updated_at: '2026-07-16T01:01:00Z',
   steps: [
-    { key: 'prepare', label: '原子撤销检索范围', percent: 100, status: 'completed', message: '' },
-    { key: 'milvus', label: '清理向量索引', percent: 20, status: 'running', message: '正在清理' },
+    { key: 'prepare', label: 'Revoke retrieval scope atomically', percent: 100, status: 'completed', message: '' },
+    { key: 'milvus', label: 'Clean the vector index', percent: 20, status: 'running', message: 'Cleaning up' },
     {
       key: 'parent_store',
-      label: '清理父级分块与缓存',
+      label: 'Clean parent chunks and cache',
       percent: 0,
       status: 'pending',
       message: '',
     },
-    { key: 'object_store', label: '清理版本对象', percent: 0, status: 'pending', message: '' },
-    { key: 'finalize', label: '确认清理状态', percent: 0, status: 'pending', message: '' },
+    { key: 'object_store', label: 'Clean version objects', percent: 0, status: 'pending', message: '' },
+    { key: 'finalize', label: 'Confirm cleanup status', percent: 0, status: 'pending', message: '' },
   ],
   ...overrides,
 });
@@ -120,13 +120,13 @@ describe('document upload polling', () => {
     const store = useDocumentStore();
 
     expect(store.createUploadSteps().map(({ key, label }) => ({ key, label }))).toEqual([
-      { key: 'upload', label: '文档上传' },
-      { key: 'reserve', label: '候选版本准备' },
-      { key: 'parse', label: '解析与版本化分块' },
-      { key: 'parent_store', label: '候选父级分块写入' },
-      { key: 'vector_store', label: '候选向量写入' },
-      { key: 'verify', label: '索引一致性核验' },
-      { key: 'publish', label: '原子发布新版本' },
+      { key: 'upload', label: 'Document upload' },
+      { key: 'reserve', label: 'Preparing candidate version' },
+      { key: 'parse', label: 'Parse and version chunks' },
+      { key: 'parent_store', label: 'Writing candidate parent chunks' },
+      { key: 'vector_store', label: 'Writing candidate embeddings' },
+      { key: 'verify', label: 'Verifying index consistency' },
+      { key: 'publish', label: 'Publish the new version atomically' },
     ]);
   });
 
@@ -171,7 +171,7 @@ describe('document upload polling', () => {
       job_id: 'job-upload-new',
       filename: 'guide.pdf',
       status: 'retry_wait',
-      message: '等待持久 worker 重试',
+      message: 'Waiting for a long time worker Retry',
       created_at: '2026-07-16T00:02:00Z',
       updated_at: '2026-07-16T00:02:00Z',
     });
@@ -192,7 +192,7 @@ describe('document upload polling', () => {
     expect(store.activeUploadJobId).toBe('job-upload-new');
     expect(store.isUploading).toBe(true);
     expect(store.selectedFile).toBeNull();
-    expect(store.uploadProgress).toBe('等待持久 worker 重试');
+    expect(store.uploadProgress).toBe('Waiting for a long time worker Retry');
     expect(store.uploadPollTimer).not.toBeNull();
     expect(api.get).toHaveBeenCalledWith('/documents/upload/jobs');
     expect(api.get).toHaveBeenCalledWith('/documents/upload/jobs/job-upload-new');
@@ -261,7 +261,7 @@ describe('document upload polling', () => {
     const store = useDocumentStore();
     const cleanupPending = createDeleteJob({
       status: 'cleanup_failed',
-      message: '文档已不可检索，但物理清理失败，需要管理员受控重试',
+      message: 'Document is no longer availableRetrieval，But physical clean-up.Failed，Yes.AdministratorControlledRetry',
       dead_letter_job_ids: ['cleanup-1', 'cleanup-2'],
     });
     vi.mocked(api.get).mockResolvedValue({ data: [cleanupPending] });
@@ -294,7 +294,7 @@ describe('document upload polling', () => {
 
     expect(store.deleteJobs['guide.pdf']).toMatchObject({
       status: 'running',
-      message: '正在提交删除任务...',
+      message: 'PresentingDeleteTasks...',
     });
     expect(confirmSpy).toHaveBeenCalledTimes(1);
     expect(api.delete).toHaveBeenCalledTimes(1);
@@ -302,7 +302,7 @@ describe('document upload polling', () => {
     resolveDelete?.({
       data: {
         job_id: 'delete-job-1',
-        message: '文档已从检索目录撤销，物理清理已进入持久化队列',
+        message: 'Document fromRetrievalThe directory is disabled. Physical clean-up is in the line of durability.',
       },
     });
     await first;
@@ -344,7 +344,7 @@ describe('document upload polling', () => {
     store.setDeleteJob('guide.pdf', {
       jobId: 'delete-job-1',
       status: 'running',
-      message: '旧删除任务',
+      message: 'OldDeleteTasks',
       collapsed: false,
       steps: store.createDeleteSteps(),
     });
@@ -371,29 +371,29 @@ describe('document upload polling', () => {
     const runningJob = createUploadJob();
     const completedJob = createUploadJob({
       status: 'completed',
-      message: '文档处理完成',
+      message: 'Document processing complete',
       steps: [
         ...runningJob.steps.slice(0, 4),
         {
           key: 'vector_store',
-          label: '候选向量写入',
+          label: 'Writing candidate embeddings',
           percent: 100,
           status: 'completed',
           message: '770 / 770',
         },
         {
           key: 'verify',
-          label: '索引一致性核验',
+          label: 'Verifying index consistency',
           percent: 100,
           status: 'completed',
-          message: '存储内容一致',
+          message: 'The contents of the storage are consistent',
         },
         {
           key: 'publish',
-          label: '原子发布新版本',
+          label: 'Publish the new version atomically',
           percent: 100,
           status: 'completed',
-          message: '新版本已发布',
+          message: 'New VersionPublished',
         },
       ],
     });
@@ -420,7 +420,7 @@ describe('document upload polling', () => {
     await flushPromises();
 
     expect(store.activeUploadJobId).toBe('job_upload_1');
-    expect(store.uploadProgress).toBe('正在写入候选向量：450 / 770');
+    expect(store.uploadProgress).toBe('Writing candidate vector：450 / 770');
     expect(store.uploadSteps.find((step) => step.key === 'vector_store')).toMatchObject({
       percent: 58,
       status: 'running',
@@ -430,7 +430,7 @@ describe('document upload polling', () => {
     await vi.advanceTimersByTimeAsync(1000);
     await flushPromises();
 
-    expect(store.uploadProgress).toBe('文档处理完成');
+    expect(store.uploadProgress).toBe('Document processing complete');
     expect(store.uploadSteps.find((step) => step.key === 'vector_store')).toMatchObject({
       percent: 100,
       status: 'completed',
@@ -447,12 +447,12 @@ describe('document upload polling', () => {
     const store = useDocumentStore();
     const retryingJob = createUploadJob({
       status: 'retry_wait',
-      message: '候选向量写入暂时失败，等待重试',
+      message: 'Writing candidate embeddingsFor now.Failed，WaitRetry',
       next_retry_at: '2026-07-17T10:30:00Z',
     });
     const stagedJob = createUploadJob({
       status: 'staged',
-      message: '候选索引已核验，等待原子发布',
+      message: 'Candidate IndexVerified，Waiting for atom release',
     });
     const responses = [retryingJob, stagedJob];
 
@@ -467,15 +467,15 @@ describe('document upload polling', () => {
     store.startUploadJobPolling('job_upload_1');
     await flushPromises();
 
-    expect(store.uploadProgress).toContain('候选向量写入暂时失败，等待重试');
-    expect(store.uploadProgress).toContain('下次重试');
+    expect(store.uploadProgress).toContain('Writing candidate embeddingsFor now.Failed，WaitRetry');
+    expect(store.uploadProgress).toContain('Next time.Retry');
     expect(store.uploadPollTimer).not.toBeNull();
     expect(store.isUploading).toBe(true);
 
     await vi.advanceTimersByTimeAsync(1000);
     await flushPromises();
 
-    expect(store.uploadProgress).toBe('候选索引已核验，等待原子发布');
+    expect(store.uploadProgress).toBe('Candidate IndexVerified，Waiting for atom release');
     expect(store.uploadPollTimer).not.toBeNull();
     expect(store.isUploading).toBe(true);
   });
@@ -490,8 +490,8 @@ describe('document upload polling', () => {
 
     expect(store.isUploading).toBe(true);
     expect(store.uploadPollTimer).not.toBeNull();
-    expect(store.uploadProgress).toContain('后台任务仍在继续');
-    expect(store.uploadProgress).toContain('自动重试');
+    expect(store.uploadProgress).toContain('Backstage work is continuing.');
+    expect(store.uploadProgress).toContain('AutomaticRetry');
   });
 
   it('keeps tracking a deletion when only progress transport fails', async () => {
@@ -499,7 +499,7 @@ describe('document upload polling', () => {
     store.setDeleteJob('guide.pdf', {
       jobId: 'delete-job-1',
       status: 'running',
-      message: '正在清理',
+      message: 'Cleaning up',
       collapsed: false,
       steps: store.createDeleteSteps(),
     });
@@ -509,8 +509,8 @@ describe('document upload polling', () => {
     await flushPromises();
 
     expect(store.deleteJobs['guide.pdf']).toMatchObject({ status: 'running' });
-    expect(store.deleteJobs['guide.pdf'].message).toContain('后台清理仍在继续');
-    expect(store.deleteJobs['guide.pdf'].message).toContain('自动重试');
+    expect(store.deleteJobs['guide.pdf'].message).toContain('Backstage cleanup continues.');
+    expect(store.deleteJobs['guide.pdf'].message).toContain('AutomaticRetry');
     expect(store.deletePollTimers['guide.pdf']).toBeDefined();
   });
 
@@ -519,7 +519,7 @@ describe('document upload polling', () => {
     async (status) => {
       const store = useDocumentStore();
       vi.mocked(api.get).mockResolvedValue({
-        data: createUploadJob({ status, message: `任务状态：${status}` }),
+        data: createUploadJob({ status, message: `Task Status：${status}` }),
       });
 
       store.isUploading = true;
@@ -527,7 +527,7 @@ describe('document upload polling', () => {
       store.startUploadJobPolling('job_upload_1');
       await flushPromises();
 
-      expect(store.uploadProgress).toBe(`任务状态：${status}`);
+      expect(store.uploadProgress).toBe(`Task Status：${status}`);
       expect(store.uploadPollTimer).toBeNull();
       expect(store.isUploading).toBe(false);
       expect(store.selectedFile).not.toBeNull();
@@ -541,7 +541,7 @@ describe('document upload polling', () => {
     const store = useDocumentStore();
     const completedJob = createUploadJob({
       status: 'completed',
-      message: '文档版本已发布',
+      message: 'Document VersionPublished',
     });
     vi.mocked(api.get).mockImplementation((url: string) => {
       if (url === '/documents/upload/jobs/job_upload_1') {
@@ -564,9 +564,9 @@ describe('document upload polling', () => {
     expect(store.isUploading).toBe(false);
     expect(store.selectedFile).toBeNull();
     expect(store.uploadPollTimer).toBeNull();
-    expect(store.uploadProgress).toContain('文档版本已发布');
-    expect(store.uploadProgress).toContain('目录刷新失败');
-    expect(store.uploadProgress).not.toContain('进度查询失败');
+    expect(store.uploadProgress).toContain('Document VersionPublished');
+    expect(store.uploadProgress).toContain('ContentsRefreshFailed');
+    expect(store.uploadProgress).not.toContain('Progress QueryFailed');
   });
 
   it('shows a physical cleanup failure immediately and stops polling', async () => {
@@ -574,7 +574,7 @@ describe('document upload polling', () => {
     store.setDeleteJob('guide.pdf', {
       jobId: 'delete-job-1',
       status: 'running',
-      message: '正在删除',
+      message: 'OngoingDelete',
       collapsed: false,
       steps: store.createDeleteSteps(),
     });
@@ -582,7 +582,7 @@ describe('document upload polling', () => {
       data: {
         job_id: 'delete-job-1',
         status: 'cleanup_failed',
-        message: '文档已撤销，但物理索引清理失败，需要管理员受控重试',
+        message: 'Document canceled, but physical index clearedFailed，Yes.AdministratorControlledRetry',
         steps: store.createDeleteSteps(),
       },
     });
@@ -607,7 +607,7 @@ describe('document upload polling', () => {
     store.setDeleteJob('guide.pdf', {
       jobId: 'delete-job-1',
       status: 'running',
-      message: '旧任务',
+      message: 'Old Task',
       collapsed: false,
       steps: store.createDeleteSteps(),
     });
@@ -619,19 +619,19 @@ describe('document upload polling', () => {
     store.setDeleteJob('guide.pdf', {
       jobId: 'delete-job-2',
       status: 'running',
-      message: '新任务',
+      message: 'New Task',
     });
     resolveFirst?.({
       data: {
         job_id: 'delete-job-1',
         status: 'completed',
-        message: '旧任务完成',
+        message: 'The old job is done.',
         steps: store.createDeleteSteps(),
       },
     });
     await flushPromises();
 
     expect(store.deleteJobs['guide.pdf'].jobId).toBe('delete-job-2');
-    expect(store.deleteJobs['guide.pdf'].message).toBe('新任务');
+    expect(store.deleteJobs['guide.pdf'].message).toBe('New Task');
   });
 });

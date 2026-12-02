@@ -47,8 +47,8 @@ describe('ExecutionTimeline', () => {
     app.mount(root);
     await nextTick();
 
-    expect(root.textContent).not.toContain('策略允许');
-    expect(root.textContent).toContain('策略拒绝');
+    expect(root.textContent).not.toContain('Policy allowed');
+    expect(root.textContent).toContain('Strategy rejected');
     expect(root.querySelectorAll('.guardrail-chip')).toHaveLength(1);
   });
 });

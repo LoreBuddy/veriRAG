@@ -12,15 +12,15 @@ interface ChatInputProps {
 }
 
 const PLACEHOLDERS = {
-    'web-research': '描述要调研的公开问题…',
-    'knowledge-base': '询问已上传文档，并说明需要引用的范围…',
-    default: '和喵喵说点什么吧...',
+    'web-research': 'Describe a public topic to research...',
+    'knowledge-base': 'Ask about uploaded documents and specify the sources you need...',
+    default: 'Ask SuperMew anything...',
 } as const;
 
 const FOOTERS = {
-    'web-research': '网页信息可能过时，请核对来源与发布时间。',
-    'knowledge-base': '回答将基于已上传文档并链接原始证据。',
-    default: 'SuperMew · 可信知识工作台',
+    'web-research': 'Web information can change; verify the source and publication date.',
+    'knowledge-base': 'Answers will use uploaded documents and link to the original evidence.',
+    default: 'SuperMew · Credible knowledge desk',
 } as const;
 
 export default function ChatInput({ caps, hasMessages, input, onInputChange, sending, onSend }: ChatInputProps) {
@@ -40,27 +40,27 @@ export default function ChatInput({ caps, hasMessages, input, onInputChange, sen
             {selectedMode === 'knowledge-base' && (
                 <ModeBanner
                     icon="fa-solid fa-book-open"
-                    text="Knowledge Base问答 · 检索私有知识"
-                    actionLabel="切回Smart Chat"
-                    actionAriaLabel="切回Smart Chat"
+                    text="Knowledge Base Q&A · Search private knowledge"
+                    actionLabel="Back to Smart Chat"
+                    actionAriaLabel="Back to Smart Chat"
                     onAction={backToChat}
                 />
             )}
             {selectedMode === 'web-research' && (
                 <ModeBanner
                     icon="fa-solid fa-globe"
-                    text="网络研究 · 查询公开来源"
-                    actionLabel="切回Smart Chat"
-                    actionAriaLabel="切回Smart Chat"
+                    text="Web Research · Search public sources"
+                    actionLabel="Back to Smart Chat"
+                    actionAriaLabel="Back to Smart Chat"
                     onAction={backToChat}
                 />
             )}
             {selectedMode === null && hasMessages && (
                 <ModeBanner
                     icon="fa-solid fa-globe"
-                    text="需要查询公开来源？"
-                    actionLabel="网络研究"
-                    actionAriaLabel="切换到网络研究"
+                    text="Need to search public sources?"
+                    actionLabel="Web Research"
+                    actionAriaLabel="Switch to Web Research"
                     actionDisabled={!webResearchSkill?.available}
                     onAction={() => setSelectedMode('web-research')}
                 />
@@ -69,8 +69,8 @@ export default function ChatInput({ caps, hasMessages, input, onInputChange, sen
                 <button
                     className="attach-btn"
                     type="button"
-                    title="当前版本暂不支持聊天附件"
-                    aria-label="聊天附件暂不可用"
+                    title="Chat attachments are not supported in this version"
+                    aria-label="Chat attachments are unavailable"
                     disabled
                 >
                     <i className="fa-solid fa-paperclip" />
@@ -88,7 +88,7 @@ export default function ChatInput({ caps, hasMessages, input, onInputChange, sen
                     className="send-btn"
                     disabled={!input.trim() || sending}
                     onClick={onSend}
-                    aria-label="发送消息"
+                    aria-label="Send message"
                 >
                     <i className={sending ? 'fa-solid fa-spinner fa-spin' : 'fa-regular fa-paper-plane'} />
                 </button>
@@ -96,7 +96,7 @@ export default function ChatInput({ caps, hasMessages, input, onInputChange, sen
             <div className="input-footer">
                 <span>{FOOTERS[modeKey]}</span>
                 <span>
-                    <kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行
+                    <kbd>Enter</kbd> Send · <kbd>Shift</kbd> + <kbd>Enter</kbd> New line
                 </span>
             </div>
         </div>

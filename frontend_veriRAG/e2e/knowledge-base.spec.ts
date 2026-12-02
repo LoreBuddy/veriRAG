@@ -15,42 +15,42 @@ test('admin can upload, inspect, search, and delete a knowledge document', async
     uploaded_at: '2026-11-19T00:00:00Z',
   };
   const uploadSteps = [
-    { key: 'upload', label: '文档上传', percent: 100, status: 'completed', message: '上传完成' },
-    { key: 'reserve', label: '候选版本准备', percent: 100, status: 'completed', message: '已预留' },
+    { key: 'upload', label: 'Document upload', percent: 100, status: 'completed', message: 'Upload complete' },
+    { key: 'reserve', label: 'Preparing candidate version', percent: 100, status: 'completed', message: 'Reserved' },
     {
       key: 'parse',
-      label: '解析与版本化分块',
+      label: 'Parse and version chunks',
       percent: 100,
       status: 'completed',
-      message: '已解析',
+      message: 'Parsed',
     },
     {
       key: 'parent_store',
-      label: '候选父级分块写入',
+      label: 'Writing candidate parent chunks',
       percent: 100,
       status: 'completed',
-      message: '已写入',
+      message: 'Written',
     },
     {
       key: 'vector_store',
-      label: '候选向量写入',
+      label: 'Writing candidate embeddings',
       percent: 100,
       status: 'completed',
-      message: '已写入',
+      message: 'Written',
     },
     {
       key: 'verify',
-      label: '索引一致性核验',
+      label: 'Verifying index consistency',
       percent: 100,
       status: 'completed',
-      message: '已核验',
+      message: 'Verified',
     },
     {
       key: 'publish',
-      label: '原子发布新版本',
+      label: 'Publish the new version atomically',
       percent: 100,
       status: 'completed',
-      message: '已发布',
+      message: 'Published',
     },
   ];
   let catalog: (typeof document)[] = [];
@@ -102,7 +102,7 @@ test('admin can upload, inspect, search, and delete a knowledge document', async
         filename: document.filename,
         status: 'completed',
         current_step: 'publish',
-        message: '文档版本已原子发布',
+        message: 'Document version published successfully',
         document_id: document.document_id,
         document_version_id: document.current_version_id,
         total_chunks: document.chunk_count,
@@ -124,7 +124,7 @@ test('admin can upload, inspect, search, and delete a knowledge document', async
       json: {
         job_id: 'upload-job-1',
         filename: document.filename,
-        message: '文件已上传，候选版本进入持久化 worker 队列',
+        message: 'File uploaded; candidate version queued for indexing',
         document_id: document.document_id,
         document_version_id: document.current_version_id,
         version_number: document.version_number,
@@ -144,7 +144,7 @@ test('admin can upload, inspect, search, and delete a knowledge document', async
         document_version_id: document.current_version_id,
         status: 'completed',
         current_step: 'finalize',
-        message: '文档物理数据已完成清理',
+        message: 'Document data has been permanently cleaned up',
         total_chunks: 1,
         processed_chunks: 1,
         attempts: 1,
@@ -155,29 +155,29 @@ test('admin can upload, inspect, search, and delete a knowledge document', async
         steps: [
           {
             key: 'prepare',
-            label: '原子撤销检索范围',
+            label: 'Revoke retrieval scope atomically',
             percent: 100,
             status: 'completed',
             message: '',
           },
-          { key: 'milvus', label: '清理向量索引', percent: 100, status: 'completed', message: '' },
+          { key: 'milvus', label: 'Clean the vector index', percent: 100, status: 'completed', message: '' },
           {
             key: 'parent_store',
-            label: '清理父级分块与缓存',
+            label: 'Clean parent chunks and cache',
             percent: 100,
             status: 'completed',
             message: '',
           },
           {
             key: 'object_store',
-            label: '清理版本对象',
+            label: 'Clean version objects',
             percent: 100,
             status: 'completed',
             message: '',
           },
           {
             key: 'finalize',
-            label: '确认清理状态',
+            label: 'Confirm cleanup status',
             percent: 100,
             status: 'completed',
             message: '',
@@ -194,7 +194,7 @@ test('admin can upload, inspect, search, and delete a knowledge document', async
       json: {
         job_id: 'delete-job-1',
         filename: document.filename,
-        message: 'guide.pdf 已从检索目录撤销，物理清理已进入持久化队列',
+        message: 'guide.pdf was removed from retrieval and physical cleanup is queued',
       },
     });
   });
@@ -202,9 +202,9 @@ test('admin can upload, inspect, search, and delete a knowledge document', async
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Knowledge Base', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Knowledge Base', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '全部文档' })).toBeVisible();
-  await expect(page.getByText('Indexing Worker 尚未就绪', { exact: false })).toBeVisible();
-  await expect(page.getByText('Knowledge Base还是空的')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'All documents' })).toBeVisible();
+  await expect(page.getByText('Indexing Worker Not ready', { exact: false })).toBeVisible();
+  await expect(page.getByText('The Knowledge Base is empty')).toBeVisible();
 
   await page.locator('input[type="file"]').setInputFiles({
     name: document.filename,
@@ -212,21 +212,21 @@ test('admin can upload, inspect, search, and delete a knowledge document', async
     buffer: Buffer.from('%PDF-1.7'),
   });
   await expect(page.locator('.selected-file').getByText('guide.pdf')).toBeVisible();
-  await page.getByRole('button', { name: '开始上传' }).click();
+  await page.getByRole('button', { name: 'Start upload' }).click();
 
   await expect.poll(() => uploadStarted).toBe(true);
-  await expect(page.getByText('已原子发布 v1')).toBeVisible();
+  await expect(page.getByText('Atom-enabled v1')).toBeVisible();
   await expect(page.locator('.document-chunks')).toHaveText('7');
-  await page.getByRole('searchbox', { name: '搜索Knowledge Base文档' }).fill('missing');
-  await expect(page.getByText('没有匹配的文档')).toBeVisible();
-  await page.getByRole('searchbox', { name: '搜索Knowledge Base文档' }).fill('guide');
+  await page.getByRole('searchbox', { name: 'Search Knowledge Base documents' }).fill('missing');
+  await expect(page.getByText('No matching documents')).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Search Knowledge Base documents' }).fill('guide');
   await expect(page.getByText('guide.pdf')).toBeVisible();
-  await page.getByRole('searchbox', { name: '搜索Knowledge Base文档' }).fill('');
+  await page.getByRole('searchbox', { name: 'Search Knowledge Base documents' }).fill('');
 
   page.once('dialog', (dialog) => dialog.accept());
-  await page.getByRole('button', { name: '删除文档 guide.pdf' }).click();
+  await page.getByRole('button', { name: 'Delete document guide.pdf' }).click();
   await expect.poll(() => deleteStarted).toBe(true);
-  await expect(page.getByText('Knowledge Base还是空的')).toBeVisible();
+  await expect(page.getByText('The Knowledge Base is empty')).toBeVisible();
 });
 
 test('knowledge base content scrolls within the page viewport', async ({ page }) => {

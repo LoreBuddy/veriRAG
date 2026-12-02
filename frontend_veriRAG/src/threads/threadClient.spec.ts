@@ -17,7 +17,7 @@ vi.mock('@/utils/api', async () => {
 function threadSummary(threadId = 'thread_one') {
   return {
     thread_id: threadId,
-    title: '第一条 Thread',
+    title: 'PageOne. Thread',
     message_count: 2,
     updated_at: '2026-07-16T08:00:00Z',
     version: 4,
@@ -41,9 +41,9 @@ describe('thread client', () => {
     };
     vi.mocked(api.post).mockResolvedValue({ data: created });
 
-    await expect(createThread({ title: '第一条 Thread' })).resolves.toEqual(created);
+    await expect(createThread({ title: 'PageOne. Thread' })).resolves.toEqual(created);
 
-    expect(api.post).toHaveBeenCalledWith('/v1/threads', { title: '第一条 Thread' });
+    expect(api.post).toHaveBeenCalledWith('/v1/threads', { title: 'PageOne. Thread' });
   });
 
   it('lists Threads through the canonical collection path', async () => {
@@ -65,7 +65,7 @@ describe('thread client', () => {
             sequence: 3,
             status: 'completed',
             role: 'user',
-            content: '问题',
+            content: 'Problem',
             timestamp: '2026-07-16T08:00:00Z',
             rag_trace: null,
           },
@@ -102,12 +102,12 @@ describe('thread client', () => {
 
   it('deletes through the canonical Thread path', async () => {
     vi.mocked(api.delete).mockResolvedValue({
-      data: { thread_id: 'thread_one', message: '成功删除 Thread' },
+      data: { thread_id: 'thread_one', message: 'SuccessDelete Thread' },
     });
 
     await expect(deleteThread('thread_one')).resolves.toEqual({
       thread_id: 'thread_one',
-      message: '成功删除 Thread',
+      message: 'SuccessDelete Thread',
     });
 
     expect(api.delete).toHaveBeenCalledWith('/v1/threads/thread_one');

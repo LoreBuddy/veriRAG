@@ -167,14 +167,14 @@ export const useChatStore = defineStore('chat', {
 
     inputPlaceholder(): string {
       if (this.currentPendingHitl) {
-        return '输入自定义补充，或选择上方选项后发送...';
+        return 'Enter a custom supplement or send after the top option is selected...';
       }
       const skillName = useCapabilityStore().selectedSkillName;
-      if (skillName === 'web-research') return '描述要调研的公开问题、时间范围或来源偏好…';
-      if (skillName === 'sql-assistant') return '描述要分析的业务问题、指标、维度与时间范围…';
-      if (skillName === 'sandbox') return '输入要在隔离环境中执行的代码…';
-      if (skillName === 'knowledge-base') return '询问已上传文档，并说明需要引用的范围…';
-      return '和喵喵说点什么吧... (Shift+Enter 换行)';
+      if (skillName === 'web-research') return 'DescriptionOpen questions to be investigated, time frame orSourcesPreferences…';
+      if (skillName === 'sql-assistant') return 'DescriptionOperational issues, indicators, dimensions and time frames to be analysed…';
+      if (skillName === 'sandbox') return 'Enter the code to be executed in a quarantine environment…';
+      if (skillName === 'knowledge-base') return 'Ask about uploaded documents and specify the sources you need...';
+      return 'Ask SuperMew anything... (Shift+Enter New line)';
     },
   },
 
@@ -260,7 +260,7 @@ export const useChatStore = defineStore('chat', {
         const existing = threadStore.threadById(threadId);
         if (!existing || !messages.length) return;
         const localTitle = this.getLocalThreadTitle(threadId, messages);
-        if (!existing.title || existing.title === threadId || existing.title === '新对话') {
+        if (!existing.title || existing.title === threadId || existing.title === 'New chat') {
           existing.title = localTitle;
         }
         existing.message_count = Math.max(existing.message_count, messages.length);
@@ -595,10 +595,10 @@ export const useChatStore = defineStore('chat', {
         useRunsStore().activeForThread(threadId) ||
         useThreadStore().threadById(threadId)?.isStreaming
       ) {
-        alert('当前会话仍有活跃运行，请先终止或等待完成后再清空');
+        alert('The current session is still active, please terminate or wait for completion before emptying');
         return;
       }
-      if (!confirm('确定要永久删除当前对话吗？喵？')) return;
+      if (!confirm('Delete this conversation permanently?')) return;
 
       try {
         await useThreadStore().deleteThread(threadId);
@@ -620,14 +620,14 @@ export const useChatStore = defineStore('chat', {
 
     async resumeHitl(hitl: HitlRequest, answer: string) {
       if (!hitl.runId || !hitl.hitlToken) {
-        alert('当前补充请求缺少可恢复的 Run 身份，请刷新对话后重试。');
+        alert('Current Supplementary Request Short of Recoverable Run I.D., please.New chatBackRetry。');
         return;
       }
       const authStore = useAuthStore();
       const runsStore = useRunsStore();
       const run = runsStore.byId[hitl.runId];
       if (!run) {
-        alert('运行状态尚未恢复，请刷新会话后重试。');
+        alert('Operation not restored, please.RefreshAfter SessionRetry。');
         return;
       }
 
@@ -666,7 +666,7 @@ export const useChatStore = defineStore('chat', {
       const capabilityStore = useCapabilityStore();
       try {
         if (!authStore.isAuthenticated) {
-          alert('请先登录');
+          alert('Please log in first.');
           return;
         }
 
@@ -678,15 +678,15 @@ export const useChatStore = defineStore('chat', {
           return;
         }
         if (this.isLoading) {
-          alert('当前会话已有回答正在生成，请先等待或终止该运行');
+          alert('The current session is being generated, please wait for or terminate the operation');
           return;
         }
 
         if (capabilityStore.selectedModeUnavailableReason) {
           alert(
             capabilityStore.selectedModeUnavailableReason === 'permission_required'
-              ? '当前账号没有使用所选能力的权限，请切换模式。'
-              : '所选能力的运行配置尚未就绪，请切换模式或稍后重试。'
+              ? 'The current account does not have permission to use the selected capacity. Switch mode。'
+              : 'The running configuration of the selected capabilities is not yet in place, please switch the mode or laterRetry。'
           );
           return;
         }

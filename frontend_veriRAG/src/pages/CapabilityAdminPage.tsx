@@ -32,7 +32,7 @@ interface CapabilityAdminPageProps {
 
 const initialSkillDraft = (): SkillFormDraft => ({
   description: '',
-  instructions: '# Workflow\n\n描述目标、步骤、边界和输出要求。',
+  instructions: '# Workflow\n\nDescriptionObjectives, steps, borders and export requirements。',
   allowedTools: [],
   requiredRoles: '',
   requiredSecrets: '',
@@ -135,7 +135,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
       setSqlDraft(sqlDraftFromConfig(current.sql_assistant));
       return true;
     } catch (reason: unknown) {
-      setError(errorMessage(reason, '能力控制面加载失败。'));
+      setError(errorMessage(reason, 'Capability controlFailed to load。'));
       return false;
     } finally {
       setLoading(false);
@@ -152,13 +152,13 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
       ...controlPlane.builtin_tools.map((tool) => ({
         name: tool.name,
         description: tool.description,
-        kind: '内建',
+        kind: 'built-in',
         enabled: true,
       })),
       ...controlPlane.custom_tools.map((tool) => ({
         name: tool.name,
         description: tool.description,
-        kind: '自定义',
+        kind: 'Custom',
         enabled: tool.enabled,
       })),
     ].sort((left, right) => left.name.localeCompare(right.name));
@@ -182,7 +182,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
       setNotice(successNotice);
       return updated;
     } catch (reason: unknown) {
-      setError(errorMessage(reason, '保存能力配置失败。'));
+      setError(errorMessage(reason, 'SaveCapacity ConfigurationFailed。'));
       return null;
     } finally {
       setSaving(false);
@@ -194,13 +194,13 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
     const enabled = !controlPlane.web_research.enabled;
     const updated = await mutate(
       () => updateWebResearchConfig(enabled),
-      `Tavily Keyless Web Research 已${enabled ? '启用' : '停用'}`
+      `Tavily Keyless Web Research Already${enabled ? 'Enabled' : 'Disable'}`
     );
     if (!updated) return;
     try {
       await onWebResearchUpdated();
     } catch (reason: unknown) {
-      setError(errorMessage(reason, '网络研究状态刷新失败。'));
+      setError(errorMessage(reason, 'Web ResearchStatusRefreshFailed。'));
     }
   }
 
@@ -211,11 +211,11 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
       const payload = buildSqlAssistantPayload(sqlDraft);
       const updated = await mutate(
         () => updateSqlAssistantConfig(payload),
-        'SQL Assistant 配置已保存'
+        'SQL Assistant ConfiguredSave'
       );
       if (updated) setSqlDraft(sqlDraftFromConfig(updated.sql_assistant));
     } catch (reason: unknown) {
-      setSqlFormError(errorMessage(reason, 'SQL Assistant 配置无效'));
+      setSqlFormError(errorMessage(reason, 'SQL Assistant Configure Invalid'));
     }
   }
 
@@ -256,30 +256,30 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
     setSkillFormError('');
     const name = skillName.trim();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) {
-      setSkillFormError('Skill 名称必须使用小写 kebab-case');
+      setSkillFormError('Skill nameYou have to use lowercase kebab-case');
       return;
     }
     try {
       const payload = buildManagedSkillPayload(skillDraft);
       const updated = editingSkill
-        ? await mutate(() => updateManagedSkill(name, payload), `已更新 Skill「${name}」`)
-        : await mutate(() => createManagedSkill({ name, ...payload }), `已创建 Skill「${name}」`);
+        ? await mutate(() => updateManagedSkill(name, payload), `Updated Skill「${name}」`)
+        : await mutate(() => createManagedSkill({ name, ...payload }), `AlreadyCreate Skill「${name}」`);
       if (updated) closeModal();
     } catch (reason: unknown) {
-      setSkillFormError(errorMessage(reason, 'Skill 配置无效'));
+      setSkillFormError(errorMessage(reason, 'Skill Configure Invalid'));
     }
   }
 
   async function removeSkill(skill: ManagedSkill) {
-    if (!window.confirm(`确定删除自定义 Skill「${skill.name}」吗？`)) return;
+    if (!window.confirm(`ConfirmDeleteCustom Skill「${skill.name}」You think so?？`)) return;
     setSaving(true);
     setError('');
     setNotice('');
     try {
       await deleteManagedSkill(skill.name);
-      if (await loadControlPlane()) setNotice(`已删除 Skill「${skill.name}」`);
+      if (await loadControlPlane()) setNotice(`AlreadyDelete Skill「${skill.name}」`);
     } catch (reason: unknown) {
-      setError(errorMessage(reason, '删除 Skill 失败。'));
+      setError(errorMessage(reason, 'Delete Skill Failed。'));
     } finally {
       setSaving(false);
     }
@@ -320,30 +320,30 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
     setToolFormError('');
     const name = toolName.trim();
     if (!/^[a-z][a-z0-9_.-]*$/.test(name)) {
-      setToolFormError('Tool 名称必须以小写字母开头，并仅包含小写字母、数字、点、下划线或连字符');
+      setToolFormError('Tool nameIt must start with lowercase letters and contain only lowercase letters, numbers, dots, underlineds or hyphens');
       return;
     }
     try {
       const payload = buildManagedHttpToolPayload(toolDraft);
       const updated = editingTool
-        ? await mutate(() => updateManagedTool(name, payload), `已更新 Tool「${name}」`)
-        : await mutate(() => createManagedTool({ name, ...payload }), `已创建 Tool「${name}」`);
+        ? await mutate(() => updateManagedTool(name, payload), `Updated Tool「${name}」`)
+        : await mutate(() => createManagedTool({ name, ...payload }), `AlreadyCreate Tool「${name}」`);
       if (updated) closeModal();
     } catch (reason: unknown) {
-      setToolFormError(errorMessage(reason, 'Tool 配置无效'));
+      setToolFormError(errorMessage(reason, 'Tool Configure Invalid'));
     }
   }
 
   async function removeTool(tool: ManagedHttpTool) {
-    if (!window.confirm(`确定删除自定义 Tool「${tool.name}」吗？`)) return;
+    if (!window.confirm(`ConfirmDeleteCustom Tool「${tool.name}」You think so?？`)) return;
     setSaving(true);
     setError('');
     setNotice('');
     try {
       await deleteManagedTool(tool.name);
-      if (await loadControlPlane()) setNotice(`已删除 Tool「${tool.name}」`);
+      if (await loadControlPlane()) setNotice(`AlreadyDelete Tool「${tool.name}」`);
     } catch (reason: unknown) {
-      setError(errorMessage(reason, '删除 Tool 失败。'));
+      setError(errorMessage(reason, 'Delete Tool Failed。'));
     } finally {
       setSaving(false);
     }
@@ -353,7 +353,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
     return (
       <div className="capability-admin-page" role="status">
         <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />
-        正在读取能力控制面…
+        Reading capability control face…
       </div>
     );
   }
@@ -363,8 +363,8 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
       <header className="capability-admin-header">
         <div>
           <span className="panel-eyebrow">Capability control plane</span>
-          <h1>Skill 与 Tool 管理</h1>
-          <p>配置内建与自定义 Skill、受限 HTTPS Tool，以及 SQL Assistant 和网页检索。</p>
+          <h1>Skill with Tool Management</h1>
+          <p>Configure built-in and custom Skill、Limited HTTPS Tool，and SQL Assistant & NetpageRetrieval。</p>
         </div>
         <div className="capability-admin-actions">
           <button
@@ -374,15 +374,15 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
             onClick={() => void loadControlPlane()}
           >
             <i className={`fa-solid fa-rotate${loading ? ' fa-spin' : ''}`} aria-hidden="true" />
-            刷新
+            Refresh
           </button>
           <button type="button" className="btn-primary" onClick={openCreateSkill}>
             <i className="fa-solid fa-plus" aria-hidden="true" />
-            新建 Skill
+            New skill
           </button>
           <button type="button" className="btn-primary is-lilac" onClick={openCreateTool}>
             <i className="fa-solid fa-plug" aria-hidden="true" />
-            新建 Tool
+            New tool
           </button>
         </div>
       </header>
@@ -391,14 +391,14 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
         <div className="operation-notice is-error" role="alert">
           <span>{error}</span>
           <button type="button" onClick={() => void loadControlPlane()}>
-            重试
+            Retry
           </button>
         </div>
       )}
       {notice && (
         <div className="operation-notice" role="status">
           <span>{notice}</span>
-          <button type="button" aria-label="关闭提示" onClick={() => setNotice('')}>
+          <button type="button" aria-label="CloseHint" onClick={() => setNotice('')}>
             <i className="fa-solid fa-xmark" aria-hidden="true" />
           </button>
         </div>
@@ -406,16 +406,16 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
 
       {controlPlane && (
         <>
-          <section className="capability-summary-grid" aria-label="能力控制面摘要">
+          <section className="capability-summary-grid" aria-label="Capability control summary">
             <article>
               <span className="summary-icon is-mint">
                 <i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true" />
               </span>
               <div>
                 <small>Skills</small>
-                <strong>{controlPlane.skills.length} 个</strong>
+                <strong>{controlPlane.skills.length} individual</strong>
                 <p>
-                  {enabledSkillCount} 个已启用，包含 {customSkillCount} 个自定义 Skill。
+                  {enabledSkillCount} NumbersEnabled，Organisation {customSkillCount} Custom Skill。
                 </p>
               </div>
             </article>
@@ -425,8 +425,8 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
               </span>
               <div>
                 <small>Custom Tools</small>
-                <strong>{controlPlane.custom_tools.length} 个</strong>
-                <p>{enabledToolCount} 个已启用；仅允许固定公共 HTTPS JSON Endpoint。</p>
+                <strong>{controlPlane.custom_tools.length} individual</strong>
+                <p>{enabledToolCount} NumbersEnabled；Allow only fixed public HTTPS JSON Endpoint。</p>
               </div>
             </article>
           </section>
@@ -444,12 +444,12 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                 <span
                   className={`status-pill${controlPlane.web_research.enabled ? ' is-enabled' : ' is-disabled'}`}
                 >
-                  {controlPlane.web_research.enabled ? '已启用' : '已停用'}
+                  {controlPlane.web_research.enabled ? 'AlreadyEnabled' : 'Disabled'}
                 </span>
               </div>
               <p>
-                使用 <code>X-Tavily-Access-Mode: keyless</code>，不需要 API Key。搜索仍经过 DNS
-                Pin、SSRF、超时与响应大小边界。
+                Use <code>X-Tavily-Access-Mode: keyless</code>，No API key required。The search is still going through. DNS
+                Pin、SSRF、Timeout Border with Response Size。
               </p>
               <button
                 type="button"
@@ -459,11 +459,11 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                 onClick={() => void toggleWebResearch()}
               >
                 {saving && <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />}
-                {controlPlane.web_research.enabled ? '停用网络研究' : '启用网络研究'}
+                {controlPlane.web_research.enabled ? 'DisableWeb Research' : 'Enable Web Research'}
               </button>
               <div className="provider-meta">
                 <span>
-                  <i className="fa-solid fa-key" aria-hidden="true" /> 无 API Key
+                  <i className="fa-solid fa-key" aria-hidden="true" /> None API Key
                 </span>
                 <span>
                   <i className="fa-solid fa-shield-halved" aria-hidden="true" /> Public HTTPS only
@@ -482,10 +482,10 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                 <span
                   className={`status-pill${controlPlane.sql_assistant.enabled ? ' is-enabled' : ' is-disabled'}`}
                 >
-                  {controlPlane.sql_assistant.enabled ? '已启用' : '已停用'}
+                  {controlPlane.sql_assistant.enabled ? 'AlreadyEnabled' : 'Disabled'}
                 </span>
               </div>
-              <p>DSN 本身不会写入数据库或返回前端；这里只保存服务端环境变量名称与只读策略。</p>
+              <p>DSN Do not write to a database orBackfrontend;hereonlySaveService-end environment variable name and read-only policy。</p>
               <div className="provider-meta">
                 <span>
                   <i className="fa-solid fa-vault" aria-hidden="true" />
@@ -493,7 +493,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                 </span>
                 <span className={controlPlane.sql_assistant.dsn_configured ? '' : 'is-danger'}>
                   <i className="fa-solid fa-circle" aria-hidden="true" />
-                  {controlPlane.sql_assistant.dsn_configured ? 'Secret 已配置' : 'Secret 未配置'}
+                  {controlPlane.sql_assistant.dsn_configured ? 'Secret Configured' : 'Secret Unconfigured'}
                 </span>
               </div>
             </article>
@@ -502,8 +502,8 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
           <section className="capability-admin-section">
             <header>
               <span className="panel-eyebrow">SQL policy</span>
-              <h2>SQL Assistant 配置</h2>
-              <p>配置独立只读凭据引用、Schema/Table 白名单、敏感列和查询预算。</p>
+              <h2>SQL Assistant Configure</h2>
+              <p>Configure independent read-only references、Schema/Table White List, Sensitive Columns and Query Budget。</p>
             </header>
             <form
               className="capability-sql-form"
@@ -519,12 +519,12 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     type="checkbox"
                   />
                   <span>
-                    <strong>启用 SQL Assistant</strong>
-                    <small>启用前必须在 API/Worker 环境中提供下面指定的 Secret。</small>
+                    <strong>Enable SQL Assistant</strong>
+                    <small>The required secrets must be configured in the API/worker environment before enabling.</small>
                   </span>
                 </label>
                 <label className="capability-form-field">
-                  <span>DSN Secret 名称</span>
+                  <span>DSN Secret Name</span>
                   <input
                     value={sqlDraft.dsnSecretName}
                     onChange={(event) =>
@@ -534,10 +534,10 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     placeholder="SQL_ASSISTANT_DSN"
                     autoComplete="off"
                   />
-                  <small>例如 ANALYTICS_READER_DSN；前端永远不接收 DSN 值。</small>
+                  <small>For example: ANALYTICS_READER_DSN；Frontend Never Receives DSN Value。</small>
                 </label>
                 <label className="capability-form-field">
-                  <span>预期数据库角色</span>
+                  <span>Expected database role</span>
                   <input
                     value={sqlDraft.expectedRole}
                     onChange={(event) =>
@@ -547,10 +547,10 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     placeholder="analytics_reader"
                     autoComplete="off"
                   />
-                  <small>用于校验 DSN username 与独立只读角色是否一致。</small>
+                  <small>For validation DSN username Consistency with an independent read-only role。</small>
                 </label>
                 <label className="capability-form-field">
-                  <span>允许的 Schemas</span>
+                  <span>Allowed Schemas</span>
                   <textarea
                     value={sqlDraft.allowedSchemas}
                     onChange={(event) =>
@@ -559,10 +559,10 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     rows={4}
                     placeholder={'analytics\nreporting'}
                   />
-                  <small>逗号或换行分隔。</small>
+                  <small>Comma orNew lineSeparate。</small>
                 </label>
                 <label className="capability-form-field">
-                  <span>允许的 Tables</span>
+                  <span>Allowed Tables</span>
                   <textarea
                     value={sqlDraft.allowedTables}
                     onChange={(event) =>
@@ -571,10 +571,10 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     rows={4}
                     placeholder={'analytics.orders\nanalytics.customers'}
                   />
-                  <small>使用 schema.table；为空时仍受允许 Schema 限制。</small>
+                  <small>Use schema.table；It is still allowed when it is empty. Schema Limits。</small>
                 </label>
                 <label className="capability-form-field capability-wide-field">
-                  <span>敏感列</span>
+                  <span>Sensitive Columns</span>
                   <textarea
                     value={sqlDraft.sensitiveColumns}
                     onChange={(event) =>
@@ -586,22 +586,22 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     rows={3}
                     placeholder={'analytics.customers.phone\nanalytics.customers.email'}
                   />
-                  <small>这些列会被策略层拒绝读取。</small>
+                  <small>These columns will be rejected by the policy layer.。</small>
                 </label>
               </div>
 
               <details className="capability-advanced-settings">
-                <summary>查询与结果预算</summary>
+                <summary>Query and Results Budgeting</summary>
                 <div className="capability-form-grid">
                   {(
                     [
-                      ['statementTimeoutSeconds', 'Statement Timeout（秒）', 0.001, 120, 'any'],
-                      ['maxRows', '最大返回行数', 1, 10_000, 1],
-                      ['maxResultBytes', '最大结果字节', 1024, 16_777_216, 1024],
-                      ['maxEstimatedCost', '最大估算 Cost', 0.001, 1_000_000_000, 'any'],
-                      ['maxEstimatedRows', '最大估算行数', 1, 1_000_000_000, 1],
-                      ['maxEstimatedBytes', '最大估算字节', 1024, 1_073_741_824, 1024],
-                      ['catalogCacheTtlSeconds', 'Catalog Cache TTL（秒）', 1, 3600, 1],
+                      ['statementTimeoutSeconds', 'Statement Timeout（sec）', 0.001, 120, 'any'],
+                      ['maxRows', 'MaxBackLines', 1, 10_000, 1],
+                      ['maxResultBytes', 'Maximum result bytes', 1024, 16_777_216, 1024],
+                      ['maxEstimatedCost', 'Maximum estimate Cost', 0.001, 1_000_000_000, 'any'],
+                      ['maxEstimatedRows', 'Maximum estimated rows', 1, 1_000_000_000, 1],
+                      ['maxEstimatedBytes', 'Maximum estimated bytes', 1024, 1_073_741_824, 1024],
+                      ['catalogCacheTtlSeconds', 'Catalog Cache TTL（sec）', 1, 3600, 1],
                     ] as const
                   ).map(([key, label, min, max, step]) => (
                     <label className="capability-form-field" key={key}>
@@ -626,13 +626,13 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
 
               {sqlFormError && <p className="capability-form-error">{sqlFormError}</p>}
               <footer className="capability-form-footer">
-                <span>保存后立即应用到当前 Runtime。</span>
+                <span>SaveApply to the current immediately after Runtime。</span>
                 <button type="submit" className="btn-primary" disabled={saving}>
                   <i
                     className={saving ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-floppy-disk'}
                     aria-hidden="true"
                   />
-                  保存 SQL 配置
+                  Save SQL configuration
                 </button>
               </footer>
             </form>
@@ -643,11 +643,11 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
               <div>
                 <span className="panel-eyebrow">Skill registry</span>
                 <h2>Skills</h2>
-                <p>内建 Skill 可编辑或停用；自定义 Skill 还可以删除。</p>
+                <p>built-in Skill Yeah.Editor disable; custom Skill It is okay.Delete。</p>
               </div>
               <button type="button" className="secondary-button" onClick={openCreateSkill}>
                 <i className="fa-solid fa-plus" aria-hidden="true" />
-                新建自定义 Skill
+                New Custom Skill
               </button>
             </header>
             <div className="capability-table-wrap">
@@ -656,9 +656,9 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                   <tr>
                     <th>Skill</th>
                     <th>Allowed Tools</th>
-                    <th>访问要求</th>
-                    <th>状态</th>
-                    <th>操作</th>
+                    <th>Request for a visit</th>
+                    <th>Status</th>
+                    <th>Operation</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -667,12 +667,12 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                       <td>
                         <strong>{skill.name}</strong>
                         <small>
-                          {skill.source === 'builtin' ? '内建' : '自定义'} · v{skill.version}
+                          {skill.source === 'builtin' ? 'built-in' : 'Custom'} · v{skill.version}
                         </small>
                         <p>{skill.description}</p>
                       </td>
                       <td>
-                        {skill.allowed_tools.length ? skill.allowed_tools.join(', ') : '无 Tool'}
+                        {skill.allowed_tools.length ? skill.allowed_tools.join(', ') : 'None Tool'}
                       </td>
                       <td>
                         {skill.required_roles.length > 0 && (
@@ -682,21 +682,21 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                           <span>Secret: {skill.required_secrets.join(', ')}</span>
                         )}
                         {!skill.required_roles.length && !skill.required_secrets.length && (
-                          <span>无额外要求</span>
+                          <span>No additional request</span>
                         )}
                       </td>
                       <td>
                         <span
                           className={`status-pill${skill.enabled ? ' is-enabled' : ' is-disabled'}`}
                         >
-                          {skill.enabled ? '已启用' : '已停用'}
+                          {skill.enabled ? 'AlreadyEnabled' : 'Disabled'}
                         </span>
                       </td>
                       <td>
                         <div className="capability-row-actions">
                           <button
                             type="button"
-                            aria-label={`编辑 ${skill.name}`}
+                            aria-label={`Edit ${skill.name}`}
                             onClick={() => openEditSkill(skill)}
                           >
                             <i className="fa-regular fa-pen-to-square" aria-hidden="true" />
@@ -705,7 +705,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                             <button
                               type="button"
                               className="is-danger"
-                              aria-label={`删除 ${skill.name}`}
+                              aria-label={`Delete ${skill.name}`}
                               disabled={saving}
                               onClick={() => void removeSkill(skill)}
                             >
@@ -725,21 +725,21 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
             <header className="capability-section-heading">
               <div>
                 <span className="panel-eyebrow">Declarative integrations</span>
-                <h2>自定义 HTTPS Tools</h2>
-                <p>支持 GET/POST JSON、JSON Schema、静态 Header 与环境 Secret Header 引用。</p>
+                <h2>Custom HTTPS tools</h2>
+                <p>Support GET/POST JSON、JSON Schema、Static Header Environment Secret Header References。</p>
               </div>
               <button type="button" className="secondary-button" onClick={openCreateTool}>
                 <i className="fa-solid fa-plus" aria-hidden="true" />
-                新建自定义 Tool
+                New Custom Tool
               </button>
             </header>
             {!controlPlane.custom_tools.length ? (
               <div className="capability-empty-tools">
                 <i className="fa-solid fa-plug-circle-plus" aria-hidden="true" />
-                <strong>还没有自定义 Tool</strong>
-                <p>创建一个固定公共 HTTPS JSON Endpoint，再将它绑定到自定义 Skill。</p>
+                <strong>Not yet defined Tool</strong>
+                <p>CreateA fixed public HTTPS JSON Endpoint，Then we tie it to a custom. Skill。</p>
                 <button type="button" className="btn-primary" onClick={openCreateTool}>
-                  创建第一个 Tool
+                  CreatePageOne. Tool
                 </button>
               </div>
             ) : (
@@ -749,9 +749,9 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     <tr>
                       <th>Tool</th>
                       <th>Endpoint</th>
-                      <th>策略</th>
-                      <th>状态</th>
-                      <th>操作</th>
+                      <th>Policy</th>
+                      <th>Status</th>
+                      <th>Operation</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -772,26 +772,26 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                           <span>
                             {tool.timeout_seconds}s · {formatBytes(tool.max_response_bytes)}
                           </span>
-                          {tool.requires_approval && <span>需要人工审批</span>}
+                          {tool.requires_approval && <span>Need manual approval</span>}
                           {tool.required_roles.length > 0 && (
                             <span>Role: {tool.required_roles.join(', ')}</span>
                           )}
                           {Object.keys(tool.secret_headers).length > 0 && (
-                            <span>{Object.keys(tool.secret_headers).length} 个 Secret Header</span>
+                            <span>{Object.keys(tool.secret_headers).length} individual Secret Header</span>
                           )}
                         </td>
                         <td>
                           <span
                             className={`status-pill${tool.enabled ? ' is-enabled' : ' is-disabled'}`}
                           >
-                            {tool.enabled ? '已启用' : '已停用'}
+                            {tool.enabled ? 'AlreadyEnabled' : 'Disabled'}
                           </span>
                         </td>
                         <td>
                           <div className="capability-row-actions">
                             <button
                               type="button"
-                              aria-label={`编辑 ${tool.name}`}
+                              aria-label={`Edit ${tool.name}`}
                               onClick={() => openEditTool(tool)}
                             >
                               <i className="fa-regular fa-pen-to-square" aria-hidden="true" />
@@ -799,7 +799,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                             <button
                               type="button"
                               className="is-danger"
-                              aria-label={`删除 ${tool.name}`}
+                              aria-label={`Delete ${tool.name}`}
                               disabled={saving}
                               onClick={() => void removeTool(tool)}
                             >
@@ -839,18 +839,18 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                   {editingSkill ? 'Edit skill' : 'Create skill'}
                 </span>
                 <h2 id="skill-form-title">
-                  {editingSkill ? `编辑 ${editingSkill.name}` : '新建自定义 Skill'}
+                  {editingSkill ? `Edit ${editingSkill.name}` : 'New Custom Skill'}
                 </h2>
-                <p>Skill 保存指令与允许使用的 Tool；保存后立即生效。</p>
+                <p>Skill SaveCommands and permitted use Tool；SaveEffective immediately thereafter。</p>
               </div>
-              <button type="button" aria-label="关闭" onClick={closeModal}>
+              <button type="button" aria-label="Close" onClick={closeModal}>
                 <i className="fa-solid fa-xmark" aria-hidden="true" />
               </button>
             </header>
             <form onSubmit={(event) => void saveSkill(event)}>
               <div className="capability-form-grid">
                 <label className="capability-form-field capability-wide-field">
-                  <span>Skill 名称</span>
+                  <span>Skill name</span>
                   <input
                     value={skillName}
                     onChange={(event) => setSkillName(event.target.value)}
@@ -860,28 +860,28 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     disabled={Boolean(editingSkill)}
                     autoComplete="off"
                   />
-                  <small>小写 kebab-case；创建后不可改名。</small>
+                  <small>Lowercase kebab-case；CreateThen you cannot change your name.。</small>
                 </label>
                 <label className="capability-form-field capability-wide-field">
-                  <span>描述</span>
+                  <span>Description</span>
                   <input
                     value={skillDraft.description}
                     onChange={(event) =>
                       setSkillDraft((current) => ({ ...current, description: event.target.value }))
                     }
                     maxLength={500}
-                    placeholder="说明这个 Skill 何时使用"
+                    placeholder="Which means this. Skill When to use"
                   />
                 </label>
                 <label className="capability-form-field capability-wide-field">
-                  <span>Skill 指令</span>
+                  <span>Skill Command</span>
                   <textarea
                     value={skillDraft.instructions}
                     onChange={(event) =>
                       setSkillDraft((current) => ({ ...current, instructions: event.target.value }))
                     }
                     rows={10}
-                    placeholder={'# Workflow\n描述目标、步骤、边界和输出要求。'}
+                    placeholder={'# Workflow\nDescriptionObjectives, steps, borders and export requirements。'}
                   />
                 </label>
                 <label className="capability-form-field">
@@ -896,7 +896,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     }
                     placeholder="admin"
                   />
-                  <small>逗号或换行分隔。</small>
+                  <small>Comma orNew lineSeparate。</small>
                 </label>
                 <label className="capability-form-field">
                   <span>Required Secrets</span>
@@ -910,7 +910,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     }
                     placeholder="OPTIONAL_SECRET_NAME"
                   />
-                  <small>只填写环境变量名称，不填写 Secret 值。</small>
+                  <small>Only name of environment variable, not Secret Value。</small>
                 </label>
               </div>
               <fieldset className="capability-tool-picker">
@@ -935,13 +935,13 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                         {tool.kind} · {tool.description}
                       </small>
                     </span>
-                    {!tool.enabled && <em>已停用</em>}
+                    {!tool.enabled && <em>Disabled</em>}
                   </label>
                 ))}
               </fieldset>
               <label className="capability-toggle-field">
                 <input
-                  aria-label="启用 Skill"
+                  aria-label="Enable skill"
                   type="checkbox"
                   checked={skillDraft.enabled}
                   onChange={(event) =>
@@ -949,21 +949,21 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                   }
                 />
                 <span>
-                  <strong>启用 Skill</strong>
-                  <small>保存后立即启用或停用。</small>
+                  <strong>Enable skill</strong>
+                  <small>SaveImmediately afterEnabledOr disable。</small>
                 </span>
               </label>
               {skillFormError && <p className="capability-form-error">{skillFormError}</p>}
               <footer>
                 <button type="button" className="secondary-button" onClick={closeModal}>
-                  取消
+                  Cancel
                 </button>
                 <button type="submit" className="btn-primary" disabled={saving}>
                   <i
                     className={saving ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-floppy-disk'}
                     aria-hidden="true"
                   />
-                  保存 Skill
+                  Save skill
                 </button>
               </footer>
             </form>
@@ -991,20 +991,20 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
               <div>
                 <span className="panel-eyebrow">{editingTool ? 'Edit tool' : 'Create tool'}</span>
                 <h2 id="tool-form-title">
-                  {editingTool ? `编辑 ${editingTool.name}` : '新建自定义 HTTPS Tool'}
+                  {editingTool ? `Edit ${editingTool.name}` : 'New Custom HTTPS Tool'}
                 </h2>
                 <p>
-                  只支持声明式公共 HTTPS JSON 调用，不执行上传的 Python、Shell 或任意服务端代码。
+                  Only pro-declaration public HTTPS JSON Call, do not execute upload Python、Shell or any service-end code。
                 </p>
               </div>
-              <button type="button" aria-label="关闭" onClick={closeModal}>
+              <button type="button" aria-label="Close" onClick={closeModal}>
                 <i className="fa-solid fa-xmark" aria-hidden="true" />
               </button>
             </header>
             <form onSubmit={(event) => void saveTool(event)}>
               <div className="capability-form-grid">
                 <label className="capability-form-field">
-                  <span>Tool 名称</span>
+                  <span>Tool name</span>
                   <input
                     value={toolName}
                     onChange={(event) => setToolName(event.target.value)}
@@ -1014,10 +1014,10 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     disabled={Boolean(editingTool)}
                     autoComplete="off"
                   />
-                  <small>创建后不可改名，且不能覆盖内建 Tool。</small>
+                  <small>CreateIt cannot be changed and it cannot cover the interior. Tool。</small>
                 </label>
                 <label className="capability-form-field">
-                  <span>分组</span>
+                  <span>Group</span>
                   <input
                     value={toolDraft.group}
                     onChange={(event) =>
@@ -1028,18 +1028,18 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                   />
                 </label>
                 <label className="capability-form-field capability-wide-field">
-                  <span>描述</span>
+                  <span>Description</span>
                   <input
                     value={toolDraft.description}
                     onChange={(event) =>
                       setToolDraft((current) => ({ ...current, description: event.target.value }))
                     }
                     maxLength={1000}
-                    placeholder="说明 Tool 的用途和返回内容"
+                    placeholder="Annotations Tool Usees andBackContents"
                   />
                 </label>
                 <label className="capability-form-field capability-wide-field">
-                  <span>固定 HTTPS Endpoint</span>
+                  <span>Fixed HTTPS endpoint</span>
                   <input
                     type="url"
                     value={toolDraft.endpoint}
@@ -1049,7 +1049,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     maxLength={2048}
                     placeholder="https://api.example-service.com/v1/search"
                   />
-                  <small>必须是公共 FQDN 或全局 IP；禁止凭据、Fragment、私网与特殊用途地址。</small>
+                  <small>It has to be public. FQDN Or global. IP；Prohibition of evidence、Fragment、Private Internet and Special Purpose Address。</small>
                 </label>
                 <label className="capability-form-field">
                   <span>Method</span>
@@ -1078,7 +1078,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                   />
                 </label>
                 <label className="capability-form-field">
-                  <span>静态 Headers（JSON）</span>
+                  <span>Static Headers（JSON）</span>
                   <textarea
                     value={toolDraft.staticHeaders}
                     onChange={(event) =>
@@ -1088,7 +1088,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     spellCheck={false}
                     placeholder='{"X-Client":"SuperMew"}'
                   />
-                  <small>Authorization、X-API-Key 等敏感 Header 必须使用右侧 Secret 引用。</small>
+                  <small>Authorization、X-API-Key Waiting for sensitivity. Header Must Use Right Secret References。</small>
                 </label>
                 <label className="capability-form-field">
                   <span>Secret Headers（JSON）</span>
@@ -1101,7 +1101,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     spellCheck={false}
                     placeholder='{"Authorization":"RELEASE_API_TOKEN"}'
                   />
-                  <small>值是环境变量名称，真实 Secret 不进入控制面。</small>
+                  <small>Value is the name of the environment variable, real Secret No access to control.。</small>
                 </label>
                 <label className="capability-form-field">
                   <span>Required Roles</span>
@@ -1114,7 +1114,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                   />
                 </label>
                 <label className="capability-form-field">
-                  <span>Timeout（秒）</span>
+                  <span>Timeout（sec）</span>
                   <input
                     type="number"
                     min={0.001}
@@ -1130,7 +1130,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                   />
                 </label>
                 <label className="capability-form-field">
-                  <span>最大响应字节</span>
+                  <span>Max. Response bytes</span>
                   <input
                     type="number"
                     min={1024}
@@ -1149,7 +1149,7 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
               <div className="capability-toggle-grid">
                 <label className="capability-toggle-field">
                   <input
-                    aria-label="启用自定义 Tool"
+                    aria-label="Enable custom tool"
                     type="checkbox"
                     checked={toolDraft.enabled}
                     onChange={(event) =>
@@ -1157,8 +1157,8 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     }
                   />
                   <span>
-                    <strong>启用</strong>
-                    <small>保存后立即可用。</small>
+                    <strong>Enabled</strong>
+                    <small>Available immediately after saving.</small>
                   </span>
                 </label>
                 <label className="capability-toggle-field">
@@ -1170,8 +1170,8 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     }
                   />
                   <span>
-                    <strong>幂等</strong>
-                    <small>声明重复调用不会产生额外副作用。</small>
+                    <strong>Idempotent</strong>
+                    <small>Repeated calls must not create additional side effects.</small>
                   </span>
                 </label>
                 <label className="capability-toggle-field">
@@ -1186,22 +1186,22 @@ export default function CapabilityAdminPage({ onWebResearchUpdated }: Capability
                     }
                   />
                   <span>
-                    <strong>需要审批</strong>
-                    <small>每个 Run 必须显式授权后才能调用。</small>
+                    <strong>Approval required</strong>
+                    <small>Each run requires explicit authorization before invocation.</small>
                   </span>
                 </label>
               </div>
               {toolFormError && <p className="capability-form-error">{toolFormError}</p>}
               <footer>
                 <button type="button" className="secondary-button" onClick={closeModal}>
-                  取消
+                  Cancel
                 </button>
                 <button type="submit" className="btn-primary" disabled={saving}>
                   <i
                     className={saving ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-floppy-disk'}
                     aria-hidden="true"
                   />
-                  保存 Tool
+                  Save tool
                 </button>
               </footer>
             </form>

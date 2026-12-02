@@ -27,7 +27,7 @@ function errorMessage(error: unknown, fallback: string): string {
 /** Always read the latest token: access tokens rotate during long runs. */
 function accessToken(): string {
     const token = getAuthSession()?.access_token;
-    if (!token) throw new Error('登录已失效，请重新登录');
+    if (!token) throw new Error('Login is invalid. Please re-enter.');
     return token;
 }
 
@@ -116,12 +116,12 @@ export const useChatStore = create<ChatState>((set, get) => ({
                 }));
             } catch (error: unknown) {
                 if (!isStale()) {
-                    set({ eventError: errorMessage(error, '运行轨迹加载失败，请稍后重试。') });
+                    set({ eventError: errorMessage(error, 'Run TracksFailed to load，Please, later.Retry。') });
                 }
             }
         } catch (error: unknown) {
             if (!isStale()) {
-                set({ eventError: errorMessage(error, 'History加载失败，请稍后重试。') });
+                set({ eventError: errorMessage(error, 'HistoryFailed to load，Please, later.Retry。') });
             }
         }
     },
@@ -167,7 +167,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
                 set({ threadId, sendingThreadId: threadId });
                 useThreadStore.getState().prepend({
                     thread_id: thread.thread_id,
-                    title: thread.title || '新对话',
+                    title: thread.title || 'New chat',
                     message_count: thread.message_count,
                     updated_at: thread.updated_at,
                     version: thread.version,
@@ -238,7 +238,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
                     if (!isCurrent()) return;
                     set({
                         runState: projection,
-                        eventError: errorMessage(error, '运行轨迹加载失败，请稍后重试。'),
+                        eventError: errorMessage(error, 'Run TracksFailed to load，Please, later.Retry。'),
                     });
                 }
             };
@@ -262,7 +262,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
                     text:
                         assistantMessage?.content ||
                         projection.messageText ||
-                        '运行已完成，但没有返回助手内容。',
+                        'RunCompleted，But not yet.BackAssistant Content。',
                     status: assistantMessage?.status || 'completed',
                     isThinking: false,
                     ragTrace: assistantMessage?.rag_trace || null,
@@ -275,8 +275,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
                     ...m,
                     text:
                         run.status === 'waiting_input'
-                            ? projection.pendingHitl?.prompt || '运行正在等待补充信息。'
-                            : run.error?.message || '运行未完成，请稍后重新连接。',
+                            ? projection.pendingHitl?.prompt || 'Run is waiting for additional information。'
+                            : run.error?.message || 'Run incomplete, reconnect later。',
                     status: run.status,
                     isThinking: false,
                     isHitlRequest: run.status === 'waiting_input',
@@ -288,7 +288,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
         } catch (error: unknown) {
             updateAssistant((m) => ({
                 ...m,
-                text: errorMessage(error, '发送失败，请稍后重试'),
+                text: errorMessage(error, 'SendFailed，Please, later.Retry'),
                 status: 'failed',
                 isThinking: false,
             }));

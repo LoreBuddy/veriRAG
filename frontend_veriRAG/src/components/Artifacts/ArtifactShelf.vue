@@ -5,7 +5,7 @@
         <i class="fa-solid fa-cube" aria-hidden="true"></i>
         Artifacts
       </span>
-      <small>{{ artifacts.length }} 项</small>
+      <small>{{ artifacts.length }} Item</small>
     </div>
 
     <div class="artifact-grid">
@@ -21,7 +21,7 @@
               · {{ formatBytes(artifact.sizeBytes) }}</template
             >
           </small>
-          <small v-if="artifact.toolName">来自 {{ artifact.toolName }}</small>
+          <small v-if="artifact.toolName">From {{ artifact.toolName }}</small>
         </span>
         <button
           type="button"
@@ -58,7 +58,7 @@
         class="artifact-preview-dialog"
         role="dialog"
         aria-modal="true"
-        :aria-label="`预览 ${preview.name}`"
+        :aria-label="`Preview ${preview.name}`"
         tabindex="-1"
         @keydown="handleDialogKeydown"
       >
@@ -70,7 +70,7 @@
           <button
             ref="closeButtonRef"
             type="button"
-            aria-label="关闭 Artifact 预览"
+            aria-label="Close Artifact Preview"
             @click="closePreview"
           >
             <i class="fa-solid fa-xmark"></i>
@@ -134,8 +134,8 @@ const formatBytes = (bytes: number) => {
 };
 
 const artifactActionTitle = (artifact: RunArtifactState) => {
-  if (!isFetchableArtifactUri(artifact.uri)) return '该 Artifact 仅记录身份，暂无鉴权下载地址';
-  return canPreview(artifact.mediaType) ? `预览 ${artifact.name}` : `下载 ${artifact.name}`;
+  if (!isFetchableArtifactUri(artifact.uri)) return 'The Artifact Only record the identity, but not the address.';
+  return canPreview(artifact.mediaType) ? `Preview ${artifact.name}` : `Download ${artifact.name}`;
 };
 
 const downloadBlob = (blob: Blob, name: string) => {
@@ -227,7 +227,7 @@ const openArtifact = async (artifact: RunArtifactState) => {
     await nextTick();
     closeButtonRef.value?.focus();
   } catch (error) {
-    errorMessage.value = `Artifact 打开失败：${getPublicError(error).message}`;
+    errorMessage.value = `Artifact OpenFailed：${getPublicError(error).message}`;
   } finally {
     loadingId.value = '';
   }

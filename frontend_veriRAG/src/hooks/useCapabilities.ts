@@ -52,7 +52,7 @@ export function useCapabilities(session: AuthSession | null) {
             .catch((error: unknown) => {
                 if (!current) return;
                 setWebResearchError(
-                    error instanceof Error ? error.message : '网络研究能力目录加载失败。'
+                    error instanceof Error ? error.message : 'Web ResearchCapability DirectoryFailed to load。'
                 );
                 setWebResearchStatus('error');
             });
@@ -82,7 +82,7 @@ export function useCapabilities(session: AuthSession | null) {
         } catch (error: unknown) {
             if (getAuthSession()?.username === username) {
                 setWebResearchError(
-                    error instanceof Error ? error.message : '网络研究配置更新失败。'
+                    error instanceof Error ? error.message : 'Web ResearchConfigure UpdatesFailed。'
                 );
                 setWebResearchStatus('error');
             }

@@ -10,8 +10,8 @@ function RestoringSession() {
                     <img src={superMewMark} className="brand-mark-image" alt="" />
                 </span>
                 <i className="fa-solid fa-spinner fa-spin" />
-                <h1>正在恢复登录状态</h1>
-                <p>正在安全连接你的私有知识空间…</p>
+                <h1>Restoring sign-in...</h1>
+                <p>I am trying to reach you safely.PrivateKnowledge space…</p>
             </div>
         </section>
     );

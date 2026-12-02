@@ -13,11 +13,11 @@ export default function LoginPage() {
                     <span>SuperMew Knowledge Copilot</span>
                 </div>
                 <h2>
-                    让每一份知识
+                    ♪ Let every knowledge
                     <br />
-                    都有清晰的回声。
+                    There is a clear echo.。
                 </h2>
-                <p>混合检索、并行 Agent、证据精排与可追溯引用，汇聚在同一个工作台里。</p>
+                <p>Hybrid retrieval, parallel agents, evidence ranking, and traceable citations in one workspace.</p>
                 <div className="auth-feature-list">
                     <div>
                         <i className="fa-solid fa-magnifying-glass-chart" />
@@ -29,15 +29,15 @@ export default function LoginPage() {
                     <div>
                         <i className="fa-solid fa-diagram-project" />
                         <span>
-                            <strong>并行 Agent</strong>
-                            <small>复杂问题自动拆解与合成</small>
+                            <strong>Parallel agents</strong>
+                            <small>Break down and synthesize complex questions</small>
                         </span>
                     </div>
                     <div>
                         <i className="fa-regular fa-file-lines" />
                         <span>
-                            <strong>可信引用</strong>
-                            <small>答案与原始证据一一对齐</small>
+                            <strong>Cited evidence</strong>
+                            <small>Match answers to their original sources</small>
                         </span>
                     </div>
                 </div>
@@ -49,13 +49,13 @@ export default function LoginPage() {
                     </span>
                     <div>
                         <span className="auth-eyebrow">{isLogin ? 'Welcome back' : 'Create account'}</span>
-                        <h1>{isLogin ? '登录veriRAG' : '注册veriRAG'}</h1>
+                        <h1>{isLogin ? 'Sign in to veriRAG' : 'Create your veriRAG account'}</h1>
                     </div>
                 </div>
                 <p className="auth-description">
                     {isLogin
-                        ? '进入你的私有知识空间，继续上一次对话。'
-                        : '创建账号后即可开始对话和保存历史记录。'}
+                        ? 'Open your private knowledge space and continue where you left off.'
+                        : 'Create an account to start chats and save your history.'}
                 </p>
                 {form.notice && (
                     <p className="operation-notice" role="status">
@@ -64,7 +64,7 @@ export default function LoginPage() {
                 )}
                 <form className="auth-form" onSubmit={form.submit}>
                     <label className="form-field">
-                        <span>邮箱</span>
+                        <span>Email</span>
                         <span className="field-input">
                             <i className="fa-regular fa-envelope" />
                             <input
@@ -72,12 +72,12 @@ export default function LoginPage() {
                                 onChange={(event) => form.setEmail(event.target.value)}
                                 type="email"
                                 autoComplete="email"
-                                placeholder="请输入邮箱"
+                                placeholder="Enter your email"
                             />
                         </span>
                     </label>
                     <label className="form-field">
-                        <span>密码</span>
+                        <span>Password</span>
                         <span className="field-input">
                             <i className="fa-solid fa-lock" />
                             <input
@@ -85,22 +85,22 @@ export default function LoginPage() {
                                 onChange={(event) => form.setPassword(event.target.value)}
                                 type="password"
                                 autoComplete={isLogin ? 'current-password' : 'new-password'}
-                                placeholder="请输入密码"
+                                placeholder="Enter your password"
                             />
                         </span>
                     </label>
                     <button className="auth-submit" type="submit" disabled={form.loading}>
-                        <span>{form.loading ? '正在连接...' : isLogin ? '进入工作台' : '创建账号'}</span>
+                        <span>{form.loading ? 'Connecting...' : isLogin ? 'Open workspace' : 'Create account'}</span>
                         <i className={form.loading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-arrow-right'} />
                     </button>
                 </form>
                 <div className="auth-divider">
-                    <span>或者</span>
+                    <span>or</span>
                 </div>
                 <button className="auth-switch" type="button" onClick={form.toggleMode}>
-                    {isLogin ? '还没有账号？创建一个' : '已有账号？返回登录'}
+                    {isLogin ? 'New here? Create an account' : 'Already have an account? Sign in'}
                 </button>
-                <p className="auth-footnote">登录即表示你理解 AI 输出需要经过必要的人工复核。</p>
+                <p className="auth-footnote">By signing in, you acknowledge that AI output requires human review.</p>
             </div>
         </section>
     );

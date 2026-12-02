@@ -12,7 +12,7 @@ vi.mock('@/threads/threadClient', () => ({
 function threadSummary(threadId = 'thread-1', activeRunStatus: string | null = null) {
   return {
     thread_id: threadId,
-    title: '历史 Thread',
+    title: 'History Thread',
     message_count: 2,
     updated_at: '2026-07-16T08:00:00Z',
     version: 4,
@@ -54,12 +54,12 @@ describe('Thread history store', () => {
     });
     const store = useThreadStore();
 
-    await expect(store.createThread('新的 Thread')).resolves.toMatchObject({
+    await expect(store.createThread('New Thread')).resolves.toMatchObject({
       thread_id: 'thread-created',
       isStreaming: false,
     });
 
-    expect(createThread).toHaveBeenCalledWith({ title: '新的 Thread' });
+    expect(createThread).toHaveBeenCalledWith({ title: 'New Thread' });
     expect(store.threads[0].thread_id).toBe('thread-created');
   });
 
@@ -82,7 +82,7 @@ describe('Thread history store', () => {
   it('removes only the deleted Thread after canonical deletion succeeds', async () => {
     vi.mocked(deleteThread).mockResolvedValue({
       thread_id: 'thread-1',
-      message: '成功删除 Thread',
+      message: 'SuccessDelete Thread',
     });
     const store = useThreadStore();
     store.threads = [
@@ -100,7 +100,7 @@ describe('Thread history store', () => {
       },
     ];
 
-    await expect(store.deleteThread('thread-1')).resolves.toBe('成功删除 Thread');
+    await expect(store.deleteThread('thread-1')).resolves.toBe('SuccessDelete Thread');
 
     expect(deleteThread).toHaveBeenCalledWith('thread-1');
     expect(store.threads.map((thread) => thread.thread_id)).toEqual(['thread-2']);
@@ -126,7 +126,7 @@ describe('Thread history store', () => {
     await expect(duplicate).resolves.toBeNull();
     expect(deleteThread).toHaveBeenCalledOnce();
 
-    finish({ thread_id: 'thread-1', message: '已删除' });
+    finish({ thread_id: 'thread-1', message: 'AlreadyDelete' });
     await first;
     expect(store.isDeletingThread('thread-1')).toBe(false);
   });

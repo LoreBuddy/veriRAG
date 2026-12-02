@@ -54,14 +54,14 @@ export const useModelStore = defineStore('models', {
     async createProfile(payload: ModelProfilePayload) {
       return this.runMutation(
         () => createModelProfile(payload),
-        `已创建 Model Profile「${payload.display_name}」`
+        `AlreadyCreate Model Profile「${payload.display_name}」`
       );
     },
 
     async updateProfile(profileId: string, payload: ModelProfilePayload) {
       return this.runMutation(
         () => updateModelProfile(profileId, payload),
-        `已更新 Model Profile「${payload.display_name}」`
+        `Updated Model Profile「${payload.display_name}」`
       );
     },
 
@@ -71,7 +71,7 @@ export const useModelStore = defineStore('models', {
       try {
         await deleteModelProfile(profileId);
         await this.fetchControlPlane();
-        this.notice = 'Model Profile 已删除';
+        this.notice = 'Model Profile AlreadyDelete';
       } catch (error) {
         const publicError = getPublicError(error);
         this.error = publicError.message;
@@ -84,7 +84,7 @@ export const useModelStore = defineStore('models', {
     async assignRole(role: ModelRole, profileId: string) {
       return this.runMutation(
         () => assignModelRole(role, { profile_id: profileId }),
-        `已更新 ${role} 模型；新 Assignment 仅影响后续 Run`
+        `Updated ${role} models; new Assignment Impact follow-up only Run`
       );
     },
 

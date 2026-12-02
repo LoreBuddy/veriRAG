@@ -8,7 +8,7 @@ const dataset = {
   cases: [
     {
       id: 'case-1',
-      question: '问题一',
+      question: 'Question one.',
       expected: {},
     },
   ],
@@ -23,8 +23,8 @@ describe('normalizeRagEvaluationDataset', () => {
     expect(() =>
       normalizeRagEvaluationDataset({
         ...dataset,
-        cases: [dataset.cases[0], { ...dataset.cases[0], id: ' case-1 ', question: '问题二' }],
+        cases: [dataset.cases[0], { ...dataset.cases[0], id: ' case-1 ', question: 'Question II' }],
       })
-    ).toThrow('Case ID “case-1” 重复（第 1、2 项）');
+    ).toThrow('Case ID “case-1” Repeat（Page 1、2 Item）');
   });
 });

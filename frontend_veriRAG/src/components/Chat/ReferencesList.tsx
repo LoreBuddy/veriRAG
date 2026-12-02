@@ -14,9 +14,9 @@ export default function ReferencesList({ messageId, chunks }: ReferencesListProp
             <summary className="references-title">
                 <span>
                     <i className="fa-solid fa-link" aria-hidden="true" />
-                    参考来源
+                    References
                 </span>
-                <small>{chunks.length} 个片段</small>
+                <small>{chunks.length} individualchunks</small>
             </summary>
             <ul className="sources-list references-list">
                 {chunks.map((source, index) => (
@@ -28,7 +28,7 @@ export default function ReferencesList({ messageId, chunks }: ReferencesListProp
                         <button
                             className="ref-index"
                             type="button"
-                            aria-label={`跳转到引用 ${index + 1}`}
+                            aria-label={`Jump to Reference ${index + 1}`}
                             onClick={() => scrollToSource(messageId, index + 1)}
                         >
                             {index + 1}
@@ -40,12 +40,12 @@ export default function ReferencesList({ messageId, chunks }: ReferencesListProp
                                     {source.filename}
                                 </strong>
                                 {source.page_number && (
-                                    <span className="source-page">第 {source.page_number} 页</span>
+                                    <span className="source-page">Page {source.page_number} page</span>
                                 )}
                             </div>
                             <div className="source-meta-line">
                                 RRF #{source.rrf_rank || index + 1}
-                                {source.rerank_score != null && ` · 精排 ${source.rerank_score.toFixed(2)}`}
+                                {source.rerank_score != null && ` · Prefecture ${source.rerank_score.toFixed(2)}`}
                             </div>
                             {source.text && <p className="source-excerpt">{source.text}</p>}
                         </div>

@@ -10,7 +10,7 @@ export function requireThreadId(value: unknown): string {
   if (!isThreadId(value)) {
     throw getPublicError({
       code: 'INVALID_REQUEST',
-      message: 'Thread ID 格式不正确',
+      message: 'Thread ID Malformed format',
       retryable: false,
       category: 'thread',
     });

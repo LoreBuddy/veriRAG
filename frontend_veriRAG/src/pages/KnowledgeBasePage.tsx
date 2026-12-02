@@ -96,7 +96,7 @@ function retryMessage(message: string, nextRetryAt?: string | null): string {
     hour12: false,
     timeZone: 'Asia/Shanghai',
   }).format(timestamp);
-  return `${message}；下次重试：${formatted}`;
+  return `${message}；Next time.Retry：${formatted}`;
 }
 
 function jobTimestamp(job: { updated_at?: string; created_at?: string }): number {
@@ -120,35 +120,35 @@ function latestJobsByKey<T extends { job_id: string; updated_at?: string; create
 
 function createUploadSteps(): UploadStep[] {
   return [
-    { key: 'upload', label: '文档上传', percent: 0, status: 'pending', message: '' },
-    { key: 'reserve', label: '候选版本准备', percent: 0, status: 'pending', message: '' },
-    { key: 'parse', label: '解析与版本化分块', percent: 0, status: 'pending', message: '' },
+    { key: 'upload', label: 'Document upload', percent: 0, status: 'pending', message: '' },
+    { key: 'reserve', label: 'Preparing candidate version', percent: 0, status: 'pending', message: '' },
+    { key: 'parse', label: 'Parse and version chunks', percent: 0, status: 'pending', message: '' },
     {
       key: 'parent_store',
-      label: '候选父级分块写入',
+      label: 'Writing candidate parent chunks',
       percent: 0,
       status: 'pending',
       message: '',
     },
-    { key: 'vector_store', label: '候选向量写入', percent: 0, status: 'pending', message: '' },
-    { key: 'verify', label: '索引一致性核验', percent: 0, status: 'pending', message: '' },
-    { key: 'publish', label: '原子发布新版本', percent: 0, status: 'pending', message: '' },
+    { key: 'vector_store', label: 'Writing candidate embeddings', percent: 0, status: 'pending', message: '' },
+    { key: 'verify', label: 'Verifying index consistency', percent: 0, status: 'pending', message: '' },
+    { key: 'publish', label: 'Publish the new version atomically', percent: 0, status: 'pending', message: '' },
   ];
 }
 
 function createDeleteSteps(): DeleteStep[] {
   return [
-    { key: 'prepare', label: '原子撤销检索范围', percent: 0, status: 'pending', message: '' },
-    { key: 'milvus', label: '清理向量索引', percent: 0, status: 'pending', message: '' },
+    { key: 'prepare', label: 'Revoke retrieval scope atomically', percent: 0, status: 'pending', message: '' },
+    { key: 'milvus', label: 'Clean the vector index', percent: 0, status: 'pending', message: '' },
     {
       key: 'parent_store',
-      label: '清理父级分块与缓存',
+      label: 'Clean parent chunks and cache',
       percent: 0,
       status: 'pending',
       message: '',
     },
-    { key: 'object_store', label: '清理版本对象', percent: 0, status: 'pending', message: '' },
-    { key: 'finalize', label: '确认清理状态', percent: 0, status: 'pending', message: '' },
+    { key: 'object_store', label: 'Clean version objects', percent: 0, status: 'pending', message: '' },
+    { key: 'finalize', label: 'Confirm cleanup status', percent: 0, status: 'pending', message: '' },
   ];
 }
 
@@ -188,25 +188,25 @@ function stepIcon(status: UploadStep['status']): string {
 }
 
 function uploadVersionLabel(doc: DocumentItem): string {
-  if (doc.status === 'updating') return '候选版本构建中，旧版本仍可用';
-  if (doc.status === 'indexing' || doc.status === 'pending') return '候选版本构建中';
+  if (doc.status === 'updating') return 'The old version is still available in the candidate version construction';
+  if (doc.status === 'indexing' || doc.status === 'pending') return 'Candidate version construction';
   if (doc.status === 'failed') {
-    return doc.error_code ? `候选版本构建失败 · ${doc.error_code}` : '候选版本构建失败';
+    return doc.error_code ? `Candidate Version BuildFailed · ${doc.error_code}` : 'Candidate Version BuildFailed';
   }
-  if (doc.version_number) return `已原子发布 v${doc.version_number}`;
-  return '已建立混合索引';
+  if (doc.version_number) return `Atom-enabled v${doc.version_number}`;
+  return 'Mixed index created';
 }
 
 function uploadStatusLabel(doc: DocumentItem, job?: ActiveDeleteJob): string {
-  if (job?.status === 'running') return '删除中';
-  if (job?.status === 'completed') return '已删除';
-  if (job?.status === 'cleanup_failed') return '已撤销，清理失败';
-  if (job?.status === 'failed') return '删除失败';
-  if (doc.status === 'updating') return '更新中';
-  if (doc.status === 'indexing' || doc.status === 'pending') return '构建中';
-  if (doc.status === 'failed') return '入库失败';
-  if (doc.status === 'deleted') return '已删除';
-  return '可检索';
+  if (job?.status === 'running') return 'DeleteMedium';
+  if (job?.status === 'completed') return 'AlreadyDelete';
+  if (job?.status === 'cleanup_failed') return 'Cancelled, clearedFailed';
+  if (job?.status === 'failed') return 'DeleteFailed';
+  if (doc.status === 'updating') return 'Updating';
+  if (doc.status === 'indexing' || doc.status === 'pending') return 'Building';
+  if (doc.status === 'failed') return 'LibraryFailed';
+  if (doc.status === 'deleted') return 'AlreadyDelete';
+  return 'Yeah.Retrieval';
 }
 
 function uploadStatusIcon(doc: DocumentItem, job?: ActiveDeleteJob): string {
@@ -271,7 +271,7 @@ export default function KnowledgeBasePage() {
       if (generation !== lifecycleRef.current || requestId !== readinessRequestRef.current) return;
       const worker = response.data?.indexing_worker;
       if (!worker || typeof worker.ready !== 'boolean') {
-        throw new Error('服务就绪响应未包含索引 Worker 状态。');
+        throw new Error('Service ready response does not contain an index Worker Status。');
       }
       setIndexingWorker(worker);
       setWorkerReadinessError('');
@@ -397,7 +397,7 @@ export default function KnowledgeBasePage() {
             await loadDocuments();
           } catch (error) {
             setUploadProgress(
-              `${job.message || '文档版本已发布'}；目录刷新失败：${publicErrorMessage(error)}`
+              `${job.message || 'Document VersionPublished'}；ContentsRefreshFailed：${publicErrorMessage(error)}`
             );
           }
         } else if (TERMINAL_UPLOAD_JOB_STATUSES.has(job.status)) {
@@ -408,7 +408,7 @@ export default function KnowledgeBasePage() {
       } catch (error) {
         if (lifecycleRef.current === generation && activeUploadJobIdRef.current === jobId) {
           setUploadProgress(
-            `进度连接中断：${publicErrorMessage(error)}；后台任务仍在继续，3 秒后自动重试`
+            `Progress connection interrupted：${publicErrorMessage(error)}；Backstage work is continuing.，3 Automatic after secondsRetry`
           );
         }
       } finally {
@@ -478,7 +478,7 @@ export default function KnowledgeBasePage() {
       try {
         await loadDocuments();
       } catch (error) {
-        setWorkspaceNotice(`文档已删除，但目录刷新失败：${publicErrorMessage(error)}`);
+        setWorkspaceNotice(`Document AlreadyDelete，But the directory...RefreshFailed：${publicErrorMessage(error)}`);
       }
     },
     [loadDocuments, removeDeleteJob, replaceDocuments]
@@ -515,7 +515,7 @@ export default function KnowledgeBasePage() {
         ) {
           setDeleteJob(filename, {
             status: 'running',
-            message: `删除进度连接中断：${publicErrorMessage(error)}；后台清理仍在继续，3 秒后自动重试`,
+            message: `DeleteProgress connection interrupted：${publicErrorMessage(error)}；Backstage cleanup continues.，3 Automatic after secondsRetry`,
             collapsed: false,
           });
         }
@@ -634,7 +634,7 @@ export default function KnowledgeBasePage() {
       const failures = [...initialResults, ...deleteResults]
         .filter((result): result is PromiseRejectedResult => result.status === 'rejected')
         .map((result) => publicErrorMessage(result.reason));
-      if (failures.length) setWorkspaceNotice(`Knowledge Base同步失败：${failures.join('；')}`);
+      if (failures.length) setWorkspaceNotice(`Knowledge BaseSyncFailed：${failures.join('；')}`);
     } finally {
       if (lifecycleRef.current === generation) setDocumentsLoading(false);
     }
@@ -670,7 +670,7 @@ export default function KnowledgeBasePage() {
     if (!file) return;
     const suffix = `.${file.name.split('.').pop()?.toLowerCase() || ''}`;
     if (!ACCEPTED_EXTENSIONS.has(suffix)) {
-      setWorkspaceNotice('文件格式不受支持，请选择 PDF、Word、Excel 或 HTML 文件。');
+      setWorkspaceNotice('File format is not supported, please choose PDF、Word、Excel or HTML Documentation。');
       return;
     }
     setWorkspaceNotice('');
@@ -695,10 +695,10 @@ export default function KnowledgeBasePage() {
     if (!selectedFile || isUploading) return;
     const generation = lifecycleRef.current;
     setIsUploading(true);
-    setUploadProgress('正在上传...');
+    setUploadProgress('Uploading...');
     setUploadSteps(createUploadSteps());
     setUploadProgressCollapsed(false);
-    updateUploadStep('upload', 0, 'running', '准备上传');
+    updateUploadStep('upload', 0, 'running', 'Ready for upload.');
 
     const formData = new FormData();
     formData.append('file', selectedFile);
@@ -707,11 +707,11 @@ export default function KnowledgeBasePage() {
         onUploadProgress: (progressEvent) => {
           if (!progressEvent.total || lifecycleRef.current !== generation) return;
           const percent = Math.round((progressEvent.loaded / progressEvent.total) * 100);
-          updateUploadStep('upload', percent, 'running', `已上传 ${percent}%`);
+          updateUploadStep('upload', percent, 'running', `Uploaded ${percent}%`);
         },
       });
       if (lifecycleRef.current !== generation) return;
-      updateUploadStep('upload', 100, 'completed', '文档上传完成');
+      updateUploadStep('upload', 100, 'completed', 'Document uploadCompleted');
       setUploadProgress(response.data.message);
       activeUploadJobIdRef.current = response.data.job_id;
       startUploadPolling(response.data.job_id);
@@ -719,23 +719,23 @@ export default function KnowledgeBasePage() {
       if (lifecycleRef.current !== generation) return;
       const detail = publicErrorMessage(error);
       updateUploadStep('upload', 100, 'failed', detail);
-      setUploadProgress(`上传失败：${detail}`);
-      setWorkspaceNotice(`上传文档失败：${detail}`);
+      setUploadProgress(`UploadFailed：${detail}`);
+      setWorkspaceNotice(`Upload DocumentFailed：${detail}`);
       setIsUploading(false);
     }
   };
 
   const deleteDocument = async (filename: string) => {
     if (isDeleteActionLocked(deleteJobsRef.current[filename])) return;
-    if (!window.confirm(`确定要删除文档 "${filename}" 吗？这将同时删除相关索引数据。`)) return;
+    if (!window.confirm(`ConfirmYes.Delete document "${filename}" ♪ Is it? It will be at the same time ♪DeleteRelevant index data。`)) return;
 
     setDeleteJob(filename, {
       status: 'running',
-      message: '正在提交删除任务...',
+      message: 'PresentingDeleteTasks...',
       collapsed: false,
       steps: createDeleteSteps().map((step) =>
         step.key === 'prepare'
-          ? { ...step, percent: 1, status: 'running' as const, message: '正在提交删除任务' }
+          ? { ...step, percent: 1, status: 'running' as const, message: 'PresentingDeleteTasks' }
           : step
       ),
     });
@@ -748,7 +748,7 @@ export default function KnowledgeBasePage() {
       setDeleteJob(filename, {
         jobId: response.data.job_id,
         status: 'running',
-        message: response.data.message || `正在删除 ${filename}`,
+        message: response.data.message || `OngoingDelete ${filename}`,
         collapsed: false,
       });
       startDeletePolling(filename, response.data.job_id);
@@ -757,10 +757,10 @@ export default function KnowledgeBasePage() {
       const detail = publicErrorMessage(error);
       setDeleteJob(filename, {
         status: 'failed',
-        message: `删除文档失败：${detail}`,
+        message: `Delete documentFailed：${detail}`,
         collapsed: false,
       });
-      setWorkspaceNotice(`删除文档失败：${detail}`);
+      setWorkspaceNotice(`Delete documentFailed：${detail}`);
     }
   };
 
@@ -776,14 +776,14 @@ export default function KnowledgeBasePage() {
     indexingWorker && !indexingWorker.ready && (indexingWorker.required || queuedIndexJobs > 0)
   );
   const indexingWorkerStatus = documentsLoading
-    ? '同步中'
+    ? 'Syncing'
     : workerReadinessError
-      ? '状态未知'
+      ? 'Status unknown'
       : !indexingWorker
-        ? '检查中'
+        ? 'Checking'
         : indexingWorker.ready
-          ? 'Worker 在线'
-          : 'Worker 未就绪';
+          ? 'Worker Online'
+          : 'Worker Not ready';
 
   return (
     <div className="settings-panel">
@@ -791,7 +791,7 @@ export default function KnowledgeBasePage() {
         <div>
           <span className="panel-eyebrow">Mew memory</span>
           <h1>Knowledge Base</h1>
-          <p>管理喵喵可以检索的文档、索引与数据源。</p>
+          <p>ManagementSuperMewYeah.Retrievaldocument, index and data source。</p>
         </div>
         <button
           type="button"
@@ -800,7 +800,7 @@ export default function KnowledgeBasePage() {
           onClick={() => void initializeDocumentWorkspace()}
         >
           <i className={`fa-solid fa-rotate${documentsLoading ? ' fa-spin' : ''}`} />
-          刷新数据
+          RefreshData
         </button>
       </header>
 
@@ -811,42 +811,42 @@ export default function KnowledgeBasePage() {
       )}
       {workerReadinessError && (
         <p className="operation-notice" role="status" aria-live="polite">
-          无法读取 Indexing Worker 状态：{workerReadinessError}
+          Unable to read Indexing Worker Status：{workerReadinessError}
         </p>
       )}
       {workerUnavailable && (
         <p className="operation-notice" role="status" aria-live="polite">
-          Indexing Worker 尚未就绪（在线 Worker：{indexingWorker?.fresh_workers ?? 0}；
-          排队任务：{queuedIndexJobs}）。已保存的候选版本会留在队列中，直到 Worker 恢复。
-          可在仓库根目录运行 <code>uv run --no-sync python -m backend.workers.indexing</code>。
+          Indexing Worker Not yet ready (online) Worker：{indexingWorker?.fresh_workers ?? 0}；
+          Queued Tasks：{queuedIndexJobs}）。AlreadySaveThe candidate will remain in the queue until Worker Restore。
+          Runs from the repository root directory <code>uv run --no-sync python -m backend.workers.indexing</code>。
         </p>
       )} */}
 
-      <section className="settings-stats" aria-label="Knowledge Base概况">
+      <section className="settings-stats" aria-label="Knowledge BaseOverview">
         <article>
-          <span>文档总数</span>
+          <span>Total number of documents</span>
           <strong>{documents.length}</strong>
-          <small>当前知识空间</small>
+          <small>Current knowledge space</small>
         </article>
         <article>
-          <span>可检索片段</span>
+          <span>Yeah.Retrievalchunks</span>
           <strong>{totalChunks.toLocaleString('zh-CN')}</strong>
-          <small>Milvus 叶子分块</small>
+          <small>Milvus Leaf Split</small>
         </article>
         <article>
-          <span>索引状态</span>
+          <span>Index Status</span>
           <strong>{indexingWorkerStatus}</strong>
           <small>
             {isUploading
-              ? '正在处理新文档'
+              ? 'Processing new documents'
               : queuedIndexJobs > 0
-                ? `${queuedIndexJobs} 个任务排队中`
-                : '文档目录已同步'}
+                ? `${queuedIndexJobs} Queue a mission.`
+                : 'Document directory synchronized'}
           </small>
         </article>
         <article>
-          <span>支持格式</span>
-          <strong>4 类</strong>
+          <span>Support Format</span>
+          <strong>4 Category</strong>
           <small>PDF · Word · Excel · HTML</small>
         </article>
       </section>
@@ -855,15 +855,15 @@ export default function KnowledgeBasePage() {
         <section className="documents-section" aria-labelledby="documents-heading">
           <div className="documents-section-head">
             <div>
-              <h2 id="documents-heading">全部文档</h2>
-              <p>{filteredDocuments.length} 份资料可供喵喵检索</p>
+              <h2 id="documents-heading">All documents</h2>
+              <p>{filteredDocuments.length} Information availableSuperMewRetrieval</p>
             </div>
             <label className="document-search">
               <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
               <input
                 type="search"
-                placeholder="搜索文档名称…"
-                aria-label="搜索Knowledge Base文档"
+                placeholder="Search Document Name…"
+                aria-label="Search Knowledge Base documents"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
               />
@@ -871,9 +871,9 @@ export default function KnowledgeBasePage() {
           </div>
 
           <div className="document-table-head" aria-hidden="true">
-            <span>名称</span>
-            <span>片段</span>
-            <span>状态</span>
+            <span>Name</span>
+            <span>chunks</span>
+            <span>Status</span>
             <span />
           </div>
 
@@ -882,8 +882,8 @@ export default function KnowledgeBasePage() {
               <span className="loading-orb">
                 <i className="fa-solid fa-spinner fa-spin" />
               </span>
-              <strong>正在同步Knowledge Base</strong>
-              <p>正在读取 Document Catalog 与当前版本统计。</p>
+              <strong>SyncingKnowledge Base</strong>
+              <p>Reading Document Catalog Statistics with current version。</p>
             </div>
           ) : filteredDocuments.length === 0 ? (
             <div className="empty-documents">
@@ -899,8 +899,8 @@ export default function KnowledgeBasePage() {
                   <i className="fa-solid fa-magnifying-glass" />
                 </span>
               )}
-              <h3>{searchQuery ? '没有匹配的文档' : 'Knowledge Base还是空的'}</h3>
-              <p>{searchQuery ? '换一个关键词试试。' : '从右侧上传第一份资料，让喵喵开始学习。'}</p>
+              <h3>{searchQuery ? 'No matching documents' : 'The Knowledge Base is empty'}</h3>
+              <p>{searchQuery ? 'Try another keyword.。' : 'Upload from RightPageA piece of information, Jean.SuperMewStart learning.。'}</p>
             </div>
           ) : (
             <div className="documents-list">
@@ -938,13 +938,13 @@ export default function KnowledgeBasePage() {
                       <button
                         type="button"
                         className="btn-danger"
-                        aria-label={`${failedDelete ? '重试删除' : '删除文档'} ${doc.filename}`}
+                        aria-label={`${failedDelete ? 'RetryDelete' : 'Delete document'} ${doc.filename}`}
                         title={
                           failedDelete
-                            ? '重试删除'
+                            ? 'RetryDelete'
                             : deleteJob?.status === 'cleanup_failed'
-                              ? '已不可检索，物理清理失败，需管理员受控重试'
-                              : '删除文档'
+                              ? 'I cannot.Retrieval，Physical cleaningFailed，Yes.AdministratorControlledRetry'
+                              : 'Delete document'
                         }
                         disabled={isDeleteActionLocked(deleteJob)}
                         onClick={() => void deleteDocument(doc.filename)}
@@ -974,17 +974,17 @@ export default function KnowledgeBasePage() {
                           onClick={() => toggleDeleteJobCollapsed(doc.filename)}
                         >
                           <span>
-                            <strong>{deleteJob.message || '删除进度'}</strong>
+                            <strong>{deleteJob.message || 'DeleteProgress'}</strong>
                             <small>
                               {deleteJob.status === 'completed'
-                                ? '清理完成'
+                                ? 'Cleanup complete.'
                                 : deleteJob.status === 'cleanup_failed'
-                                  ? '检索范围已撤销，物理清理失败，需管理员处理'
-                                  : '正在同步各存储层'}
+                                  ? 'RetrievalThe range has been revoked. Physical clean-up.Failed，Yes.AdministratorProcess'
+                                  : 'Synchronizing storage layers'}
                             </small>
                           </span>
                           <span className="upload-toggle">
-                            {deleteJob.collapsed ? '展开' : '收起'}
+                            {deleteJob.collapsed ? 'Expand' : 'Put it away.'}
                             <i
                               className={
                                 deleteJob.collapsed
@@ -1033,8 +1033,8 @@ export default function KnowledgeBasePage() {
               <i className="fa-solid fa-cloud-arrow-up" />
             </span>
             <div>
-              <h2 id="upload-heading">快速入库</h2>
-              <p>解析结构、三级分块并写入混合索引。</p>
+              <h2 id="upload-heading">Quick Library</h2>
+              <p>Parsing structure, three-tier segments and writing to a hybrid index。</p>
             </div>
           </div>
 
@@ -1042,7 +1042,7 @@ export default function KnowledgeBasePage() {
             ref={fileInputRef}
             type="file"
             accept=".pdf,.doc,.docx,.xls,.xlsx,.html,.htm"
-            aria-label="选择要入库的文件"
+            aria-label="Select the file to enter in the library"
             hidden
             onChange={onFileSelect}
           />
@@ -1057,9 +1057,9 @@ export default function KnowledgeBasePage() {
             <span className="dropzone-icon">
               <i className="fa-solid fa-arrow-up-from-bracket" />
             </span>
-            <strong>{selectedFile ? selectedFile.name : '拖放文件到这里'}</strong>
+            <strong>{selectedFile ? selectedFile.name : 'Drag and drop files here'}</strong>
             <span>
-              {selectedFile ? selectedFileSize : '或点击选择 PDF、Word、Excel、HTML 文件'}
+              {selectedFile ? selectedFileSize : 'Or click on the selection PDF、Word、Excel、HTML Documentation'}
             </span>
           </button>
 
@@ -1070,7 +1070,7 @@ export default function KnowledgeBasePage() {
               </span>
               <span className="selected-file-copy">
                 <strong title={selectedFile.name}>{selectedFile.name}</strong>
-                <small>{selectedFileSize} · 等待上传</small>
+                <small>{selectedFileSize} · Waiting for upload</small>
               </span>
               <button
                 type="button"
@@ -1081,7 +1081,7 @@ export default function KnowledgeBasePage() {
                 <i
                   className={isUploading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-arrow-up'}
                 />
-                {isUploading ? '处理中' : '开始上传'}
+                {isUploading ? 'Processing' : 'Start upload'}
               </button>
             </div>
           )}
@@ -1095,13 +1095,13 @@ export default function KnowledgeBasePage() {
                 onClick={() => setUploadProgressCollapsed((collapsed) => !collapsed)}
               >
                 <span>
-                  <strong>{uploadProgress || '上传进度'}</strong>
+                  <strong>{uploadProgress || 'Upload progress'}</strong>
                   <small>
-                    {completedUploadSteps} / {uploadSteps.length} 个阶段完成
+                    {completedUploadSteps} / {uploadSteps.length} Phase completed
                   </small>
                 </span>
                 <span className="upload-toggle">
-                  {uploadProgressCollapsed ? '展开' : '收起'}
+                  {uploadProgressCollapsed ? 'Expand' : 'Put it away.'}
                   <i
                     className={
                       uploadProgressCollapsed
@@ -1137,22 +1137,22 @@ export default function KnowledgeBasePage() {
             <div>
               <span>01</span>
               <p>
-                <strong>结构解析</strong>
-                <small>识别章节、表格与页面</small>
+                <strong>Structure Parsing</strong>
+                <small>Identification of sections, forms andpageNoodles.</small>
               </p>
             </div>
             <div>
               <span>02</span>
               <p>
-                <strong>三级分块</strong>
-                <small>保留父子上下文关系</small>
+                <strong>Level 3 Block</strong>
+                <small>Keep parent-son context</small>
               </p>
             </div>
             <div>
               <span>03</span>
               <p>
-                <strong>混合索引</strong>
-                <small>Dense + BM25 同步写入</small>
+                <strong>Mixed Index</strong>
+                <small>Dense + BM25 Synchronise Write</small>
               </p>
             </div>
           </div>

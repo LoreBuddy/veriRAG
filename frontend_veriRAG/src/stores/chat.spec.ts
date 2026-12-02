@@ -88,7 +88,7 @@ function runRecord(runId = 'run_1', threadId = 'thread-1', status = 'pending') {
 function threadDetail(threadId = 'thread-1') {
   return {
     thread_id: threadId,
-    title: '新对话',
+    title: 'New chat',
     message_count: 0,
     version: 0,
     thread_status: 'active',
@@ -260,9 +260,9 @@ describe('durable chat projection', () => {
 
   it('clears account-scoped messages, Run state, and local stream ownership', () => {
     const { chatStore, runsStore } = setupStores();
-    chatStore.messagesByThread['thread-1'] = [{ text: '旧账号消息', isUser: true }];
+    chatStore.messagesByThread['thread-1'] = [{ text: 'Old Account Message', isUser: true }];
     chatStore.messages = chatStore.messagesByThread['thread-1'];
-    chatStore.userInput = '草稿';
+    chatStore.userInput = 'Draft';
     runsStore.ensure('run_1', 'thread-1').status = 'running';
 
     chatStore.resetWorkspace();
@@ -277,12 +277,12 @@ describe('durable chat projection', () => {
     const streams = installControlledStreams();
     vi.mocked(createThread).mockResolvedValue(threadDetail('thread-server'));
     const { chatStore } = setupStores('');
-    chatStore.userInput = '第一条问题';
+    chatStore.userInput = 'PageOne question.';
 
     const sending = chatStore.handleSend();
     await flushPromises();
 
-    expect(createThread).toHaveBeenCalledWith({ title: '第一条问题' });
+    expect(createThread).toHaveBeenCalledWith({ title: 'PageOne question.' });
     expect(createRunEventStream).toHaveBeenCalledWith(
       expect.objectContaining({
         threadId: 'thread-server',
@@ -295,7 +295,7 @@ describe('durable chat projection', () => {
     streams.emit('run_1', event('run_1', 'thread-server', 1, 'run.created'));
     streams.emit(
       'run_1',
-      event('run_1', 'thread-server', 2, 'message.completed', { content: '第一条回答' })
+      event('run_1', 'thread-server', 2, 'message.completed', { content: 'PageOne answer.' })
     );
     streams.emit('run_1', event('run_1', 'thread-server', 3, 'run.completed'));
     streams.finish('run_1', 3);
@@ -322,7 +322,7 @@ describe('durable chat projection', () => {
     const { chatStore } = setupStores();
     const capabilityStore = installCapabilityCatalog();
     capabilityStore.selectSkill('web-research');
-    chatStore.userInput = '核验今天的公开发布信息';
+    chatStore.userInput = 'Check for today public release.';
 
     const sending = chatStore.handleSend();
     await flushPromises();
@@ -331,21 +331,21 @@ describe('durable chat projection', () => {
       expect.objectContaining({
         threadId: 'thread-1',
         request: expect.objectContaining({
-          message: '/web-research\n核验今天的公开发布信息',
+          message: '/web-research\nCheck for today public release.',
           approved_tools: [],
         }),
         token: 'test-token',
       })
     );
     expect(chatStore.messages[0]).toMatchObject({
-      text: '核验今天的公开发布信息',
+      text: 'Check for today public release.',
       skillName: 'web-research',
     });
 
     streams.emit('run_1', event('run_1', 'thread-1', 1, 'run.created'));
     streams.emit(
       'run_1',
-      event('run_1', 'thread-1', 2, 'message.completed', { content: '研究完成' })
+      event('run_1', 'thread-1', 2, 'message.completed', { content: 'Study completed' })
     );
     streams.emit('run_1', event('run_1', 'thread-1', 3, 'run.completed'));
     streams.finish('run_1', 3);
@@ -384,7 +384,7 @@ describe('durable chat projection', () => {
     streams.emit('run_2', event('run_2', 'thread-1', 1, 'run.created'));
     streams.emit(
       'run_2',
-      event('run_2', 'thread-1', 2, 'message.completed', { content: '输出 42' })
+      event('run_2', 'thread-1', 2, 'message.completed', { content: 'Output 42' })
     );
     streams.emit('run_2', event('run_2', 'thread-1', 3, 'run.completed'));
     streams.finish('run_2', 3);
@@ -394,7 +394,7 @@ describe('durable chat projection', () => {
   it('restores an approved Sandbox draft when Run creation fails before reservation', async () => {
     vi.mocked(createRunEventStream).mockRejectedValue({
       code: 'SERVICE_UNAVAILABLE',
-      message: '运行服务暂不可用',
+      message: 'Operation services are not available for the time being',
       retryable: true,
       category: 'run',
     });
@@ -417,7 +417,7 @@ describe('durable chat projection', () => {
   it('clears approved Sandbox state when creating the first Thread fails', async () => {
     vi.mocked(createThread).mockRejectedValue({
       code: 'SERVICE_UNAVAILABLE',
-      message: 'Thread 服务暂不可用',
+      message: 'Thread Service not available for the time being',
       retryable: true,
       category: 'thread',
     });
@@ -433,16 +433,16 @@ describe('durable chat projection', () => {
     expect(createRunEventStream).not.toHaveBeenCalled();
     expect(chatStore.userInput).toBe('print("new thread")');
     expect(capabilityStore.pendingApprovalDraft?.confirmed).toBe(false);
-    expect(alert).toHaveBeenCalledWith('Thread 服务暂不可用');
+    expect(alert).toHaveBeenCalledWith('Thread Service not available for the time being');
   });
 
   it('authoritatively deletes the current Thread before returning to a local draft', async () => {
     vi.mocked(deleteThread).mockResolvedValue({
       thread_id: 'thread-1',
-      message: '成功删除 Thread',
+      message: 'SuccessDelete Thread',
     });
     const { chatStore, threadStore } = setupStores();
-    chatStore.messagesByThread['thread-1'] = [{ text: '旧消息', isUser: true }];
+    chatStore.messagesByThread['thread-1'] = [{ text: 'Old messages', isUser: true }];
     chatStore.messages = chatStore.messagesByThread['thread-1'];
 
     await chatStore.handleClearChat();
@@ -458,21 +458,21 @@ describe('durable chat projection', () => {
   it('keeps the current Thread intact when authoritative deletion reports an active Run', async () => {
     vi.mocked(deleteThread).mockRejectedValue({
       code: 'RUN_ACTIVE',
-      message: 'Thread 仍有活跃 Run',
+      message: 'Thread It is still active. Run',
       retryable: false,
       category: 'thread',
     });
     const { chatStore, threadStore } = setupStores();
-    chatStore.messagesByThread['thread-1'] = [{ text: '仍需保留', isUser: true }];
+    chatStore.messagesByThread['thread-1'] = [{ text: 'Still to be retained.', isUser: true }];
     chatStore.messages = chatStore.messagesByThread['thread-1'];
 
     await chatStore.handleClearChat();
 
     expect(createThread).not.toHaveBeenCalled();
     expect(chatStore.threadId).toBe('thread-1');
-    expect(chatStore.messages[0].text).toBe('仍需保留');
+    expect(chatStore.messages[0].text).toBe('Still to be retained.');
     expect(threadStore.threads[0].thread_id).toBe('thread-1');
-    expect(alert).toHaveBeenCalledWith('Thread 仍有活跃 Run');
+    expect(alert).toHaveBeenCalledWith('Thread It is still active. Run');
   });
 
   it('locks input from canonical active Run metadata until the Run is restored', () => {
@@ -497,8 +497,8 @@ describe('durable chat projection', () => {
     threadStore.threads[0].isStreaming = true;
     vi.mocked(getThreadMessages).mockResolvedValue({
       messages: [
-        threadMessage(1, 'user', '问题', { run_id: 'run-server' }),
-        threadMessage(2, 'assistant', '完成回答', {
+        threadMessage(1, 'user', 'Problem', { run_id: 'run-server' }),
+        threadMessage(2, 'assistant', 'Answer completed.', {
           run_id: 'run-server',
           status: 'completed',
         }),
@@ -555,11 +555,11 @@ describe('durable chat projection', () => {
     installCapabilityCatalog();
     vi.mocked(getThreadMessages).mockResolvedValue({
       messages: [
-        threadMessage(1, 'user', '/web-research\n旧问题', {
+        threadMessage(1, 'user', '/web-research\nOld issues', {
           run_id: 'run-history',
           skill_name: 'web-research',
         }),
-        threadMessage(2, 'assistant', '旧回答', {
+        threadMessage(2, 'assistant', 'Old answer.', {
           run_id: 'run-history',
           skill_name: 'web-research',
         }),
@@ -571,7 +571,7 @@ describe('durable chat projection', () => {
 
     expect(capabilityStore.selectedSkillName).toBe('web-research');
     expect(chatStore.messages[0].skillName).toBe('web-research');
-    expect(chatStore.messages[0].text).toBe('旧问题');
+    expect(chatStore.messages[0].text).toBe('Old issues');
   });
 
   it('treats the latest general Run as an explicit null Skill selection', async () => {
@@ -579,19 +579,19 @@ describe('durable chat projection', () => {
     installCapabilityCatalog();
     vi.mocked(getThreadMessages).mockResolvedValue({
       messages: [
-        threadMessage(1, 'user', '/web-research\n旧问题', {
+        threadMessage(1, 'user', '/web-research\nOld issues', {
           run_id: 'run-web',
           skill_name: 'web-research',
         }),
-        threadMessage(2, 'assistant', '旧回答', {
+        threadMessage(2, 'assistant', 'Old answer.', {
           run_id: 'run-web',
           skill_name: 'web-research',
         }),
-        threadMessage(3, 'user', '最新通用问题', {
+        threadMessage(3, 'user', 'Recent generic issues', {
           run_id: 'run-general',
           skill_name: null,
         }),
-        threadMessage(4, 'assistant', '最新通用回答', {
+        threadMessage(4, 'assistant', 'Latest generic answer', {
           run_id: 'run-general',
           skill_name: null,
         }),
@@ -609,11 +609,11 @@ describe('durable chat projection', () => {
     'loads a persisted %s Message without querying its terminal Run',
     async (messageStatus) => {
       const runId = `run-${messageStatus}`;
-      const content = `${messageStatus} 持久正文`;
+      const content = `${messageStatus} Enduring Text`;
       const { chatStore, runsStore } = setupStores();
       vi.mocked(getThreadMessages).mockResolvedValue({
         messages: [
-          threadMessage(1, 'user', '问题', { run_id: runId }),
+          threadMessage(1, 'user', 'Problem', { run_id: runId }),
           threadMessage(2, 'assistant', content, {
             run_id: runId,
             status: messageStatus,
@@ -638,11 +638,11 @@ describe('durable chat projection', () => {
     'keeps a persisted %s Message authoritative when on-demand Event replay fails',
     async (messageStatus) => {
       const runId = `run-${messageStatus}`;
-      const content = `${messageStatus} 持久正文`;
+      const content = `${messageStatus} Enduring Text`;
       const { chatStore } = setupStores();
       vi.mocked(getThreadMessages).mockResolvedValue({
         messages: [
-          threadMessage(1, 'user', '问题', { run_id: runId }),
+          threadMessage(1, 'user', 'Problem', { run_id: runId }),
           threadMessage(2, 'assistant', content, {
             run_id: runId,
             status: messageStatus,
@@ -671,8 +671,8 @@ describe('durable chat projection', () => {
     const { chatStore } = setupStores();
     vi.mocked(getThreadMessages).mockResolvedValue({
       messages: [
-        threadMessage(1, 'user', '生成报告', { run_id: 'run-terminal' }),
-        threadMessage(2, 'assistant', '报告完成', {
+        threadMessage(1, 'user', 'Generate Report', { run_id: 'run-terminal' }),
+        threadMessage(2, 'assistant', 'Report complete.', {
           run_id: 'run-terminal',
           status: 'completed',
         }),
@@ -703,7 +703,7 @@ describe('durable chat projection', () => {
           tool_call_id: 'call-terminal',
         }),
         event('run-terminal', 'thread-1', 6, 'message.completed', {
-          content: '报告完成',
+          content: 'Report complete.',
           status: 'completed',
         }),
         event('run-terminal', 'thread-1', 7, 'run.completed'),
@@ -742,7 +742,7 @@ describe('durable chat projection', () => {
   it('creates optimistic messages, reserves a durable Run, and projects final authority', async () => {
     const streams = installControlledStreams();
     const { chatStore, threadStore } = setupStores();
-    chatStore.userInput = '帮我总结文档';
+    chatStore.userInput = 'Help me summarize the documents.';
 
     const sending = chatStore.handleSend();
     await flushPromises();
@@ -750,7 +750,7 @@ describe('durable chat projection', () => {
     expect(chatStore.messages).toHaveLength(2);
     expect(chatStore.messages[0]).toMatchObject({
       runId: 'run_1',
-      text: '帮我总结文档',
+      text: 'Help me summarize the documents.',
       isUser: true,
     });
     expect(chatStore.messages[1]).toMatchObject({
@@ -769,7 +769,7 @@ describe('durable chat projection', () => {
       expect.objectContaining({
         threadId: 'thread-1',
         request: expect.objectContaining({
-          message: '帮我总结文档',
+          message: 'Help me summarize the documents.',
           multitask_strategy: 'reject',
           on_disconnect: 'continue',
           approved_tools: [],
@@ -792,13 +792,13 @@ describe('durable chat projection', () => {
     streams.emit(
       'run_1',
       event('run_1', 'thread-1', 3, 'message.delta', {
-        content: '临时片段',
+        content: 'Temporarychunks',
       })
     );
     streams.emit(
       'run_1',
       event('run_1', 'thread-1', 4, 'message.completed', {
-        content: '最终回答',
+        content: 'Final answer.',
         status: 'completed',
         rag_trace: { retrieval_outcome: 'ANSWERABLE' },
       })
@@ -808,7 +808,7 @@ describe('durable chat projection', () => {
     await sending;
 
     expect(chatStore.messages[1]).toMatchObject({
-      text: '最终回答',
+      text: 'Final answer.',
       status: 'completed',
       isThinking: false,
       ragTrace: { retrieval_outcome: 'ANSWERABLE' },
@@ -819,12 +819,12 @@ describe('durable chat projection', () => {
   it('keeps Event projection on the originating Thread after navigation', async () => {
     const streams = installControlledStreams();
     const { chatStore } = setupStores();
-    chatStore.userInput = '原会话问题';
+    chatStore.userInput = 'Question of original session';
     const sending = chatStore.handleSend();
     await flushPromises();
 
     vi.mocked(getThreadMessages).mockResolvedValueOnce({
-      messages: [threadMessage(1, 'user', '另一会话', { id: 21 })],
+      messages: [threadMessage(1, 'user', 'Another session', { id: 21 })],
       previous_cursor: null,
     });
     await chatStore.loadThread('thread-2');
@@ -841,13 +841,13 @@ describe('durable chat projection', () => {
       'run_1',
       event('run_1', 'thread-1', 3, 'tool.progress', {
         tool_name: 'search_knowledge_base',
-        step: { label: '检索中', group: 'retrieval' },
+        step: { label: 'RetrievalMedium', group: 'retrieval' },
       })
     );
     streams.emit(
       'run_1',
       event('run_1', 'thread-1', 4, 'message.completed', {
-        content: '原会话回答',
+        content: 'Response to original session',
       })
     );
     streams.emit('run_1', event('run_1', 'thread-1', 5, 'run.completed'));
@@ -855,10 +855,10 @@ describe('durable chat projection', () => {
     await sending;
 
     expect(chatStore.threadId).toBe('thread-2');
-    expect(chatStore.messages.map((message) => message.text)).toEqual(['另一会话']);
+    expect(chatStore.messages.map((message) => message.text)).toEqual(['Another session']);
     expect(chatStore.messagesByThread['thread-1'][1]).toMatchObject({
-      text: '原会话回答',
-      ragSteps: [{ label: '检索中', group: 'retrieval' }],
+      text: 'Response to original session',
+      ragSteps: [{ label: 'RetrievalMedium', group: 'retrieval' }],
     });
   });
 
@@ -870,7 +870,7 @@ describe('durable chat projection', () => {
       created: true,
     });
     const { chatStore } = setupStores();
-    chatStore.userInput = '这个角色是什么属性？';
+    chatStore.userInput = 'What are the attributes of this character?？';
     const firstTurn = chatStore.handleSend();
     await flushPromises();
 
@@ -885,7 +885,7 @@ describe('durable chat projection', () => {
     streams.emit(
       'run_1',
       event('run_1', 'thread-1', 3, 'message.delta', {
-        content: '请补充角色名\n\n可选方向：\n- 丹瑾\n- 丹恒',
+        content: 'Please add a name.\n\nOptional Direction：\n- Dan Zheng.\n- Tanchun!',
       })
     );
     streams.emit('run_1', event('run_1', 'thread-1', 4, 'run.waiting_input'));
@@ -894,8 +894,8 @@ describe('durable chat projection', () => {
       event('run_1', 'thread-1', 5, 'hitl.required', {
         hitl_token: 'hitl_1',
         checkpoint_id: 'checkpoint_1',
-        prompt: '请补充角色名',
-        options: ['丹瑾', '丹恒'],
+        prompt: 'Please add a name.',
+        options: ['Dan Zheng.', 'Tanchun!'],
         route: 'clarify',
         retrieval_status: 'needs_clarification',
       })
@@ -907,37 +907,37 @@ describe('durable chat projection', () => {
     expect(chatStore.currentPendingHitl).toMatchObject({
       runId: 'run_1',
       hitlToken: 'hitl_1',
-      prompt: '请补充角色名',
+      prompt: 'Please add a name.',
     });
     expect(chatStore.messages[1]).toMatchObject({
       id: 12,
       runId: 'run_1',
       text: '',
       isHitlRequest: true,
-      hitlOptions: ['丹瑾', '丹恒'],
+      hitlOptions: ['Dan Zheng.', 'Tanchun!'],
     });
 
-    chatStore.userInput = '丹瑾';
+    chatStore.userInput = 'Dan Zheng.';
     const resumed = chatStore.handleSend();
     await flushPromises();
     const resumedConnection = streams.connections.get('run_1');
     expect(resumeRun).toHaveBeenCalledWith(
       'run_1',
-      expect.objectContaining({ hitl_token: 'hitl_1', answer: '丹瑾' }),
+      expect.objectContaining({ hitl_token: 'hitl_1', answer: 'Dan Zheng.' }),
       'test-token'
     );
 
     resumedConnection?.options.onEvent(
-      event('run_1', 'thread-1', 6, 'hitl.resumed', { answer: '丹瑾' })
+      event('run_1', 'thread-1', 6, 'hitl.resumed', { answer: 'Dan Zheng.' })
     );
     expect(chatStore.messages[1]).toMatchObject({
       text: '',
-      hitlResumeText: '丹瑾',
+      hitlResumeText: 'Dan Zheng.',
       isHitlRequest: false,
     });
     resumedConnection?.options.onEvent(
       event('run_1', 'thread-1', 7, 'message.completed', {
-        content: '丹瑾是湮灭属性。',
+        content: '        Dan Heng',
       })
     );
     resumedConnection?.options.onEvent(event('run_1', 'thread-1', 8, 'run.completed'));
@@ -948,8 +948,8 @@ describe('durable chat projection', () => {
     expect(chatStore.messages[1]).toMatchObject({
       id: 12,
       runId: 'run_1',
-      text: '丹瑾是湮灭属性。',
-      hitlResumeText: '丹瑾',
+      text: 'Dan Heng',
+      hitlResumeText: 'Dan Zheng.',
       isHitlRequest: false,
     });
     expect(chatStore.currentPendingHitl).toBeNull();
@@ -959,7 +959,7 @@ describe('durable chat projection', () => {
     const streams = installControlledStreams();
     vi.mocked(cancelRun).mockResolvedValue(runRecord('run_1', 'thread-1', 'cancelling'));
     const { chatStore } = setupStores();
-    chatStore.userInput = '需要停止的问题';
+    chatStore.userInput = 'Issues that need to stop';
     const sending = chatStore.handleSend();
     await flushPromises();
 
@@ -981,21 +981,21 @@ describe('durable chat projection', () => {
     streams.emit(
       'run_1',
       event('run_1', 'thread-1', 3, 'message.completed', {
-        content: '已保存部分回答',
+        content: 'AlreadySavePartial answer',
         status: 'incomplete',
       })
     );
     streams.emit(
       'run_1',
       event('run_1', 'thread-1', 4, 'run.cancelled', {
-        error: { code: 'RUN_CANCELLED', message: '运行已取消', retryable: false },
+        error: { code: 'RUN_CANCELLED', message: 'Run cancelled', retryable: false },
       })
     );
     streams.finish('run_1', 4);
     await sending;
 
     expect(chatStore.messages[1]).toMatchObject({
-      text: '已保存部分回答',
+      text: 'AlreadySavePartial answer',
       status: 'incomplete',
       isThinking: false,
     });
@@ -1005,7 +1005,7 @@ describe('durable chat projection', () => {
   it('restores a waiting Run by replaying durable events after page load', async () => {
     vi.mocked(getThreadMessages).mockResolvedValueOnce({
       messages: [
-        threadMessage(1, 'user', '角色属性？', { id: 11, run_id: 'run_1' }),
+        threadMessage(1, 'user', 'Role Properties？', { id: 11, run_id: 'run_1' }),
         threadMessage(2, 'assistant', '', {
           id: 12,
           run_id: 'run_1',
@@ -1025,7 +1025,7 @@ describe('durable chat projection', () => {
         event('run_1', 'thread-1', 4, 'hitl.required', {
           hitl_token: 'hitl_1',
           checkpoint_id: 'checkpoint_1',
-          prompt: '请补充角色名',
+          prompt: 'Please add a name.',
         }),
       ] as any,
       next_after: 4,
@@ -1044,7 +1044,7 @@ describe('durable chat projection', () => {
     expect(chatStore.currentPendingHitl).toMatchObject({
       runId: 'run_1',
       hitlToken: 'hitl_1',
-      prompt: '请补充角色名',
+      prompt: 'Please add a name.',
     });
     expect(chatStore.messages[1].isHitlRequest).toBe(true);
   });
@@ -1052,24 +1052,24 @@ describe('durable chat projection', () => {
   it('allows different Threads to run concurrently without cross-writing', async () => {
     const streams = installControlledStreams();
     const { chatStore } = setupStores();
-    chatStore.userInput = '线程一';
+    chatStore.userInput = 'Thread One.';
     const first = chatStore.handleSend();
     await flushPromises();
 
     chatStore.setViewedThread('thread-2', []);
     expect(chatStore.isLoading).toBe(false);
-    chatStore.userInput = '线程二';
+    chatStore.userInput = 'Line 2';
     const second = chatStore.handleSend();
     await flushPromises();
 
     expect(createRun).not.toHaveBeenCalled();
     expect(createRunEventStream).toHaveBeenCalledTimes(2);
-    expect(chatStore.messagesByThread['thread-1'][0].text).toBe('线程一');
-    expect(chatStore.messagesByThread['thread-2'][0].text).toBe('线程二');
+    expect(chatStore.messagesByThread['thread-1'][0].text).toBe('Thread One.');
+    expect(chatStore.messagesByThread['thread-2'][0].text).toBe('Line 2');
 
     for (const [runId, threadId, answer] of [
-      ['run_1', 'thread-1', '回答一'],
-      ['run_2', 'thread-2', '回答二'],
+      ['run_1', 'thread-1', 'Answer one.'],
+      ['run_2', 'thread-2', 'Answer two.'],
     ] as const) {
       streams.emit(
         runId,
@@ -1085,18 +1085,18 @@ describe('durable chat projection', () => {
     }
     await Promise.all([first, second]);
 
-    expect(chatStore.messagesByThread['thread-1'][1].text).toBe('回答一');
-    expect(chatStore.messagesByThread['thread-2'][1].text).toBe('回答二');
+    expect(chatStore.messagesByThread['thread-1'][1].text).toBe('Answer one.');
+    expect(chatStore.messagesByThread['thread-2'][1].text).toBe('Answer two.');
   });
 
   it('loads the latest message page and prepends older messages on demand', async () => {
     vi.mocked(getThreadMessages)
       .mockResolvedValueOnce({
-        messages: [threadMessage(3, 'user', '最近问题'), threadMessage(4, 'assistant', '最近回答')],
+        messages: [threadMessage(3, 'user', 'Recent issues'), threadMessage(4, 'assistant', 'Quick response.')],
         previous_cursor: 3,
       })
       .mockResolvedValueOnce({
-        messages: [threadMessage(1, 'user', '更早问题'), threadMessage(2, 'assistant', '更早回答')],
+        messages: [threadMessage(1, 'user', 'Early questions.'), threadMessage(2, 'assistant', 'Answer earlier.')],
         previous_cursor: null,
       });
     const { chatStore } = setupStores();
@@ -1105,7 +1105,7 @@ describe('durable chat projection', () => {
 
     expect(getThreadMessages).toHaveBeenCalledTimes(1);
     expect(getThreadMessages).toHaveBeenCalledWith('thread-1', { limit: 200 });
-    expect(chatStore.messages.map((message) => message.text)).toEqual(['最近问题', '最近回答']);
+    expect(chatStore.messages.map((message) => message.text)).toEqual(['Recent issues', 'Quick response.']);
     expect(chatStore.hasOlderMessages).toBe(true);
 
     await chatStore.loadOlderMessages();
@@ -1115,10 +1115,10 @@ describe('durable chat projection', () => {
       limit: 200,
     });
     expect(chatStore.messages.map((message) => message.text)).toEqual([
-      '更早问题',
-      '更早回答',
-      '最近问题',
-      '最近回答',
+      'Early questions.',
+      'Answer earlier.',
+      'Recent issues',
+      'Quick response.',
     ]);
     expect(chatStore.hasOlderMessages).toBe(false);
   });
@@ -1126,7 +1126,7 @@ describe('durable chat projection', () => {
   it('renders a safe create failure without exposing transport details', async () => {
     vi.mocked(createRunEventStream).mockRejectedValue(new TypeError('secret socket detail'));
     const { chatStore } = setupStores();
-    chatStore.userInput = '触发故障';
+    chatStore.userInput = 'Trigger failure.';
 
     await chatStore.handleSend();
 
@@ -1138,11 +1138,11 @@ describe('durable chat projection', () => {
   it('does not reconstruct HITL state from Messages without a Run identity', async () => {
     vi.mocked(getThreadMessages).mockResolvedValueOnce({
       messages: [
-        threadMessage(1, 'assistant', '请补充角色名', {
+        threadMessage(1, 'assistant', 'Please add a name.', {
           rag_trace: {
             route: 'clarify',
             retrieval_status: 'needs_clarification',
-            hitl_prompt: '请补充角色名',
+            hitl_prompt: 'Please add a name.',
           },
         }),
       ],
@@ -1177,7 +1177,7 @@ describe('durable chat projection', () => {
       };
     });
     const { chatStore, runsStore } = setupStores();
-    chatStore.userInput = '继续执行';
+    chatStore.userInput = 'Continue with implementation';
 
     await chatStore.handleSend();
 

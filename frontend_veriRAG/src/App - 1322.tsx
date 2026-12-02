@@ -163,7 +163,7 @@ export default function App() {
             .catch((error: unknown) => {
                 if (!current) return;
                 setWebResearchError(
-                    error instanceof Error ? error.message : '网络研究能力目录加载失败。'
+                    error instanceof Error ? error.message : 'Web ResearchCapability DirectoryFailed to load。'
                 );
                 setWebResearchStatus('error');
             });
@@ -202,7 +202,7 @@ export default function App() {
             if (result.error) throw result.error;
             if (!result.data.session) {
                 setPassword('');
-                setAuthNotice('注册成功，请检查邮箱并完成验证，然后登录。');
+                setAuthNotice('RegistrationSuccess，Check it out.Email. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .。');
                 return;
             }
             const response = await api.post<AuthSession>('/auth/supabase/exchange', {
@@ -213,7 +213,7 @@ export default function App() {
             installAuthSession(response.data);
             setPassword('');
         } catch (error: unknown) {
-            setAuthNotice(error instanceof Error ? error.message : '认证失败，请检查邮箱和密码');
+            setAuthNotice(error instanceof Error ? error.message : 'AuthenticationFailed，Check it out.EmailandPassword');
         } finally {
             setAuthLoading(false);
         }
@@ -253,7 +253,7 @@ export default function App() {
             if (!knowledgeSkill?.available && selectedMode === 'knowledge-base') setSelectedMode(null);
         } catch (error: unknown) {
             if (getAuthSession()?.username === username) {
-                const message = error instanceof Error ? error.message : '网络研究配置更新失败。';
+                const message = error instanceof Error ? error.message : 'Web ResearchConfigure UpdatesFailed。';
                 setWebResearchError(message);
                 setWebResearchStatus('error');
             }
@@ -322,14 +322,14 @@ export default function App() {
             } catch (error: unknown) {
                 if (generation === threadLoadGeneration.current) {
                     setEventError(
-                        error instanceof Error ? error.message : '运行轨迹加载失败，请稍后重试。'
+                        error instanceof Error ? error.message : 'Run TracksFailed to load，Please, later.Retry。'
                     );
                 }
             }
         } catch (error: unknown) {
             if (generation === threadLoadGeneration.current) {
                 setEventError(
-                    error instanceof Error ? error.message : 'History加载失败，请稍后重试。'
+                    error instanceof Error ? error.message : 'HistoryFailed to load，Please, later.Retry。'
                 );
             }
         }
@@ -384,7 +384,7 @@ export default function App() {
                 setThreads((current) => [
                     {
                         thread_id: thread.thread_id,
-                        title: thread.title || '新对话',
+                        title: thread.title || 'New chat',
                         message_count: thread.message_count,
                         updated_at: thread.updated_at,
                         version: thread.version,
@@ -496,7 +496,7 @@ export default function App() {
                     if (!isCurrentThread()) return;
                     setRunState(projection);
                     setEventError(
-                        error instanceof Error ? error.message : '运行轨迹加载失败，请稍后重试。'
+                        error instanceof Error ? error.message : 'Run TracksFailed to load，Please, later.Retry。'
                     );
                 }
             };
@@ -530,7 +530,7 @@ export default function App() {
                                     text:
                                         assistantMessage?.content ||
                                         projection?.messageText ||
-                                        '运行已完成，但没有返回助手内容。',
+                                        'RunCompleted，But not yet.BackAssistant Content。',
                                     status: assistantMessage?.status || 'completed',
                                     isThinking: false,
                                     ragTrace: assistantMessage?.rag_trace || null,
@@ -554,9 +554,9 @@ export default function App() {
                                     text:
                                         run.status === 'waiting_input'
                                             ? projection?.pendingHitl?.prompt ||
-                                            '运行正在等待补充信息。'
+                                            'Run is waiting for additional information。'
                                             : run.error?.message ||
-                                            '运行未完成，请稍后重新连接。',
+                                            'Run incomplete, reconnect later。',
                                     status: run.status,
                                     isThinking: false,
                                     isHitlRequest: run.status === 'waiting_input',
@@ -582,7 +582,7 @@ export default function App() {
                                     text:
                                         error instanceof Error
                                             ? error.message
-                                            : '发送失败，请稍后重试',
+                                            : 'SendFailed，Please, later.Retry',
                                     status: 'failed',
                                     isThinking: false,
                                 }
@@ -636,11 +636,11 @@ export default function App() {
                         <span className="workspace-orb" aria-hidden="true" />
                         <span className="workspace-copy">
                             <strong>veri Knowledge Base</strong>
-                            <small>{session ? `${threads.length} 个对话 · 私有` : '登录后连接私有知识'}</small>
+                            <small>{session ? `${threads.length} conversations · Private` : 'Sign in to connect private knowledge'}</small>
                         </span>
                         <i className="fa-solid fa-chevron-down" aria-hidden="true" />
                     </div>
-                    <nav className="sidebar-nav" aria-label="主导航">
+                    <nav className="sidebar-nav" aria-label="Main Navigator">
                         <button type="button" className="nav-btn" onClick={() => setNav('chat')}>
                             <i className="fa-regular fa-message" />
                             <span>Smart Chat</span>
@@ -694,7 +694,7 @@ export default function App() {
                     </nav>
                     {session && (
                         <>
-                            <div className="sidebar-section-label">最近对话</div>
+                            <div className="sidebar-section-label">Recent dialogue</div>
                             <div className="sidebar-recents">
                                 {threads.slice(0, 8).map((thread) => (
                                     <button
@@ -705,13 +705,13 @@ export default function App() {
                                     >
                                         <span className="recent-dot" aria-hidden="true" />
                                         <span className="recent-copy">
-                                            <strong>{thread.title || '未命名对话'}</strong>
-                                            <small>{thread.message_count} 条消息</small>
+                                            <strong>{thread.title || 'Untitled conversation'}</strong>
+                                            <small>{thread.message_count} messages</small>
                                         </span>
                                     </button>
                                 ))}
                                 {!threads.length && (
-                                    <div className="recent-empty">还没有History，问喵喵一个问题吧。</div>
+                                    <div className="recent-empty">No history yet. Ask SuperMew a question.</div>
                                 )}
                             </div>
                         </>
@@ -720,14 +720,14 @@ export default function App() {
                         <div className="theme-control">
                             <span className="theme-control-label">
                                 <i className={theme === 'light' ? 'fa-regular fa-sun' : 'fa-regular fa-moon'} />
-                                <span>{theme === 'light' ? '浅色模式' : '深色模式'}</span>
+                                <span>{theme === 'light' ? 'Light color mode' : 'Dark Mode'}</span>
                             </span>
                             <button
                                 type="button"
                                 className="theme-toggle"
                                 role="switch"
                                 aria-checked={theme === 'light'}
-                                aria-label={theme === 'light' ? '切换为深色模式' : '切换为浅色模式'}
+                                aria-label={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Lightcolor Mode'}
                                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                             >
                                 <i
@@ -746,13 +746,13 @@ export default function App() {
                                 <span className="user-avatar">{session.username.slice(0, 2).toUpperCase()}</span>
                                 <span className="user-copy">
                                     <strong>{session.username}</strong>
-                                    <small>{session.role === 'admin' ? '管理员' : '普通用户'}</small>
+                                    <small>{session.role === 'admin' ? 'Administrator' : 'User'}</small>
                                 </span>
                                 <span className="user-actions">
                                     <button
                                         type="button"
-                                        title="退出登录"
-                                        aria-label="退出登录"
+                                        title="Sign out"
+                                        aria-label="Sign out"
                                         onClick={() => void logout()}
                                     >
                                         <i className="fa-solid fa-arrow-right-from-bracket" />
@@ -780,7 +780,7 @@ export default function App() {
                                     <button
                                         type="button"
                                         className="close-btn"
-                                        aria-label="关闭History"
+                                        aria-label="Close History"
                                         onClick={() => setHistoryOpen(false)}
                                     >
                                         <i className="fa-solid fa-xmark" />
@@ -788,7 +788,7 @@ export default function App() {
                                 </div>
                                 <div className="history-summary">
                                     <span>
-                                        <strong>{threads.length}</strong> 个对话
+                                        <strong>{threads.length}</strong> conversations
                                     </span>
                                     <button
                                         type="button"
@@ -799,7 +799,7 @@ export default function App() {
                                         }
                                     >
                                         <i className="fa-solid fa-rotate" />
-                                        刷新
+                                        Refresh
                                     </button>
                                 </div>
                                 <div className="history-list">
@@ -810,8 +810,8 @@ export default function App() {
                                                 className="empty-illustration empty-history-illustration"
                                                 alt=""
                                             />
-                                            <h3>暂无历史记录</h3>
-                                            <p>开始一段新对话后，喵喵会在这里替你保存。</p>
+                                            <h3>No history yet</h3>
+                                            <p>Start a conversation and SuperMew will save it here.</p>
                                         </div>
                                     ) : (
                                         threads.map((thread) => (
@@ -821,8 +821,8 @@ export default function App() {
                                                 className={`history-item ${thread.thread_id === threadId ? 'active' : ''}`}
                                                 onClick={() => void openThread(thread.thread_id)}
                                             >
-                                                <strong>{thread.title || '未命名对话'}</strong>
-                                                <small>{thread.message_count} 条消息</small>
+                                                <strong>{thread.title || 'Untitled conversation'}</strong>
+                                                <small>{thread.message_count} messages</small>
                                             </button>
                                         ))
                                     )}
@@ -837,8 +837,8 @@ export default function App() {
                                     <img src={superMewMark} className="brand-mark-image" alt="" />
                                 </span>
                                 <i className="fa-solid fa-spinner fa-spin" />
-                                <h1>正在恢复登录状态</h1>
-                                <p>正在安全连接你的私有知识空间…</p>
+                                <h1>Restoring sign-in...</h1>
+                                <p>I am trying to reach you safely.PrivateKnowledge space…</p>
                             </div>
                         </section>
                     ) : !session ? (
@@ -849,11 +849,11 @@ export default function App() {
                                     <span>SuperMew Knowledge Copilot</span>
                                 </div>
                                 <h2>
-                                    让每一份知识
+                                    ♪ Let every knowledge
                                     <br />
-                                    都有清晰的回声。
+                                    There is a clear echo.。
                                 </h2>
-                                <p>混合检索、并行 Agent、证据精排与可追溯引用，汇聚在同一个工作台里。</p>
+                                <p>Hybrid retrieval, parallel agents, evidence ranking, and traceable citations in one workspace.</p>
                                 <div className="auth-feature-list">
                                     <div>
                                         <i className="fa-solid fa-magnifying-glass-chart" />
@@ -865,15 +865,15 @@ export default function App() {
                                     <div>
                                         <i className="fa-solid fa-diagram-project" />
                                         <span>
-                                            <strong>并行 Agent</strong>
-                                            <small>复杂问题自动拆解与合成</small>
+                                            <strong>Parallel agents</strong>
+                                            <small>Break down and synthesize complex questions</small>
                                         </span>
                                     </div>
                                     <div>
                                         <i className="fa-regular fa-file-lines" />
                                         <span>
-                                            <strong>可信引用</strong>
-                                            <small>答案与原始证据一一对齐</small>
+                                            <strong>Cited evidence</strong>
+                                            <small>Match answers to their original sources</small>
                                         </span>
                                     </div>
                                 </div>
@@ -887,13 +887,13 @@ export default function App() {
                                         <span className="auth-eyebrow">
                                             {authMode === 'login' ? 'Welcome back' : 'Create account'}
                                         </span>
-                                        <h1>{authMode === 'login' ? '登录veriRAG' : '注册veriRAG'}</h1>
+                                        <h1>{authMode === 'login' ? 'Sign in to veriRAG' : 'Create your veriRAG account'}</h1>
                                     </div>
                                 </div>
                                 <p className="auth-description">
                                     {authMode === 'login'
-                                        ? '进入你的私有知识空间，继续上一次对话。'
-                                        : '创建账号后即可开始对话和保存历史记录。'}
+                                        ? 'Open your private knowledge space and continue where you left off.'
+                                        : 'Create an account to start chats and save your history.'}
                                 </p>
                                 {authNotice && (
                                     <p className="operation-notice" role="status">
@@ -902,7 +902,7 @@ export default function App() {
                                 )}
                                 <form className="auth-form" onSubmit={handleAuth}>
                                     <label className="form-field">
-                                        <span>邮箱</span>
+                                        <span>Email</span>
                                         <span className="field-input">
                                             <i className="fa-regular fa-envelope" />
                                             <input
@@ -910,12 +910,12 @@ export default function App() {
                                                 onChange={(event) => setEmail(event.target.value)}
                                                 type="email"
                                                 autoComplete="email"
-                                                placeholder="请输入邮箱"
+                                                placeholder="Enter your email"
                                             />
                                         </span>
                                     </label>
                                     <label className="form-field">
-                                        <span>密码</span>
+                                        <span>Password</span>
                                         <span className="field-input">
                                             <i className="fa-solid fa-lock" />
                                             <input
@@ -923,17 +923,17 @@ export default function App() {
                                                 onChange={(event) => setPassword(event.target.value)}
                                                 type="password"
                                                 autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
-                                                placeholder="请输入密码"
+                                                placeholder="Enter your password"
                                             />
                                         </span>
                                     </label>
                                     <button className="auth-submit" type="submit" disabled={authLoading}>
                                         <span>
                                             {authLoading
-                                                ? '正在连接...'
+                                                ? 'Connecting...'
                                                 : authMode === 'login'
-                                                    ? '进入工作台'
-                                                    : '创建账号'}
+                                                    ? 'Open workspace'
+                                                    : 'Create account'}
                                         </span>
                                         <i
                                             className={
@@ -943,16 +943,16 @@ export default function App() {
                                     </button>
                                 </form>
                                 <div className="auth-divider">
-                                    <span>或者</span>
+                                    <span>or</span>
                                 </div>
                                 <button
                                     className="auth-switch"
                                     type="button"
                                     onClick={() => setAuthMode(authMode === 'login' ? 'register' : 'login')}
                                 >
-                                    {authMode === 'login' ? '还没有账号？创建一个' : '已有账号？返回登录'}
+                                    {authMode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}
                                 </button>
-                                <p className="auth-footnote">登录即表示你理解 AI 输出需要经过必要的人工复核。</p>
+                                <p className="auth-footnote">By signing in, you acknowledge that AI output requires human review.</p>
                             </div>
                         </section>
                     ) : nav === 'chat' || nav === 'history' ? (
@@ -960,19 +960,19 @@ export default function App() {
                             <section className="chat-area">
                                 <header className="chat-header">
                                     <div className="header-info">
-                                        <h1>{threadId ? '知识对话' : '新对话'}</h1>
+                                        <h1>{threadId ? 'Knowledge Chat' : 'New chat'}</h1>
                                         <span className="header-status-line">
                                             <span className="status-dot" />
-                                            <span>{sending ? '喵喵正在生成' : '喵喵在线'}</span>
+                                            <span>{sending ? 'SuperMew is thinking' : 'SuperMew is online'}</span>
                                             <span>·</span>
-                                            <span>上下文已同步</span>
+                                            <span>Context synced</span>
                                         </span>
                                     </div>
                                     <div className="chat-header-actions">
                                         <button
                                             type="button"
                                             title="History"
-                                            aria-label="打开History"
+                                            aria-label="Open History"
                                             onClick={() => setHistoryOpen(true)}
                                         >
                                             <i className="fa-solid fa-clock-rotate-left" />
@@ -984,11 +984,11 @@ export default function App() {
                                         <section className="welcome-screen">
                                             <img src={superMewMascot} className="welcome-avatar" alt="" />
                                             <span className="welcome-eyebrow">
-                                                <i className="fa-solid fa-sparkles" /> 喵喵已准备好
+                                                <i className="fa-solid fa-sparkles" /> SuperMew is ready
                                             </span>
-                                            <h2>你好，我是喵喵。</h2>
-                                            <p>我会检索Knowledge Base、展示处理过程，并把关键结论链接回原始证据。</p>
-                                            <div className="welcome-mode-grid" aria-label="快速选择能力">
+                                            <h2>Hi, I am SuperMew.</h2>
+                                            <p>I’ll search your Knowledge Base, show the process, and link key conclusions to the original evidence.</p>
+                                            <div className="welcome-mode-grid" aria-label="Choose a mode">
                                                 <button
                                                     type="button"
                                                     className={selectedMode ? '' : 'active'}
@@ -999,7 +999,7 @@ export default function App() {
                                                         <i className="fa-regular fa-message" />
                                                     </span>
                                                     <strong>Smart Chat</strong>
-                                                    <small>自动选择合适工具</small>
+                                                    <small>Automatically choose the right tools</small>
                                                 </button>
                                                 <button
                                                     type="button"
@@ -1011,8 +1011,8 @@ export default function App() {
                                                     }
                                                     title={
                                                         knowledgeBaseSkill?.available
-                                                            ? '使用Knowledge Base问答'
-                                                            : 'Knowledge Base能力尚未就绪'
+                                                            ? 'Use Knowledge Base Q&A'
+                                                            : 'Knowledge Base is not ready'
                                                     }
                                                     onClick={() => setSelectedMode('knowledge-base')}
                                                 >
@@ -1020,7 +1020,7 @@ export default function App() {
                                                         <i className="fa-solid fa-book-open" />
                                                     </span>
                                                     <strong>Knowledge Base</strong>
-                                                    <small>检索私有知识</small>
+                                                    <small>Search private knowledge</small>
                                                 </button>
                                                 <button
                                                     type="button"
@@ -1034,9 +1034,9 @@ export default function App() {
                                                         webResearchStatus === 'error'
                                                             ? webResearchError
                                                             : webResearchAvailabilityReason === 'permission_required'
-                                                                ? '当前账号权限不足'
+                                                                ? 'Your account does not have permission'
                                                                 : webResearchAvailabilityReason === 'not_configured'
-                                                                    ? '请管理员在 Skill / Tool 管理中启用'
+                                                                    ? 'Ask an administrator to enable it in Skill / Tool management'
                                                                     : undefined
                                                     }
                                                     onClick={() => setSelectedMode('web-research')}
@@ -1044,31 +1044,31 @@ export default function App() {
                                                     <span>
                                                         <i className="fa-solid fa-globe" />
                                                     </span>
-                                                    <strong>网络研究</strong>
+                                                    <strong>Web Research</strong>
                                                     <small>
                                                         {webResearchStatus === 'loading'
-                                                            ? '正在检查可用性…'
+                                                            ? 'Checking availability...'
                                                             : webResearchSkill?.available
-                                                                ? '查询公开来源'
+                                                                ? 'Search public sources'
                                                                 : webResearchAvailabilityReason ===
                                                                     'permission_required'
-                                                                    ? '当前账号权限不足'
-                                                                    : '需管理员启用网络研究'}
+                                                                    ? 'Your account does not have permission'
+                                                                    : 'An administrator must enable Web Research'}
                                                     </small>
                                                 </button>
                                                 <button type="button" onClick={() => setNav('chat')}>
                                                     <span>
                                                         <i className="fa-solid fa-database" />
                                                     </span>
-                                                    <strong>SQL 助手</strong>
-                                                    <small>只读分析数据</small>
+                                                    <strong>SQL Assistant</strong>
+                                                    <small>Analyze data in read-only mode</small>
                                                 </button>
                                                 <button type="button" onClick={() => setNav('chat')}>
                                                     <span>
                                                         <i className="fa-solid fa-terminal" />
                                                     </span>
-                                                    <strong>代码沙盒</strong>
-                                                    <small>隔离执行代码</small>
+                                                    <strong>Code Sandbox</strong>
+                                                    <small>Run code in an isolated environment</small>
                                                 </button>
                                             </div>
                                             {webResearchStatus === 'error' && (
@@ -1090,7 +1090,7 @@ export default function App() {
                                                     className="message-bubble"
                                                     aria-live={message.isThinking ? 'polite' : undefined}
                                                 >
-                                                    {message.text || (message.isThinking ? '正在处理…' : '')}
+                                                    {message.text || (message.isThinking ? 'Processing…' : '')}
                                                 </div>
                                                 {!message.isUser &&
                                                     Boolean(message.ragTrace?.retrieved_chunks?.length) && (
@@ -1104,10 +1104,10 @@ export default function App() {
                                                                         className="fa-solid fa-link"
                                                                         aria-hidden="true"
                                                                     />
-                                                                    参考来源
+                                                                    References
                                                                 </span>
                                                                 <small>
-                                                                    {message.ragTrace?.retrieved_chunks?.length} 个片段
+                                                                    {message.ragTrace?.retrieved_chunks?.length} individualchunks
                                                                 </small>
                                                             </summary>
                                                             <ul className="sources-list references-list">
@@ -1121,7 +1121,7 @@ export default function App() {
                                                                             <button
                                                                                 className="ref-index"
                                                                                 type="button"
-                                                                                aria-label={`跳转到引用 ${index + 1}`}
+                                                                                aria-label={`Jump to Reference ${index + 1}`}
                                                                                 onClick={() =>
                                                                                     scrollToSource(
                                                                                         message.id,
@@ -1142,7 +1142,7 @@ export default function App() {
                                                                                     </strong>
                                                                                     {source.page_number && (
                                                                                         <span className="source-page">
-                                                                                            第 {source.page_number} 页
+                                                                                            Page {source.page_number} page
                                                                                         </span>
                                                                                     )}
                                                                                 </div>
@@ -1150,7 +1150,7 @@ export default function App() {
                                                                                     RRF #
                                                                                     {source.rrf_rank || index + 1}
                                                                                     {source.rerank_score != null &&
-                                                                                        ` · 精排 ${source.rerank_score.toFixed(2)}`}
+                                                                                        ` · Prefecture ${source.rerank_score.toFixed(2)}`}
                                                                                 </div>
                                                                                 {source.text && (
                                                                                     <p className="source-excerpt">
@@ -1172,40 +1172,40 @@ export default function App() {
                                     {selectedMode === 'knowledge-base' && (
                                         <div className="selected-mode-banner">
                                             <i className="fa-solid fa-book-open" aria-hidden="true" />
-                                            <span>Knowledge Base问答 · 检索私有知识</span>
+                                            <span>Knowledge Base Q&A · Search private knowledge</span>
                                             <button
                                                 type="button"
                                                 onClick={() => setSelectedMode(null)}
-                                                aria-label="切回Smart Chat"
+                                                aria-label="Back to Smart Chat"
                                             >
-                                                切回Smart Chat
+                                                Back to Smart Chat
                                             </button>
                                         </div>
                                     )}
                                     {selectedMode === 'web-research' && (
                                         <div className="selected-mode-banner">
                                             <i className="fa-solid fa-globe" aria-hidden="true" />
-                                            <span>网络研究 · 查询公开来源</span>
+                                            <span>Web Research · Search public sources</span>
                                             <button
                                                 type="button"
                                                 onClick={() => setSelectedMode(null)}
-                                                aria-label="切回Smart Chat"
+                                                aria-label="Back to Smart Chat"
                                             >
-                                                切回Smart Chat
+                                                Back to Smart Chat
                                             </button>
                                         </div>
                                     )}
                                     {selectedMode === null && messages.length > 0 && (
                                         <div className="selected-mode-banner">
                                             <i className="fa-solid fa-globe" aria-hidden="true" />
-                                            <span>需要查询公开来源？</span>
+                                            <span>Need to search public sources?</span>
                                             <button
                                                 type="button"
                                                 disabled={!webResearchSkill?.available}
                                                 onClick={() => setSelectedMode('web-research')}
-                                                aria-label="切换到网络研究"
+                                                aria-label="Switch to Web Research"
                                             >
-                                                网络研究
+                                                Web Research
                                             </button>
                                         </div>
                                     )}
@@ -1213,8 +1213,8 @@ export default function App() {
                                         <button
                                             className="attach-btn"
                                             type="button"
-                                            title="当前版本暂不支持聊天附件"
-                                            aria-label="聊天附件暂不可用"
+                                            title="Chat attachments are not supported in this version"
+                                            aria-label="Chat attachments are unavailable"
                                             disabled
                                         >
                                             <i className="fa-solid fa-paperclip" />
@@ -1226,10 +1226,10 @@ export default function App() {
                                             onKeyDown={onInputKeyDown}
                                             placeholder={
                                                 selectedMode === 'web-research'
-                                                    ? '描述要调研的公开问题…'
+                                                    ? 'Describe a public topic to research...'
                                                     : selectedMode === 'knowledge-base'
-                                                        ? '询问已上传文档，并说明需要引用的范围…'
-                                                        : '和喵喵说点什么吧...'
+                                                        ? 'Ask about uploaded documents and specify the sources you need...'
+                                                        : 'Ask SuperMew anything...'
                                             }
                                             rows={1}
                                         />
@@ -1238,7 +1238,7 @@ export default function App() {
                                             className="send-btn"
                                             disabled={!input.trim() || sending}
                                             onClick={() => void sendMessage()}
-                                            aria-label="发送消息"
+                                            aria-label="Send message"
                                         >
                                             <i
                                                 className={
@@ -1250,13 +1250,13 @@ export default function App() {
                                     <div className="input-footer">
                                         <span>
                                             {selectedMode === 'web-research'
-                                                ? '网页信息可能过时，请核对来源与发布时间。'
+                                                ? 'Web information can change; verify the source and publication date.'
                                                 : selectedMode === 'knowledge-base'
-                                                    ? '回答将基于已上传文档并链接原始证据。'
-                                                    : 'SuperMew · 可信知识工作台'}
+                                                    ? 'Answers will use uploaded documents and link to the original evidence.'
+                                                    : 'SuperMew · Credible knowledge desk'}
                                         </span>
                                         <span>
-                                            <kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行
+                                            <kbd>Enter</kbd> Send · <kbd>Shift</kbd> + <kbd>Enter</kbd> New line
                                         </span>
                                     </div>
                                 </div>
@@ -1292,7 +1292,7 @@ export default function App() {
                             }}
                         >
                             {nav === 'capabilities' ? (
-                                <Suspense fallback={<div role="status">Loading 能力管理…</div>}>
+                                <Suspense fallback={<div role="status">Loading Capability management…</div>}>
                                     <CapabilityAdminPage
                                         key={session?.username}
                                         onWebResearchUpdated={refreshWebResearchCapability}
@@ -1311,7 +1311,7 @@ export default function App() {
                                     <EvaluationsPage key={session?.username} />
                                 </Suspense>
                             ) : (
-                                <h1>管理工作区</h1>
+                                <h1>Admin workspace</h1>
                             )}
                         </section>
                     )}

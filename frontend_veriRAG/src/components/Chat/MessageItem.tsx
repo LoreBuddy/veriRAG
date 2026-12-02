@@ -10,7 +10,7 @@ export default function MessageItem({ message }: { message: Message }) {
             className={message.isUser ? 'chat-message chat-message-user' : 'chat-message'}
         >
             <div className="message-bubble" aria-live={message.isThinking ? 'polite' : undefined}>
-                {message.text || (message.isThinking ? '正在处理…' : '')}
+                {message.text || (message.isThinking ? 'Processing…' : '')}
             </div>
             {!message.isUser && chunks?.length ? (
                 <ReferencesList messageId={message.id} chunks={chunks} />

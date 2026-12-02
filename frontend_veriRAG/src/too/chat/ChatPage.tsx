@@ -55,19 +55,19 @@ export default function ChatPage() {
             <section className="chat-area">
                 <header className="chat-header">
                     <div className="header-info">
-                        <h1>{threadId ? '知识对话' : '新对话'}</h1>
+                        <h1>{threadId ? 'Knowledge Chat' : 'New chat'}</h1>
                         <span className="header-status-line">
                             <span className="status-dot" />
-                            <span>{sending ? '喵喵正在生成' : '喵喵在线'}</span>
+                            <span>{sending ? 'SuperMew is thinking' : 'SuperMew is online'}</span>
                             <span>·</span>
-                            <span>上下文已同步</span>
+                            <span>Context synced</span>
                         </span>
                     </div>
                     <div className="chat-header-actions">
                         <button
                             type="button"
                             title="History"
-                            aria-label="打开History"
+                            aria-label="Open History"
                             onClick={() => setHistoryOpen(true)}
                         >
                             <i className="fa-solid fa-clock-rotate-left" />

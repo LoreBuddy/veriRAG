@@ -25,19 +25,19 @@ type JobFilter = 'all' | 'active' | 'succeeded' | 'failed';
 
 const ACTIVE_STATUSES = new Set<RagEvaluationJobStatus>(['queued', 'running', 'cancelling']);
 const FILTERS: Array<{ value: JobFilter; label: string }> = [
-  { value: 'all', label: '全部' },
-  { value: 'active', label: '运行中' },
-  { value: 'succeeded', label: '已完成' },
-  { value: 'failed', label: '异常' },
+  { value: 'all', label: 'All' },
+  { value: 'active', label: 'Running' },
+  { value: 'succeeded', label: 'Completed' },
+  { value: 'failed', label: 'Unusual' },
 ];
 
 const STATUS_LABELS: Record<RagEvaluationJobStatus, string> = {
-  queued: '排队中',
-  running: '运行中',
-  cancelling: '取消中',
-  cancelled: '已取消',
-  succeeded: '已完成',
-  failed: '失败',
+  queued: 'Line up.',
+  running: 'Running',
+  cancelling: 'CancelMedium',
+  cancelled: 'AlreadyCancel',
+  succeeded: 'Completed',
+  failed: 'Failed',
 };
 
 const STATUS_ICONS: Record<RagEvaluationJobStatus, string> = {
@@ -69,7 +69,7 @@ const METRIC_LABELS: Record<string, string> = {
 };
 
 function formatDate(value: string | null): string {
-  if (!value) return '尚未开始';
+  if (!value) return 'Not started';
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return value;
   return new Intl.DateTimeFormat('zh-CN', {
@@ -200,7 +200,7 @@ export default function EvaluationsPage() {
       setDatasetPreview(null);
       setImportError('');
     } catch {
-      setImportError('无法读取所选 JSON 文件');
+      setImportError('Could not read selected JSON Documentation');
     }
     event.target.value = '';
   };
@@ -211,7 +211,7 @@ export default function EvaluationsPage() {
     try {
       setDatasetPreview(normalizeRagEvaluationDataset(JSON.parse(datasetText)));
     } catch (reason: unknown) {
-      setImportError(reason instanceof Error ? reason.message : 'Dataset JSON 无效');
+      setImportError(reason instanceof Error ? reason.message : 'Dataset JSON Invalid');
     }
   };
 
@@ -223,7 +223,7 @@ export default function EvaluationsPage() {
       const created = await createRagEvaluationDataset(datasetPreview);
       setDatasets((current) => [created, ...current.filter((item) => item.id !== created.id)]);
       setSelectedDatasetId(created.id);
-      setNotice(`已导入评估数据集「${created.name}」`);
+      setNotice(`Imported Assessment Data Set「${created.name}」`);
       setImportOpen(false);
       setDatasetText('');
       setDatasetPreview(null);
@@ -247,7 +247,7 @@ export default function EvaluationsPage() {
       setJobs((current) => [job, ...current.filter((item) => item.id !== job.id)]);
       setSelectedJobId(job.id);
       setCases([]);
-      setNotice(`Evaluation Job ${job.id.slice(-8)} 已排队`);
+      setNotice(`Evaluation Job ${job.id.slice(-8)} Queued`);
     } catch (reason: unknown) {
       setError(getPublicError(reason).message);
     } finally {
@@ -262,7 +262,7 @@ export default function EvaluationsPage() {
     try {
       const updated = await cancelRagEvaluationJob(selectedJob.id);
       setJobs((current) => current.map((job) => (job.id === updated.id ? updated : job)));
-      setNotice('已请求取消 Evaluation Job');
+      setNotice('RequestedCancel Evaluation Job');
     } catch (reason: unknown) {
       setError(getPublicError(reason).message);
     } finally {
@@ -276,7 +276,7 @@ export default function EvaluationsPage() {
         <div>
           <span className="evaluation-kicker">RAG OBSERVABILITY / 01</span>
           <h1>Evaluation</h1>
-          <p>管理评估数据集，追踪运行结果与质量门禁。</p>
+          <p>Manage assessment data sets, track run results and quality doors。</p>
         </div>
         <div className="evaluation-heading-actions">
           <button
@@ -286,7 +286,7 @@ export default function EvaluationsPage() {
             disabled={loading}
           >
             <i className={`fa-solid fa-rotate${loading ? ' fa-spin' : ''}`} aria-hidden="true" />
-            刷新
+            Refresh
           </button>
           <button
             type="button"
@@ -294,7 +294,7 @@ export default function EvaluationsPage() {
             onClick={() => setImportOpen(true)}
           >
             <i className="fa-solid fa-file-arrow-up" aria-hidden="true" />
-            导入 Dataset
+            Import dataset
           </button>
         </div>
       </header>
@@ -303,40 +303,40 @@ export default function EvaluationsPage() {
         <div className="evaluation-alert is-error" role="alert">
           {error}
           <button type="button" onClick={() => void refresh()}>
-            重试
+            Retry
           </button>
         </div>
       )}
       {notice && (
         <div className="evaluation-alert is-success" role="status">
           {notice}
-          <button type="button" aria-label="关闭提示" onClick={() => setNotice('')}>
+          <button type="button" aria-label="CloseHint" onClick={() => setNotice('')}>
             ×
           </button>
         </div>
       )}
 
-      <section className="evaluation-summary" aria-label="Evaluation概览">
+      <section className="evaluation-summary" aria-label="EvaluationOverview">
         <article>
           <span>DATASETS</span>
           <strong>{datasets.length}</strong>
-          <small>{datasets.reduce((sum, item) => sum + item.case_count, 0)} 个标注 Case</small>
+          <small>{datasets.reduce((sum, item) => sum + item.case_count, 0)} Notation Case</small>
         </article>
         <article>
           <span>ACTIVE JOBS</span>
           <strong>{activeJobCount}</strong>
-          <small>{activeJobCount ? 'Worker 正在自动评估' : '当前没有运行任务'}</small>
+          <small>{activeJobCount ? 'Worker Auto-evaluated' : 'No running task currently available'}</small>
         </article>
         <article>
           <span>GATE PASS RATE</span>
           <strong>{gatePassRate}</strong>
-          <small>最近 {completedJobs.length} 次成功运行</small>
+          <small>Recent {completedJobs.length} TimesSuccessRun</small>
         </article>
         <article className={readyForEvaluation ? 'is-ready' : 'is-warning'}>
           <span>EVALUATION RUNTIME</span>
-          <strong>{readyForEvaluation ? '已就绪' : '需要配置'}</strong>
+          <strong>{readyForEvaluation ? 'Ready' : 'Requires Configuration'}</strong>
           <small>
-            {modelPlane?.api_key_configured ? '检查四个模型角色分配' : '检查服务端密钥与模型角色'}
+            {modelPlane?.api_key_configured ? 'Check four model role allocations.' : 'Check service key and model role'}
           </small>
         </article>
       </section>
@@ -344,8 +344,8 @@ export default function EvaluationsPage() {
       <section className="evaluation-launch">
         <div className="evaluation-launch-copy">
           <span className="evaluation-kicker">NEW EXPERIMENT</span>
-          <h2>启动自动评估</h2>
-          <p>新任务会固定 Dataset、Baseline 与模型配置快照。</p>
+          <h2>Start automatic assessment</h2>
+          <p>The new mission will be fixed. Dataset、Baseline Scatter with Models。</p>
         </div>
         <label>
           <span>Evaluation Dataset</span>
@@ -356,7 +356,7 @@ export default function EvaluationsPage() {
               setBaselineJobId('');
             }}
           >
-            <option value="">选择 Dataset</option>
+            <option value="">Selection Dataset</option>
             {datasets.map((dataset) => (
               <option key={dataset.id} value={dataset.id}>
                 {dataset.name} · {dataset.case_count} cases
@@ -365,13 +365,13 @@ export default function EvaluationsPage() {
           </select>
         </label>
         <label>
-          <span>Baseline（可选）</span>
+          <span>Baseline（Optional）</span>
           <select
             value={baselineJobId}
             onChange={(event) => setBaselineJobId(event.target.value)}
             disabled={!selectedDatasetId}
           >
-            <option value="">不比较 baseline</option>
+            <option value="">Not Compared baseline</option>
             {baselines.map((job) => (
               <option key={job.id} value={job.id}>
                 #{job.id.slice(-8)} · {formatDate(job.finished_at || job.created_at)}
@@ -385,10 +385,10 @@ export default function EvaluationsPage() {
           disabled={!selectedDatasetId || !readyForEvaluation || saving}
           title={
             !selectedDatasetId
-              ? '请先选择 Dataset'
+              ? 'Please choose first. Dataset'
               : !readyForEvaluation
-                ? '请先配置 Evaluation Runtime'
-                : '创建持久化 Evaluation Job'
+                ? 'Please configure first. Evaluation Runtime'
+                : 'CreatePersistence Evaluation Job'
           }
           onClick={() => void startEvaluation()}
         >
@@ -396,11 +396,11 @@ export default function EvaluationsPage() {
             className={`fa-solid ${saving ? 'fa-spinner fa-spin' : 'fa-play'}`}
             aria-hidden="true"
           />
-          启动 Job
+          Start Job
         </button>
       </section>
 
-      <section className="evaluation-workbench" aria-label="Evaluation Jobs 工作区">
+      <section className="evaluation-workbench" aria-label="Evaluation Jobs Workspace">
         <aside className="evaluation-job-sidebar">
           <div className="evaluation-job-heading">
             <div>
@@ -409,7 +409,7 @@ export default function EvaluationsPage() {
             </div>
             <strong>{filteredJobs.length}</strong>
           </div>
-          <div className="evaluation-filters" role="group" aria-label="Job 状态筛选">
+          <div className="evaluation-filters" role="group" aria-label="Job Status Filter">
             {FILTERS.map((item) => (
               <button
                 key={item.value}
@@ -425,14 +425,14 @@ export default function EvaluationsPage() {
             {loading && !jobs.length ? (
               <div className="evaluation-empty">
                 <i className="fa-solid fa-spinner fa-spin" />
-                <strong>正在读取历史 Job</strong>
+                <strong>Reading history Job</strong>
               </div>
             ) : null}
             {!loading && !filteredJobs.length ? (
               <div className="evaluation-empty">
                 <i className="fa-regular fa-folder-open" />
-                <strong>没有匹配的 Job</strong>
-                <p>导入 Dataset 并启动第一次自动评估。</p>
+                <strong>There is no match. Job</strong>
+                <p>Import dataset , and startPageAn automatic assessment。</p>
               </div>
             ) : null}
             {filteredJobs.map((job) => (
@@ -470,8 +470,8 @@ export default function EvaluationsPage() {
               <span>
                 <i className="fa-solid fa-chart-line" />
               </span>
-              <h2>选择一个 Evaluation Job</h2>
-              <p>运行进度、质量门禁与 Case 级评分证据会显示在这里。</p>
+              <h2>Select One Evaluation Job</h2>
+              <p>Run progress, quality doorbars and Case RatingEvidenceIt will show here.。</p>
             </div>
           ) : (
             <>
@@ -495,8 +495,8 @@ export default function EvaluationsPage() {
                   <button
                     type="button"
                     className="evaluation-icon-button"
-                    aria-label="刷新当前 Job"
-                    title="刷新当前 Job"
+                    aria-label="RefreshCurrent Job"
+                    title="RefreshCurrent Job"
                     onClick={() => void refresh(false)}
                   >
                     <i className="fa-solid fa-rotate" />
@@ -508,19 +508,19 @@ export default function EvaluationsPage() {
                       disabled={saving || selectedJob.status === 'cancelling'}
                       onClick={() => void cancelSelectedJob()}
                     >
-                      取消任务
+                      CancelTasks
                     </button>
                   )}
                 </div>
               </header>
               {selectedJob.status === 'failed' && (
                 <div className="evaluation-alert is-error">
-                  任务执行失败{selectedJob.error_code ? ` · ${selectedJob.error_code}` : ''}
+                  Mission executionFailed{selectedJob.error_code ? ` · ${selectedJob.error_code}` : ''}
                 </div>
               )}
               <div className="evaluation-progress-summary">
                 <div>
-                  <span>完成进度</span>
+                  <span>Progress towards completion</span>
                   <strong>
                     {selectedJob.completed_cases} / {selectedJob.total_cases}
                   </strong>
@@ -535,16 +535,16 @@ export default function EvaluationsPage() {
                   <div className="evaluation-report-summary">
                     <div className={selectedJob.report.passed ? 'is-pass' : 'is-fail'}>
                       <span>QUALITY GATE</span>
-                      <strong>{selectedJob.report.passed ? '全部通过' : '存在未通过项'}</strong>
+                      <strong>{selectedJob.report.passed ? 'It is all passed.' : 'Exists failed entry'}</strong>
                       <small>
                         {selectedJob.report.gates.filter((gate) => gate.status === 'failed').length}{' '}
-                        项门禁未通过
+                        The gate is not allowed
                       </small>
                     </div>
                     <div>
                       <span>OBSERVATIONS</span>
                       <strong>{selectedJob.report.observation_count}</strong>
-                      <small>{selectedJob.report.case_count} 个评估 Case</small>
+                      <small>{selectedJob.report.case_count} Assessment Case</small>
                     </div>
                     <div>
                       <span>DATASET</span>
@@ -556,7 +556,7 @@ export default function EvaluationsPage() {
                     <div className="evaluation-section-heading">
                       <div>
                         <span className="evaluation-kicker">REPORT</span>
-                        <h3>核心指标</h3>
+                        <h3>Core indicators</h3>
                       </div>
                     </div>
                     <div className="evaluation-metrics">
@@ -573,7 +573,7 @@ export default function EvaluationsPage() {
                     <div className="evaluation-section-heading">
                       <div>
                         <span className="evaluation-kicker">QUALITY GATES</span>
-                        <h3>质量门禁</h3>
+                        <h3>Quality Gate Ban</h3>
                       </div>
                     </div>
                     <div className="evaluation-gates">
@@ -596,10 +596,10 @@ export default function EvaluationsPage() {
                           </div>
                           <span className={`evaluation-gate-result is-${gate.status}`}>
                             {gate.status === 'passed'
-                              ? '通过'
+                              ? 'It is through.'
                               : gate.status === 'failed'
-                                ? '未通过'
-                                : '跳过'}
+                                ? 'Not adopted'
+                                : 'Skip'}
                           </span>
                         </article>
                       ))}
@@ -612,15 +612,15 @@ export default function EvaluationsPage() {
                   <div>
                     <strong>
                       {selectedJob.status === 'failed'
-                        ? 'Job 执行失败'
+                        ? 'Job ImplementationFailed'
                         : isActive(selectedJob)
-                          ? '评估正在运行'
-                          : '尚无评估报告'}
+                          ? 'Assessment is running'
+                          : 'No assessment report available'}
                     </strong>
                     <p>
                       {selectedJob.status === 'failed'
-                        ? '请检查任务状态后重试。'
-                        : '任务完成后，指标与质量门禁将在此显示。'}
+                        ? 'Please check the status of the mission.Retry。'
+                        : 'After the task is completed, the indicator and quality doorbar will be shown here。'}
                     </p>
                   </div>
                 </div>
@@ -630,7 +630,7 @@ export default function EvaluationsPage() {
                   <div>
                     <span className="evaluation-kicker">CASE RESULTS</span>
                     <h3>
-                      Case 结果 <small>{cases.length}</small>
+                      Case Result <small>{cases.length}</small>
                     </h3>
                   </div>
                 </div>
@@ -650,7 +650,7 @@ export default function EvaluationsPage() {
                                   : 'fa-solid fa-circle'
                               }
                             />
-                            {item.status === 'completed' ? '已完成' : item.status}
+                            {item.status === 'completed' ? 'Completed' : item.status}
                           </span>
                         </div>
                         <p>{item.question}</p>
@@ -660,7 +660,7 @@ export default function EvaluationsPage() {
                   </div>
                 ) : (
                   <div className="evaluation-case-empty">
-                    {loading ? '正在读取 Case 结果…' : '暂无 Case 结果'}
+                    {loading ? 'Reading Case Result…' : 'Not yet. Case Result'}
                   </div>
                 )}
               </section>
@@ -686,12 +686,12 @@ export default function EvaluationsPage() {
             <header>
               <div>
                 <span className="evaluation-kicker">DATASET LIBRARY</span>
-                <h2 id="evaluation-import-title">导入 Evaluation Dataset</h2>
+                <h2 id="evaluation-import-title">Import evaluation dataset</h2>
               </div>
               <button
                 type="button"
                 className="evaluation-icon-button"
-                aria-label="关闭"
+                aria-label="Close"
                 onClick={() => setImportOpen(false)}
               >
                 <i className="fa-solid fa-xmark" />
@@ -699,7 +699,7 @@ export default function EvaluationsPage() {
             </header>
             <label className="evaluation-file-picker">
               <i className="fa-solid fa-file-arrow-up" />
-              <span>选择 JSON 文件</span>
+              <span>Selection JSON Documentation</span>
               <input
                 type="file"
                 accept="application/json,.json"
@@ -727,7 +727,7 @@ export default function EvaluationsPage() {
             {datasetPreview && (
               <p className="evaluation-import-preview" role="status">
                 <i className="fa-solid fa-circle-check" />
-                {datasetPreview.name} · {datasetPreview.cases.length} cases，格式有效
+                {datasetPreview.name} · {datasetPreview.cases.length} cases，Format validity
               </p>
             )}
             <footer>
@@ -737,7 +737,7 @@ export default function EvaluationsPage() {
                 onClick={() => setImportOpen(false)}
                 disabled={saving}
               >
-                取消
+                Cancel
               </button>
               <button
                 type="button"
@@ -745,7 +745,7 @@ export default function EvaluationsPage() {
                 onClick={previewDataset}
                 disabled={!datasetText.trim() || saving}
               >
-                验证 JSON
+                Authentication JSON
               </button>
               <button
                 type="button"
@@ -754,7 +754,7 @@ export default function EvaluationsPage() {
                 disabled={!datasetPreview || saving}
               >
                 <i className={`fa-solid ${saving ? 'fa-spinner fa-spin' : 'fa-plus'}`} />
-                导入 Dataset
+                Import dataset
               </button>
             </footer>
           </section>

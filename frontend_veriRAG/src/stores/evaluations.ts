@@ -114,7 +114,7 @@ export const useEvaluationStore = defineStore('evaluations', {
         const existing = this.datasets.findIndex((item) => item.id === record.id);
         if (existing >= 0) this.datasets[existing] = record;
         else this.datasets.unshift(record);
-        this.notice = `已导入评估数据集「${record.name}」`;
+        this.notice = `Imported Assessment Data Set「${record.name}」`;
         return record;
       });
     },
@@ -125,7 +125,7 @@ export const useEvaluationStore = defineStore('evaluations', {
         this.jobs.unshift(job);
         this.selectedJobId = job.id;
         this.casesByJob = { ...this.casesByJob, [job.id]: [] };
-        this.notice = `Evaluation Job ${job.id.slice(-8)} 已排队`;
+        this.notice = `Evaluation Job ${job.id.slice(-8)} Queued`;
         this.startPolling();
         return job;
       });
@@ -136,7 +136,7 @@ export const useEvaluationStore = defineStore('evaluations', {
         const job = await cancelRagEvaluationJob(jobId);
         const index = this.jobs.findIndex((item) => item.id === job.id);
         if (index >= 0) this.jobs[index] = job;
-        this.notice = '已请求取消 Evaluation Job';
+        this.notice = 'RequestedCancel Evaluation Job';
         return job;
       });
     },

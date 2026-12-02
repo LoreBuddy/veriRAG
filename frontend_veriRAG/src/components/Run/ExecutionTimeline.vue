@@ -1,5 +1,5 @@
 <template>
-  <div v-if="items.length" class="execution-timeline" aria-label="工具执行时间线">
+  <div v-if="items.length" class="execution-timeline" aria-label="Timeline for tool implementation">
     <article v-for="item in items" :key="item.id" class="execution-item">
       <span :class="['execution-node', `is-${item.status}`]" aria-hidden="true">
         <i :class="statusIcon(item.status)"></i>
@@ -31,7 +31,7 @@
 
   <div v-else class="execution-empty">
     <i class="fa-solid fa-route" aria-hidden="true"></i>
-    <span>Run 开始后，公开 Tool Event 会显示在这里。</span>
+    <span>Run After the start, public. Tool Event It will show here.。</span>
   </div>
 </template>
 
@@ -66,8 +66,8 @@ const shouldShowGuardrail = (decision: string | null) =>
   decision === 'DENY' || decision === 'REQUIRE_APPROVAL';
 
 const guardrailLabel = (decision: string | null) => {
-  if (decision === 'REQUIRE_APPROVAL') return '需要审批';
-  return '策略拒绝';
+  if (decision === 'REQUIRE_APPROVAL') return 'Approval required';
+  return 'Strategy rejected';
 };
 
 const guardrailClass = (decision: string | null) => [

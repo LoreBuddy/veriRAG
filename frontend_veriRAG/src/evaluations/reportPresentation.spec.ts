@@ -41,10 +41,10 @@ describe('evaluation report presentation', () => {
         detail: 'above maximum 1',
       })
     ).toEqual([
-      { key: 'actual', label: '实际', value: 35_890 },
-      { key: 'threshold', label: '绝对阈值', value: 1 },
+      { key: 'actual', label: 'Actual', value: 35_890 },
+      { key: 'threshold', label: 'Absolute threshold', value: 1 },
       { key: 'baseline', label: 'Baseline', value: 32_000 },
-      { key: 'baseline_threshold', label: '回归阈值', value: 33_000 },
+      { key: 'baseline_threshold', label: 'Return threshold', value: 33_000 },
     ]);
   });
 });

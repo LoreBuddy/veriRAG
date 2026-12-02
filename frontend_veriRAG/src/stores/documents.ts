@@ -44,7 +44,7 @@ function retryMessage(message: string, nextRetryAt?: string | null): string {
     hour12: false,
     timeZone: 'Asia/Shanghai',
   }).format(timestamp);
-  return `${message}；下次重试：${formatted}`;
+  return `${message}；Next time.Retry：${formatted}`;
 }
 
 const jobTimestamp = (job: { updated_at?: string; created_at?: string }): number => {
@@ -87,35 +87,35 @@ export const useDocumentStore = defineStore('documents', {
   actions: {
     createUploadSteps(): UploadStep[] {
       return [
-        { key: 'upload', label: '文档上传', percent: 0, status: 'pending', message: '' },
-        { key: 'reserve', label: '候选版本准备', percent: 0, status: 'pending', message: '' },
-        { key: 'parse', label: '解析与版本化分块', percent: 0, status: 'pending', message: '' },
+        { key: 'upload', label: 'Document upload', percent: 0, status: 'pending', message: '' },
+        { key: 'reserve', label: 'Preparing candidate version', percent: 0, status: 'pending', message: '' },
+        { key: 'parse', label: 'Parse and version chunks', percent: 0, status: 'pending', message: '' },
         {
           key: 'parent_store',
-          label: '候选父级分块写入',
+          label: 'Writing candidate parent chunks',
           percent: 0,
           status: 'pending',
           message: '',
         },
-        { key: 'vector_store', label: '候选向量写入', percent: 0, status: 'pending', message: '' },
-        { key: 'verify', label: '索引一致性核验', percent: 0, status: 'pending', message: '' },
-        { key: 'publish', label: '原子发布新版本', percent: 0, status: 'pending', message: '' },
+        { key: 'vector_store', label: 'Writing candidate embeddings', percent: 0, status: 'pending', message: '' },
+        { key: 'verify', label: 'Verifying index consistency', percent: 0, status: 'pending', message: '' },
+        { key: 'publish', label: 'Publish the new version atomically', percent: 0, status: 'pending', message: '' },
       ];
     },
 
     createDeleteSteps(): DeleteStep[] {
       return [
-        { key: 'prepare', label: '原子撤销检索范围', percent: 0, status: 'pending', message: '' },
-        { key: 'milvus', label: '清理向量索引', percent: 0, status: 'pending', message: '' },
+        { key: 'prepare', label: 'Revoke retrieval scope atomically', percent: 0, status: 'pending', message: '' },
+        { key: 'milvus', label: 'Clean the vector index', percent: 0, status: 'pending', message: '' },
         {
           key: 'parent_store',
-          label: '清理父级分块与缓存',
+          label: 'Clean parent chunks and cache',
           percent: 0,
           status: 'pending',
           message: '',
         },
-        { key: 'object_store', label: '清理版本对象', percent: 0, status: 'pending', message: '' },
-        { key: 'finalize', label: '确认清理状态', percent: 0, status: 'pending', message: '' },
+        { key: 'object_store', label: 'Clean version objects', percent: 0, status: 'pending', message: '' },
+        { key: 'finalize', label: 'Confirm cleanup status', percent: 0, status: 'pending', message: '' },
       ];
     },
 
@@ -161,7 +161,7 @@ export const useDocumentStore = defineStore('documents', {
         const response = await api.get('/documents');
         this.documents = this.mergeDocumentsWithActiveDeletes(response.data.documents || []);
       } catch (error: any) {
-        const errMsg = error.response?.data?.detail || error.message || '加载文档列表失败';
+        const errMsg = error.response?.data?.detail || error.message || 'Loading list of documentsFailed';
         throw new Error(errMsg);
       } finally {
         this.documentsLoading = false;
@@ -182,7 +182,7 @@ export const useDocumentStore = defineStore('documents', {
       );
       if (rejected) {
         const reason = rejected.reason;
-        throw reason instanceof Error ? reason : new Error(String(reason || 'Knowledge Base同步失败'));
+        throw reason instanceof Error ? reason : new Error(String(reason || 'Knowledge BaseSyncFailed'));
       }
     },
 
@@ -282,14 +282,14 @@ export const useDocumentStore = defineStore('documents', {
 
     async uploadDocument() {
       if (!this.selectedFile) {
-        throw new Error('请先选择文件');
+        throw new Error('Please select the file first');
       }
 
       this.isUploading = true;
-      this.uploadProgress = '正在上传...';
+      this.uploadProgress = 'Uploading...';
       this.uploadSteps = this.createUploadSteps();
       this.uploadProgressCollapsed = false;
-      this.updateUploadStep('upload', 0, 'running', '准备上传');
+      this.updateUploadStep('upload', 0, 'running', 'Ready for upload.');
 
       const formData = new FormData();
       formData.append('file', this.selectedFile);
@@ -302,19 +302,19 @@ export const useDocumentStore = defineStore('documents', {
           onUploadProgress: (progressEvent) => {
             if (!progressEvent.total) return;
             const percent = Math.round((progressEvent.loaded / progressEvent.total) * 100);
-            this.updateUploadStep('upload', percent, 'running', `已上传 ${percent}%`);
+            this.updateUploadStep('upload', percent, 'running', `Uploaded ${percent}%`);
           },
         });
 
         const data = response.data;
-        this.updateUploadStep('upload', 100, 'completed', '文档上传完成');
+        this.updateUploadStep('upload', 100, 'completed', 'Document uploadCompleted');
         this.uploadProgress = data.message;
         this.activeUploadJobId = data.job_id;
         this.startUploadJobPolling(data.job_id);
       } catch (error: any) {
-        const errMsg = error.response?.data?.detail || error.message || '上传失败';
+        const errMsg = error.response?.data?.detail || error.message || 'UploadFailed';
         this.updateUploadStep('upload', 100, 'failed', errMsg);
-        this.uploadProgress = '上传失败：' + errMsg;
+        this.uploadProgress = 'UploadFailed：' + errMsg;
         this.isUploading = false;
         throw new Error(errMsg);
       }
@@ -360,8 +360,8 @@ export const useDocumentStore = defineStore('documents', {
               await this.loadDocuments();
             } catch (error: any) {
               if (this.activeUploadJobId === jobId) {
-                const detail = error.message || '目录刷新失败';
-                this.uploadProgress = `${job.message || '文档版本已发布'}；目录刷新失败：${detail}`;
+                const detail = error.message || 'ContentsRefreshFailed';
+                this.uploadProgress = `${job.message || 'Document VersionPublished'}；ContentsRefreshFailed：${detail}`;
               }
             }
           } else if (TERMINAL_UPLOAD_JOB_STATUSES.has(job.status)) {
@@ -370,8 +370,8 @@ export const useDocumentStore = defineStore('documents', {
           }
         } catch (error: any) {
           if (this.activeUploadJobId !== jobId) return;
-          const detail = error.response?.data?.detail || error.message || '网络不可用';
-          this.uploadProgress = `进度连接中断：${detail}；后台任务仍在继续，1 秒后自动重试`;
+          const detail = error.response?.data?.detail || error.message || 'Network not available';
+          this.uploadProgress = `Progress connection interrupted：${detail}；Backstage work is continuing.，1 Automatic after secondsRetry`;
         } finally {
           pollInFlight = false;
         }
@@ -465,17 +465,17 @@ export const useDocumentStore = defineStore('documents', {
       if (this.isDeleteActionLocked(filename)) {
         return;
       }
-      if (!confirm(`确定要删除文档 "${filename}" 吗？这将同时删除 Milvus 中的所有相关向量。`)) {
+      if (!confirm(`ConfirmYes.Delete document "${filename}" ♪ Is it? It will be at the same time ♪Delete Milvus all relevant vectors in。`)) {
         return;
       }
 
       this.setDeleteJob(filename, {
         status: 'running',
-        message: '正在提交删除任务...',
+        message: 'PresentingDeleteTasks...',
         collapsed: false,
         steps: this.createDeleteSteps().map((step) =>
           step.key === 'prepare'
-            ? { ...step, percent: 1, status: 'running' as const, message: '正在提交删除任务' }
+            ? { ...step, percent: 1, status: 'running' as const, message: 'PresentingDeleteTasks' }
             : step
         ),
       });
@@ -488,15 +488,15 @@ export const useDocumentStore = defineStore('documents', {
         this.setDeleteJob(filename, {
           jobId: data.job_id,
           status: 'running',
-          message: data.message || `正在删除 ${filename}`,
+          message: data.message || `OngoingDelete ${filename}`,
           collapsed: false,
         });
         this.startDeleteJobPolling(filename, data.job_id);
       } catch (error: any) {
-        const errMsg = error.response?.data?.detail || error.message || '删除请求失败';
+        const errMsg = error.response?.data?.detail || error.message || 'DeleteRequestFailed';
         this.setDeleteJob(filename, {
           status: 'failed',
-          message: '删除文档失败：' + errMsg,
+          message: 'Delete documentFailed：' + errMsg,
           collapsed: false,
           steps: this.deleteJobs[filename]?.steps || this.createDeleteSteps(),
         });
@@ -526,10 +526,10 @@ export const useDocumentStore = defineStore('documents', {
           }
         } catch (error: any) {
           if (this.deleteJobs[filename]?.jobId !== jobId) return;
-          const errMsg = error.response?.data?.detail || error.message || '查询失败';
+          const errMsg = error.response?.data?.detail || error.message || 'QueryFailed';
           this.setDeleteJob(filename, {
             status: 'running',
-            message: `删除进度连接中断：${errMsg}；后台清理仍在继续，1 秒后自动重试`,
+            message: `DeleteProgress connection interrupted：${errMsg}；Backstage cleanup continues.，1 Automatic after secondsRetry`,
             collapsed: false,
             steps: this.deleteJobs[filename]?.steps || this.createDeleteSteps(),
           });
@@ -564,8 +564,8 @@ export const useDocumentStore = defineStore('documents', {
       try {
         await this.loadDocuments();
       } catch (error: any) {
-        const detail = error?.message || '目录刷新失败';
-        this.workspaceNotice = `文档已删除，但目录刷新失败：${detail}`;
+        const detail = error?.message || 'ContentsRefreshFailed';
+        this.workspaceNotice = `Document AlreadyDelete，But the directory...RefreshFailed：${detail}`;
       }
     },
 

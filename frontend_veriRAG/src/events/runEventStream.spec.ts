@@ -272,7 +272,7 @@ describe('connectRunEventStream', () => {
     const fetchMock = vi.fn().mockResolvedValue(
       errorResponse(401, {
         code: 'AUTHENTICATION_REQUIRED',
-        message: '登录已过期',
+        message: 'Login Expired',
         retryable: false,
       })
     );

@@ -31,23 +31,23 @@ export default function Composer({ onSend }: ComposerProps) {
             {selected && (
                 <div className="selected-mode-banner">
                     <i className="fa-solid fa-globe" aria-hidden="true" />
-                    <span>网络研究 · 查询公开来源</span>
-                    <button type="button" onClick={() => select(false)} aria-label="切回Smart Chat">
-                        切回Smart Chat
+                    <span>Web Research · Search public sources</span>
+                    <button type="button" onClick={() => select(false)} aria-label="Back to Smart Chat">
+                        Back to Smart Chat
                     </button>
                 </div>
             )}
             {!selected && hasMessages && (
                 <div className="selected-mode-banner">
                     <i className="fa-solid fa-globe" aria-hidden="true" />
-                    <span>需要查询公开来源？</span>
+                    <span>Need to search public sources?</span>
                     <button
                         type="button"
                         disabled={!skill?.available}
                         onClick={() => select(true)}
-                        aria-label="切换到网络研究"
+                        aria-label="Switch to Web Research"
                     >
-                        网络研究
+                        Web Research
                     </button>
                 </div>
             )}
@@ -55,8 +55,8 @@ export default function Composer({ onSend }: ComposerProps) {
                 <button
                     className="attach-btn"
                     type="button"
-                    title="当前版本暂不支持聊天附件"
-                    aria-label="聊天附件暂不可用"
+                    title="Chat attachments are not supported in this version"
+                    aria-label="Chat attachments are unavailable"
                     disabled
                 >
                     <i className="fa-solid fa-paperclip" />
@@ -66,7 +66,7 @@ export default function Composer({ onSend }: ComposerProps) {
                     value={input}
                     onChange={(event) => setInput(event.target.value)}
                     onKeyDown={onKeyDown}
-                    placeholder={selected ? '描述要调研的公开问题…' : '和喵喵说点什么吧...'}
+                    placeholder={selected ? 'Describe a public topic to research...' : 'Ask SuperMew anything...'}
                     rows={1}
                 />
                 <button
@@ -74,7 +74,7 @@ export default function Composer({ onSend }: ComposerProps) {
                     className="send-btn"
                     disabled={!input.trim() || sending}
                     onClick={submit}
-                    aria-label="发送消息"
+                    aria-label="Send message"
                 >
                     <i className={sending ? 'fa-solid fa-spinner fa-spin' : 'fa-regular fa-paper-plane'} />
                 </button>
@@ -82,11 +82,11 @@ export default function Composer({ onSend }: ComposerProps) {
             <div className="input-footer">
                 <span>
                     {selected
-                        ? '网页信息可能过时，请核对来源与发布时间。'
-                        : 'SuperMew · 可信知识工作台'}
+                        ? 'Web information can change; verify the source and publication date.'
+                        : 'SuperMew · Credible knowledge desk'}
                 </span>
                 <span>
-                    <kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行
+                    <kbd>Enter</kbd> Send · <kbd>Shift</kbd> + <kbd>Enter</kbd> New line
                 </span>
             </div>
         </div>

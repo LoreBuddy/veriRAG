@@ -1,11 +1,11 @@
 <template>
   <section class="welcome-screen">
     <img :src="superMewMascot" class="welcome-avatar" alt="" aria-hidden="true" />
-    <span class="welcome-eyebrow"><i class="fa-solid fa-sparkles"></i> 喵喵已准备好</span>
-    <h2>你好，我是喵喵。</h2>
-    <p>我会在回答时检索你的Knowledge Base、展示处理过程，并把每个关键结论链接回原始证据。</p>
+    <span class="welcome-eyebrow"><i class="fa-solid fa-sparkles"></i> SuperMew is ready</span>
+    <h2>Hi, I am SuperMew.</h2>
+    <p>I’ll search your Knowledge Base while answering, show the process, and link every key conclusion to its original evidence.</p>
 
-    <div class="welcome-mode-grid" aria-label="快速选择能力">
+    <div class="welcome-mode-grid" aria-label="Choose a mode">
       <button
         type="button"
         :class="{ active: !capabilityStore.selectedSkillName }"
@@ -13,7 +13,7 @@
       >
         <span><i class="fa-regular fa-message"></i></span>
         <strong>Smart Chat</strong>
-        <small>自动选择合适工具</small>
+        <small>Automatically choose the right tools</small>
       </button>
       <button
         v-for="skill in featuredSkills"
@@ -23,7 +23,7 @@
         :disabled="!skill.available"
         :title="
           skill.available
-            ? `使用 ${skillCompactName(skill.name, skill.description)}`
+            ? `Use ${skillCompactName(skill.name, skill.description)}`
             : unavailableLabel(skill)
         "
         @click="selectMode(skill.name)"
@@ -36,7 +36,7 @@
 
     <button type="button" class="welcome-center-link" @click="capabilityStore.openCenter">
       <i class="fa-solid fa-wand-magic-sparkles"></i>
-      浏览全部能力与工具
+      Browse all abilities and tools
     </button>
   </section>
 </template>
@@ -66,7 +66,7 @@ const selectMode = (name: string | null) => {
 };
 
 const unavailableLabel = (skill: CapabilitySkill) =>
-  skill.availability_reason === 'permission_required' ? '当前账号权限不足' : '运行配置尚未就绪';
+  skill.availability_reason === 'permission_required' ? 'Your account does not have permission' : 'Run Configuration Not Ready';
 </script>
 
 <style scoped>

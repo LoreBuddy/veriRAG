@@ -11,14 +11,14 @@ export default function ThemeToggle({ theme, onToggle }: ThemeToggleProps) {
         <div className="theme-control">
             <span className="theme-control-label">
                 <i className={isLight ? 'fa-regular fa-sun' : 'fa-regular fa-moon'} />
-                <span>{isLight ? '浅色模式' : '深色模式'}</span>
+                <span>{isLight ? 'Light color mode' : 'Dark Mode'}</span>
             </span>
             <button
                 type="button"
                 className="theme-toggle"
                 role="switch"
                 aria-checked={isLight}
-                aria-label={isLight ? '切换为深色模式' : '切换为浅色模式'}
+                aria-label={isLight ? 'Switch to Dark Mode' : 'Switch to Lightcolor Mode'}
                 onClick={onToggle}
             >
                 <i className="fa-regular fa-sun theme-toggle-icon theme-toggle-sun" aria-hidden="true" />

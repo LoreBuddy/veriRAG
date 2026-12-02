@@ -77,7 +77,7 @@ export const useThreadStore = defineStore('threads', {
       try {
         const response = await deleteThreadRequest(threadId);
         this.threads = this.threads.filter((thread) => thread.thread_id !== threadId);
-        return response.message || '对话已删除';
+        return response.message || 'Dialogue has taken placeDelete';
       } catch (error) {
         throw getPublicError(error);
       } finally {

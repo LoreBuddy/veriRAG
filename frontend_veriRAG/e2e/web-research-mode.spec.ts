@@ -5,7 +5,7 @@ test('selects web research and sends its explicit skill activation', async ({ pa
   const runId = 'run-web-research';
   const ragTrace = {
     tool_used: true,
-    retrieval_mode: '网络研究',
+    retrieval_mode: 'Web Research',
     retrieval_pipeline: 'web-search',
     recall_count: 1,
     evidence_confidence: 0.92,
@@ -15,7 +15,7 @@ test('selects web research and sends its explicit skill activation', async ({ pa
         page_number: 4,
         rrf_rank: 1,
         rerank_score: 0.91,
-        text: '来源中的核验内容。',
+        text: 'SourcesVerification in。',
         chunk_id: 'chunk-1',
         document_id: 'document-1',
         document_version_id: 'version-1',
@@ -68,7 +68,7 @@ test('selects web research and sends its explicit skill activation', async ({ pa
         status: 201,
         json: {
           thread_id: threadId,
-          title: '新对话',
+          title: 'New chat',
           message_count: 0,
           version: 0,
           thread_status: 'active',
@@ -132,7 +132,7 @@ test('selects web research and sends its explicit skill activation', async ({ pa
       event(3, 'retrieval.started', {}),
       event(4, 'retrieval.completed', { duration_ms: 240 }),
       event(5, 'message.completed', {
-        content: '已基于公开来源完成调研。',
+        content: 'Research completed using public sources.',
         status: 'completed',
         rag_trace: ragTrace,
       }),
@@ -160,7 +160,7 @@ test('selects web research and sends its explicit skill activation', async ({ pa
             sequence: 2,
             status: 'completed',
             role: 'assistant',
-            content: '已基于公开来源完成调研。',
+            content: 'Research completed using public sources.',
             timestamp: '2026-11-19T00:00:01Z',
             rag_trace: ragTrace,
           },
@@ -171,30 +171,30 @@ test('selects web research and sends its explicit skill activation', async ({ pa
   });
 
   await page.goto('/');
-  await expect(page.getByPlaceholder(/和喵喵说点什么/)).toBeVisible();
-  const webResearch = page.getByRole('button', { name: /网络研究/ });
+  await expect(page.getByPlaceholder(/andSuperMewSay something./)).toBeVisible();
+  const webResearch = page.getByRole('button', { name: /Web Research/ });
   await expect(webResearch).toBeEnabled();
   await webResearch.click();
 
-  await expect(page.getByText('网络研究 · 查询公开来源')).toBeVisible();
-  const input = page.getByPlaceholder('描述要调研的公开问题…');
-  await input.fill('核验某公开信息');
-  await page.getByRole('button', { name: '发送消息' }).click();
+  await expect(page.getByText('Web Research · Search public sources')).toBeVisible();
+  const input = page.getByPlaceholder('Describe a public topic to research...');
+  await input.fill('Verify CertainPublic information');
+  await page.getByRole('button', { name: 'Send message' }).click();
 
   await expect.poll(() => runRequest).not.toBeNull();
-  expect(runRequest).toMatchObject({ message: '/web-research\n核验某公开信息' });
+  expect(runRequest).toMatchObject({ message: '/web-research\nVerify CertainPublic information' });
   expect(unauthorizedUrls, 'unexpected unauthorized response URLs').toEqual([]);
-  await expect(page.getByText('运行中')).toBeVisible();
+  await expect(page.getByText('Running')).toBeVisible();
   const sourceCard = page.getByRole('button', { name: /spec\.pdf/ });
   await expect(sourceCard).toBeVisible();
   await sourceCard.click();
   await expect(page.locator('#chunk-a-run-web-research-1')).toBeInViewport();
-  await expect(page.getByText('来源中的核验内容。')).toBeVisible();
-  await expect(page.getByText('已基于公开来源完成调研。')).toBeVisible();
-  await expect(page.getByText('证据检索已完成')).toBeVisible();
+  await expect(page.getByText('SourcesVerification in。')).toBeVisible();
+  await expect(page.getByText('Research completed using public sources.')).toBeVisible();
+  await expect(page.getByText('Evidence retrieval complete')).toBeVisible();
   await expect(page.getByText('92%')).toBeVisible();
   await page.locator('.recent-thread').first().click();
-  await expect(page.getByText('证据检索已完成')).toBeVisible();
+  await expect(page.getByText('Evidence retrieval complete')).toBeVisible();
   await expect(page.getByRole('button', { name: /spec\.pdf/ })).toBeVisible();
 });
 
@@ -203,7 +203,7 @@ test('shows structured provider failure details in live evidence', async ({ page
   const runId = 'run-model-failure';
   const error = {
     code: 'MODEL_RATE_LIMITED',
-    message: '模型服务暂时不可用，请稍后重试',
+    message: 'The model service is temporarily unavailable.',
     retryable: true,
     category: 'provider',
     stage: 'model',
@@ -228,7 +228,7 @@ test('shows structured provider failure details in live evidence', async ({ page
         status: 201,
         json: {
           thread_id: threadId,
-          title: '新对话',
+          title: 'New chat',
           message_count: 0,
           version: 0,
           thread_status: 'active',
@@ -286,14 +286,14 @@ test('shows structured provider failure details in live evidence', async ({ page
   });
 
   await page.goto('/');
-  const input = page.getByPlaceholder(/和喵喵说点什么/);
+  const input = page.getByPlaceholder(/andSuperMewSay something./);
   await expect(input).toBeVisible();
-  await input.fill('测试模型服务错误详情');
-  await page.getByRole('button', { name: '发送消息' }).click();
+  await input.fill('Test model service error details');
+  await page.getByRole('button', { name: 'Send message' }).click();
 
   await expect(page.getByText('MODEL_RATE_LIMITED', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('answer-provider', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText('12 秒', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('12 sec', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('request-123', { exact: true }).first()).toBeVisible();
 });
 
@@ -375,12 +375,12 @@ test('admin can enable web research from the capability control page', async ({ 
   await page.getByRole('button', { name: 'Skill / Tool' }).click();
 
   await expect(page.getByRole('heading', { name: 'Tavily Keyless' })).toBeVisible();
-  await expect(page.getByText(/不需要 API Key/)).toBeVisible();
-  await page.getByRole('button', { name: '启用网络研究' }).click();
+  await expect(page.getByText(/No API key required/)).toBeVisible();
+  await page.getByRole('button', { name: 'Enable Web Research' }).click();
 
-  await expect(page.getByText('Tavily Keyless Web Research 已启用')).toBeVisible();
+  await expect(page.getByText('Tavily keyless Web Research enabled')).toBeVisible();
   expect(updatePayload).toEqual({ enabled: true });
 
   await page.getByRole('button', { name: 'Smart Chat' }).click();
-  await expect(page.getByRole('button', { name: /网络研究/ })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /Web Research/ })).toBeEnabled();
 });

@@ -112,7 +112,7 @@ describe('capability admin store', () => {
     await store.updateWebResearch(false);
 
     expect(store.controlPlane?.web_research.enabled).toBe(false);
-    expect(store.notice).toContain('已停用');
+    expect(store.notice).toContain('Disabled');
   });
 
   it('creates a custom Skill and refreshes after a delete response', async () => {
@@ -140,7 +140,7 @@ describe('capability admin store', () => {
     );
     expect(getCapabilityControlPlane).toHaveBeenCalledOnce();
     expect(store.controlPlane?.web_research.enabled).toBe(false);
-    expect(store.notice).toContain('已删除 Tool');
+    expect(store.notice).toContain('AlreadyDelete Tool');
   });
 
   it('normalizes mutation failures and keeps the last durable projection', async () => {
@@ -167,6 +167,6 @@ describe('capability admin store', () => {
     ).rejects.toMatchObject({ code: 'NETWORK_UNAVAILABLE' });
 
     expect(store.controlPlane?.web_research.enabled).toBe(true);
-    expect(store.error).toBe('无法连接服务，请检查网络后重试');
+    expect(store.error).toBe('Unable to reach the service. Check your connection and try again.');
   });
 });

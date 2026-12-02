@@ -14,19 +14,19 @@
         <div class="chat-header-actions">
           <button
             type="button"
-            title="打开命令面板 (⌘K)"
-            aria-label="打开命令面板"
+            title="Open Command Panel (⌘K)"
+            aria-label="Open Command Panel"
             @click="capabilityStore.openPalette"
           >
             <i class="fa-solid fa-wand-magic-sparkles"></i>
           </button>
-          <button type="button" title="History" aria-label="打开History" @click="openHistory">
+          <button type="button" title="History" aria-label="Open History" @click="openHistory">
             <i class="fa-solid fa-clock-rotate-left"></i>
           </button>
           <button
             type="button"
-            title="清空当前对话"
-            aria-label="清空当前对话"
+            title="Empty Current Dialogue"
+            aria-label="Empty Current Dialogue"
             :disabled="threadStore.isDeletingThread(chatStore.threadId)"
             @click="chatStore.handleClearChat"
           >
@@ -42,9 +42,9 @@
         aria-live="polite"
       >
         <span>
-          Run 状态连接已中断：{{ chatStore.currentTransportError.message }}。后台运行状态未被改写。
+          Run Status connection interrupted：{{ chatStore.currentTransportError.message }}。Backstage is not rewritten。
         </span>
-        <button type="button" @click="chatStore.reconnectCurrentRun">重新连接</button>
+        <button type="button" @click="chatStore.reconnectCurrentRun">Reconnect</button>
       </div>
 
       <p
@@ -53,7 +53,7 @@
         role="status"
         aria-live="polite"
       >
-        对话加载失败：{{ chatStore.threadLoadError }}
+        DialogueFailed to load：{{ chatStore.threadLoadError }}
       </p>
 
       <div class="chat-container" ref="chatContainerRef">
@@ -71,7 +71,7 @@
                 chatStore.isLoadingOlderMessages ? 'fa-spinner fa-spin' : 'fa-clock-rotate-left'
               "
             ></i>
-            {{ chatStore.isLoadingOlderMessages ? 'Loading ' : '加载更早消息' }}
+            {{ chatStore.isLoadingOlderMessages ? 'Loading ' : 'Loading earlier messages' }}
           </button>
         </div>
 
@@ -120,34 +120,34 @@ const threadTitle = computed(() => {
   const firstUserMessage = chatStore.messages.find(
     (message) => message.isUser && message.text.trim()
   );
-  if (!firstUserMessage) return '新对话';
+  if (!firstUserMessage) return 'New chat';
   const text = firstUserMessage.text.trim();
   return text.length > 28 ? text.slice(0, 28) + '…' : text;
 });
 
 const generationStatus = computed(() => {
-  if (chatStore.isCreatingThread) return '正在创建对话';
+  if (chatStore.isCreatingThread) return 'OngoingCreateDialogue';
   if (chatStore.loadingThreadId && chatStore.loadingThreadId === chatStore.threadId) {
-    return 'Loading 对话';
+    return 'Loading Dialogue';
   }
-  if (chatStore.isResumingHitl) return '正在提交补充';
-  if (chatStore.currentTransportStatus === 'reconnecting') return '连接恢复中';
-  if (chatStore.currentTransportError) return '运行状态连接中断';
-  if (chatStore.currentRunStatus === 'creating') return '正在创建运行';
-  if (['queued', 'pending'].includes(chatStore.currentRunStatus || '')) return '运行已排队';
-  if (chatStore.currentRunStatus === 'cancelling') return '正在终止运行';
-  if (chatStore.currentRunStatus === 'running') return '喵喵正在生成';
-  if (chatStore.currentRunStatus === 'waiting_input') return '等待你的补充';
-  if (chatStore.currentPendingHitl) return '等待你的补充';
-  return '喵喵在线';
+  if (chatStore.isResumingHitl) return 'Supplements are being submitted';
+  if (chatStore.currentTransportStatus === 'reconnecting') return 'Linking restored';
+  if (chatStore.currentTransportError) return 'Run state connection interrupted';
+  if (chatStore.currentRunStatus === 'creating') return 'OngoingCreateRun';
+  if (['queued', 'pending'].includes(chatStore.currentRunStatus || '')) return 'Run Queued';
+  if (chatStore.currentRunStatus === 'cancelling') return 'Aborting running';
+  if (chatStore.currentRunStatus === 'running') return 'SuperMew is thinking';
+  if (chatStore.currentRunStatus === 'waiting_input') return 'Waiting for your replacement.';
+  if (chatStore.currentPendingHitl) return 'Waiting for your replacement.';
+  return 'SuperMew is online';
 });
 
 const contextSyncLabel = computed(() => {
-  if (chatStore.currentTransportError) return '上下文待重新同步';
+  if (chatStore.currentTransportError) return 'Context to be synchronized';
   if (chatStore.loadingThreadId && chatStore.loadingThreadId === chatStore.threadId) {
-    return '上下文同步中';
+    return 'Synchronising context';
   }
-  return '上下文已同步';
+  return 'Context synced';
 });
 
 const messageKey = (message: Message, index: number) => {

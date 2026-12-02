@@ -58,7 +58,7 @@ export default function Sidebar({
                 <span className="workspace-orb" aria-hidden="true" />
                 <span className="workspace-copy">
                     <strong>veri Knowledge Base</strong>
-                    <small>{session ? `${threads.length} 个对话 · 私有` : '登录后连接私有知识'}</small>
+                    <small>{session ? `${threads.length} conversations · Private` : 'Sign in to connect private knowledge'}</small>
                 </span>
                 <i className="fa-solid fa-chevron-down" aria-hidden="true" />
             </div>
@@ -98,13 +98,13 @@ export default function Sidebar({
                             >
                                 <span className="recent-dot" aria-hidden="true" />
                                 <span className="recent-copy">
-                                    <strong>{thread.title || '未命名对话'}</strong>
-                                    <small>{thread.message_count} 条消息</small>
+                                    <strong>{thread.title || 'Untitled conversation'}</strong>
+                                    <small>{thread.message_count} messages</small>
                                 </span>
                             </button>
                         ))}
                         {!threads.length && (
-                            <div className="recent-empty">还没有History，问喵喵一个问题吧。</div>
+                            <div className="recent-empty">No history yet. Ask SuperMew a question.</div>
                         )}
                     </div>
                 </>
@@ -117,10 +117,10 @@ export default function Sidebar({
                         <span className="user-avatar">{session.username.slice(0, 2).toUpperCase()}</span>
                         <span className="user-copy">
                             <strong>{session.username}</strong>
-                            <small>{session.role === 'admin' ? '管理员' : '普通用户'}</small>
+                            <small>{session.role === 'admin' ? 'Administrator' : 'User'}</small>
                         </span>
                         <span className="user-actions">
-                            <button type="button" title="退出登录" aria-label="退出登录" onClick={onLogout}>
+                            <button type="button" title="Sign out" aria-label="Sign out" onClick={onLogout}>
                                 <i className="fa-solid fa-arrow-right-from-bracket" />
                             </button>
                         </span>

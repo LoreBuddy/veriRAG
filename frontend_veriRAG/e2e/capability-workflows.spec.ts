@@ -80,7 +80,7 @@ function capabilityCatalog(role: 'user' | 'admin') {
         name: 'weather',
         version: '1.0.0',
         description:
-          'Query structured current weather or forecast data for a Chinese city，查询天气、气温、湿度、风向、实况与预报；工具不可用时明确说明且不猜测。',
+          'Query structured current weather or forecast data for a Chinese city，Query weather, temperature, humidity, wind direction, fact and forecast; clear and non-predict when tools are not available。',
         activation: '/weather',
         available: true,
         availability_reason: null,
@@ -145,7 +145,7 @@ async function mockAuthenticatedShell(page: Page, role: 'user' | 'admin') {
       status: 201,
       json: {
         thread_id: `thread_capability_${threadCounter}`,
-        title: request.title || '新对话',
+        title: request.title || 'New chat',
         message_count: 0,
         version: 0,
         thread_status: 'active',
@@ -160,10 +160,10 @@ async function mockAuthenticatedShell(page: Page, role: 'user' | 'admin') {
 
 async function login(page: Page, role: 'user' | 'admin') {
   await page.goto('/');
-  await page.getByLabel('用户名').fill(`${role}-tester`);
-  await page.getByLabel('密码').fill('safe-password');
-  await page.getByRole('button', { name: '进入工作台' }).click();
-  await expect(page.getByRole('button', { name: '选择运行模式' })).toBeVisible();
+  await page.getByLabel('Username').fill(`${role}-tester`);
+  await page.getByLabel('Password').fill('safe-password');
+  await page.getByRole('button', { name: 'Open workspace' }).click();
+  await expect(page.getByRole('button', { name: 'Choose a run mode' })).toBeVisible();
 }
 
 function sseBody(runId: string, threadId: string, events: Array<[string, object]>) {
@@ -189,15 +189,15 @@ test('shows concise Chinese skill copy without repeating the selected mode', asy
   await login(page, 'admin');
 
   await page.keyboard.press('Control+K');
-  const palette = page.getByRole('dialog', { name: '能力命令面板' });
-  const weatherOption = palette.getByRole('option', { name: /天气查询/ });
-  await expect(weatherOption).toContainText('查询天气、气温和未来预报');
+  const palette = page.getByRole('dialog', { name: 'Capability Command Palette' });
+  const weatherOption = palette.getByRole('option', { name: /Organisation/ });
+  await expect(weatherOption).toContainText('Query weather, temperature and future forecasts');
   await expect(weatherOption).not.toContainText('Query structured');
   await weatherOption.click();
 
   const inputArea = page.locator('.input-area-wrapper');
-  await expect(inputArea.getByText('天气查询', { exact: true })).toHaveCount(1);
-  await expect(inputArea.getByText('查询天气、气温和未来预报', { exact: true })).toHaveCount(1);
+  await expect(inputArea.getByText('Organisation', { exact: true })).toHaveCount(1);
+  await expect(inputArea.getByText('Query weather, temperature and future forecasts', { exact: true })).toHaveCount(1);
   await expect(inputArea.locator('.mode-composer-panel')).toHaveCount(0);
 });
 
@@ -245,7 +245,7 @@ test('discovers Skills, enters Web Research, and renders Tool timeline plus Arti
             tool_call_id: 'call_web',
           },
         ],
-        ['message.completed', { content: '公开信息核验完成。', status: 'completed' }],
+        ['message.completed', { content: 'Public information verified.', status: 'completed' }],
         ['run.completed', {}],
       ]),
     });
@@ -258,35 +258,35 @@ test('discovers Skills, enters Web Research, and renders Tool timeline plus Arti
   });
 
   await login(page, 'user');
-  await page.getByRole('button', { name: '能力中心' }).click();
-  const center = page.getByRole('dialog', { name: '能力中心' });
+  await page.getByRole('button', { name: 'Capability Center' }).click();
+  const center = page.getByRole('dialog', { name: 'Capability Center' });
   await expect(center).toBeVisible();
-  const sqlCard = center.locator('article').filter({ hasText: '数据分析' });
-  await expect(sqlCard.getByText('权限不足')).toBeVisible();
-  await expect(sqlCard.getByText('角色：admin')).toBeVisible();
-  await expect(sqlCard.getByRole('button', { name: '使用' })).toBeDisabled();
-  const webCard = center.locator('article').filter({ hasText: '网页调研' });
-  await webCard.getByRole('button', { name: '使用' }).click();
+  const sqlCard = center.locator('article').filter({ hasText: 'Data analysis' });
+  await expect(sqlCard.getByText('Insufficient Permissions')).toBeVisible();
+  await expect(sqlCard.getByText('Role：admin')).toBeVisible();
+  await expect(sqlCard.getByRole('button', { name: 'Use' })).toBeDisabled();
+  const webCard = center.locator('article').filter({ hasText: 'NetworkpageResearch' });
+  await webCard.getByRole('button', { name: 'Use' }).click();
 
-  const input = page.getByPlaceholder(/描述要调研的公开问题/);
-  await input.fill('核验今天的公开发布信息');
-  await page.getByRole('button', { name: '发送消息' }).click();
+  const input = page.getByPlaceholder(/DescriptionThe open question to investigate./);
+  await input.fill('Check for today public release.');
+  await page.getByRole('button', { name: 'Send message' }).click();
 
-  await expect(page.getByText('公开信息核验完成。')).toBeVisible();
+  await expect(page.getByText('Public information verified.')).toBeVisible();
   const inspector = page.locator('.knowledge-context');
-  await expect(inspector.getByText('web_search执行完成')).toBeVisible();
+  await expect(inspector.getByText('web_searchExecution complete')).toBeVisible();
   await expect(inspector.locator('.execution-node.is-running')).toHaveCount(0);
   await expect(
-    inspector.locator('.execution-item').filter({ hasText: '开始执行' }).locator('.execution-node')
+    inspector.locator('.execution-item').filter({ hasText: 'Started' }).locator('.execution-node')
   ).toHaveClass(/is-completed/);
-  await expect(inspector.getByText('策略允许')).toHaveCount(0);
+  await expect(inspector.getByText('Policy allowed')).toHaveCount(0);
   await expect(
     inspector.getByRole('region', { name: 'Artifacts' }).getByText('sources.json', { exact: true })
   ).toBeVisible();
-  const artifactTrigger = inspector.getByRole('button', { name: '预览 sources.json' });
+  const artifactTrigger = inspector.getByRole('button', { name: 'Preview sources.json' });
   await artifactTrigger.click();
-  const artifactPreview = page.getByRole('dialog', { name: '预览 sources.json' });
-  const closePreview = artifactPreview.getByRole('button', { name: '关闭 Artifact 预览' });
+  const artifactPreview = page.getByRole('dialog', { name: 'Preview sources.json' });
+  const closePreview = artifactPreview.getByRole('button', { name: 'Close Artifact Preview' });
   await expect(artifactPreview).toBeVisible();
   await expect(closePreview).toBeFocused();
   await page.keyboard.press('Tab');
@@ -297,12 +297,12 @@ test('discovers Skills, enters Web Research, and renders Tool timeline plus Arti
   await expect(artifactPreview).toBeHidden();
   await expect(artifactTrigger).toBeFocused();
   await expect(
-    page.locator('.user-message .message-content').getByText('核验今天的公开发布信息', {
+    page.locator('.user-message .message-content').getByText('Check for today public release.', {
       exact: true,
     })
   ).toBeVisible();
   expect(createRequest).toMatchObject({
-    message: '/web-research\n核验今天的公开发布信息',
+    message: '/web-research\nCheck for today public release.',
     approved_tools: [],
   });
 });
@@ -338,7 +338,7 @@ test('opens the command palette and binds Sandbox approval to the created Run', 
             reason_code: 'ALLOWED',
           },
         ],
-        ['message.completed', { content: 'Sandbox 输出：42', status: 'completed' }],
+        ['message.completed', { content: 'Sandbox Output：42', status: 'completed' }],
         ['run.completed', {}],
       ]),
     });
@@ -346,23 +346,23 @@ test('opens the command palette and binds Sandbox approval to the created Run', 
 
   await login(page, 'admin');
   await page.keyboard.press('Control+K');
-  const palette = page.getByRole('dialog', { name: '能力命令面板' });
+  const palette = page.getByRole('dialog', { name: 'Capability Command Palette' });
   await expect(palette).toBeVisible();
-  await palette.getByRole('combobox').fill('代码沙盒');
-  await palette.getByRole('option', { name: /代码沙盒/ }).click();
+  await palette.getByRole('combobox').fill('Code Sandbox');
+  await palette.getByRole('option', { name: /Code Sandbox/ }).click();
 
-  const input = page.getByPlaceholder(/输入要在隔离环境中执行的代码/);
+  const input = page.getByPlaceholder(/Enter the code to be executed in a quarantine environment/);
   await input.fill('print(6 * 7)');
-  await page.getByRole('button', { name: '发送消息' }).click();
+  await page.getByRole('button', { name: 'Send message' }).click();
 
-  const approval = page.getByRole('dialog', { name: '确认高风险工具授权' });
+  const approval = page.getByRole('dialog', { name: 'Confirm high-risk tool authorization' });
   await expect(approval).toBeVisible();
   await expect(approval.getByText('sandbox_execute')).toBeVisible();
-  await expect(approval.getByText(/仅用于当前对话中即将发起的一次任务/)).toBeVisible();
+  await expect(approval.getByText(/Applies only to the task starting in this conversation/)).toBeVisible();
   expect(createRequest).toBeNull();
 
-  await approval.getByRole('button', { name: '确认并发送' }).click();
-  await expect(page.getByText('Sandbox 输出：42')).toBeVisible();
+  await approval.getByRole('button', { name: 'Confirm and send' }).click();
+  await expect(page.getByText('Sandbox Output：42')).toBeVisible();
   expect(createRequest).toMatchObject({ approved_tools: ['sandbox_execute'] });
   expect(String(createRequest?.message)).toContain('/sandbox\n');
   expect(String(createRequest?.message)).toContain('"language": "python"');
@@ -396,10 +396,10 @@ test('keeps the live Tool timeline reachable on a narrow screen before message o
   await login(page, 'user');
   await page
     .locator('.welcome-mode-grid')
-    .getByRole('button', { name: /网页调研/ })
+    .getByRole('button', { name: /NetworkpageResearch/ })
     .click();
-  await page.getByPlaceholder(/描述要调研的公开问题/).fill('持续观察公开发布');
-  await page.getByRole('button', { name: '发送消息' }).click();
+  await page.getByPlaceholder(/DescriptionThe open question to investigate./).fill('Ongoing observation of public releases');
+  await page.getByRole('button', { name: 'Send message' }).click();
 
   const liveInspector = page.locator('.message-run-inspector.is-pre-delta');
   await expect(page.locator('.knowledge-context')).toBeVisible();
@@ -409,7 +409,7 @@ test('keeps the live Tool timeline reachable on a narrow screen before message o
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator('.knowledge-context')).toBeHidden();
     await expect(liveInspector).toBeVisible();
-    await expect(liveInspector.getByText('web_search开始执行')).toBeVisible();
+    await expect(liveInspector.getByText('web_searchStarted')).toBeVisible();
   }
   await expect(page.locator('.bot-message .thinking-content')).toBeVisible();
 });

@@ -46,12 +46,12 @@ export default function Sidebar() {
             <div className="workspace-switcher">
                 <span className="workspace-orb" aria-hidden="true" />
                 <span className="workspace-copy">
-                    <strong>SuperMew 知识空间</strong>
-                    <small>{session ? `${threads.length} 个对话 · 私有` : '登录后连接私有知识'}</small>
+                    <strong>SuperMew Knowledge space</strong>
+                    <small>{session ? `${threads.length} conversations · Private` : 'Sign in to connect private knowledge'}</small>
                 </span>
                 <i className="fa-solid fa-chevron-down" aria-hidden="true" />
             </div>
-            <nav className="sidebar-nav" aria-label="主导航">
+            <nav className="sidebar-nav" aria-label="Main Navigator">
                 <button
                     type="button"
                     className={`nav-btn ${pathname.startsWith('/chat') && !historyOpen ? 'active' : ''}`}
@@ -85,7 +85,7 @@ export default function Sidebar() {
             </nav>
             {session && (
                 <>
-                    <div className="sidebar-section-label">最近对话</div>
+                    <div className="sidebar-section-label">Recent dialogue</div>
                     <div className="sidebar-recents">
                         {threads.slice(0, 8).map((thread) => (
                             <button
@@ -96,13 +96,13 @@ export default function Sidebar() {
                             >
                                 <span className="recent-dot" aria-hidden="true" />
                                 <span className="recent-copy">
-                                    <strong>{thread.title || '未命名对话'}</strong>
-                                    <small>{thread.message_count} 条消息</small>
+                                    <strong>{thread.title || 'Untitled conversation'}</strong>
+                                    <small>{thread.message_count} messages</small>
                                 </span>
                             </button>
                         ))}
                         {!threads.length && (
-                            <div className="recent-empty">还没有History，问喵喵一个问题吧。</div>
+                            <div className="recent-empty">No history yet. Ask SuperMew a question.</div>
                         )}
                     </div>
                 </>
@@ -111,14 +111,14 @@ export default function Sidebar() {
                 <div className="theme-control">
                     <span className="theme-control-label">
                         <i className={theme === 'light' ? 'fa-regular fa-sun' : 'fa-regular fa-moon'} />
-                        <span>{theme === 'light' ? '浅色模式' : '深色模式'}</span>
+                        <span>{theme === 'light' ? 'Light color mode' : 'Dark Mode'}</span>
                     </span>
                     <button
                         type="button"
                         className="theme-toggle"
                         role="switch"
                         aria-checked={theme === 'light'}
-                        aria-label={theme === 'light' ? '切换为深色模式' : '切换为浅色模式'}
+                        aria-label={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Lightcolor Mode'}
                         onClick={toggleTheme}
                     >
                         <i className="fa-regular fa-sun theme-toggle-icon theme-toggle-sun" aria-hidden="true" />
@@ -131,13 +131,13 @@ export default function Sidebar() {
                         <span className="user-avatar">{session.username.slice(0, 2).toUpperCase()}</span>
                         <span className="user-copy">
                             <strong>{session.username}</strong>
-                            <small>{session.role === 'admin' ? '管理员' : '普通用户'}</small>
+                            <small>{session.role === 'admin' ? 'Administrator' : 'User'}</small>
                         </span>
                         <span className="user-actions">
                             <button
                                 type="button"
-                                title="退出登录"
-                                aria-label="退出登录"
+                                title="Sign out"
+                                aria-label="Sign out"
                                 disabled={loggingOut}
                                 onClick={() => void handleLogout()}
                             >

@@ -149,50 +149,50 @@ test('admin can configure SQL Assistant and enable or disable Skills and Tools',
   await page.goto('/');
   await expect(page.getByText('admin-user')).toBeVisible();
   await page.getByRole('button', { name: 'Skill / Tool' }).click();
-  await expect(page.getByRole('heading', { name: 'SQL Assistant 配置' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'SQL Assistant Configure' })).toBeVisible();
   const adminPage = page.locator('.capability-admin-page');
   await expect
     .poll(() => adminPage.evaluate((element) => element.scrollHeight > element.clientHeight))
     .toBe(true);
   await adminPage.evaluate((element) => element.scrollTo(0, element.scrollHeight));
-  await expect(page.getByRole('heading', { name: '自定义 HTTPS Tools' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Custom HTTPS tools' })).toBeInViewport();
 
   await page.locator('.capability-sql-form').getByRole('checkbox').check();
-  await page.getByRole('button', { name: '保存 SQL 配置' }).click();
+  await page.getByRole('button', { name: 'Save SQL configuration' }).click();
   await expect.poll(() => sqlUpdatePayload).not.toBeNull();
   expect(sqlUpdatePayload).toMatchObject({ enabled: true, dsn_secret_name: 'SQL_ASSISTANT_DSN' });
 
-  await page.getByRole('button', { name: '编辑 custom-research' }).click();
-  await page.getByRole('checkbox', { name: '启用 Skill' }).uncheck();
-  await page.getByRole('button', { name: '保存 Skill' }).click();
+  await page.getByRole('button', { name: 'Edit custom-research' }).click();
+  await page.getByRole('checkbox', { name: 'Enable skill' }).uncheck();
+  await page.getByRole('button', { name: 'Save skill' }).click();
   await expect.poll(() => skillUpdatePayload).not.toBeNull();
   expect(skillUpdatePayload).toMatchObject({ enabled: false });
 
-  await page.getByRole('button', { name: '新建 Skill' }).click();
-  await page.getByLabel('Skill 名称').fill('runbook-helper');
-  await page.getByLabel('描述', { exact: true }).fill('Prepare a runbook.');
-  await page.getByRole('button', { name: '保存 Skill' }).click();
+  await page.getByRole('button', { name: 'New skill' }).click();
+  await page.getByLabel('Skill name').fill('runbook-helper');
+  await page.getByLabel('Description', { exact: true }).fill('Prepare a runbook.');
+  await page.getByRole('button', { name: 'Save skill' }).click();
   await expect.poll(() => skillCreatePayload).not.toBeNull();
   expect(skillCreatePayload).toMatchObject({ name: 'runbook-helper', enabled: true });
 
   page.on('dialog', (dialog) => void dialog.accept());
-  await page.getByRole('button', { name: '删除 runbook-helper' }).click();
+  await page.getByRole('button', { name: 'Delete runbook-helper' }).click();
   await expect(page.getByRole('row').filter({ hasText: 'runbook-helper' })).toHaveCount(0);
 
-  await page.getByRole('button', { name: '编辑 release_lookup' }).click();
-  await page.getByRole('checkbox', { name: '启用自定义 Tool' }).uncheck();
-  await page.getByRole('button', { name: '保存 Tool' }).click();
+  await page.getByRole('button', { name: 'Edit release_lookup' }).click();
+  await page.getByRole('checkbox', { name: 'Enable custom tool' }).uncheck();
+  await page.getByRole('button', { name: 'Save tool' }).click();
   await expect.poll(() => toolUpdatePayload).not.toBeNull();
   expect(toolUpdatePayload).toMatchObject({ enabled: false });
 
-  await page.getByRole('button', { name: '新建 Tool' }).click();
-  await page.getByLabel('Tool 名称').fill('runbook_lookup');
-  await page.getByLabel('描述', { exact: true }).fill('Look up a runbook.');
-  await page.getByLabel('固定 HTTPS Endpoint').fill('https://api.example.com/runbooks');
-  await page.getByRole('button', { name: '保存 Tool' }).click();
+  await page.getByRole('button', { name: 'New tool' }).click();
+  await page.getByLabel('Tool name').fill('runbook_lookup');
+  await page.getByLabel('Description', { exact: true }).fill('Look up a runbook.');
+  await page.getByLabel('Fixed HTTPS endpoint').fill('https://api.example.com/runbooks');
+  await page.getByRole('button', { name: 'Save tool' }).click();
   await expect.poll(() => toolCreatePayload).not.toBeNull();
   expect(toolCreatePayload).toMatchObject({ name: 'runbook_lookup', enabled: true });
 
-  await page.getByRole('button', { name: '删除 runbook_lookup' }).click();
+  await page.getByRole('button', { name: 'Delete runbook_lookup' }).click();
   await expect(page.getByRole('row').filter({ hasText: 'runbook_lookup' })).toHaveCount(0);
 });

@@ -128,7 +128,7 @@ describe('capability store', () => {
     await expect(store.fetchCatalog()).rejects.toMatchObject({
       code: 'NETWORK_UNAVAILABLE',
     });
-    expect(store.error).toBe('无法连接服务，请检查网络后重试');
+    expect(store.error).toBe('Unable to reach the service. Check your connection and try again.');
 
     await expect(store.retryCatalog()).resolves.toMatchObject({ schema_version: 1 });
     expect(store.error).toBe('');
@@ -169,11 +169,11 @@ describe('capability store', () => {
     store.catalog = catalog();
 
     expect(() => store.selectSkill('sql-assistant')).toThrowError(
-      '所选能力当前不可用，不能启动 Run。'
+      'The selected capabilities are not currently available, they cannot be started Run。'
     );
     expect(store.selectedSkillName).toBeNull();
 
-    expect(() => store.selectSkill('removed-skill')).toThrowError('所选能力不存在或已被移除。');
+    expect(() => store.selectSkill('removed-skill')).toThrowError('The selected capacity does not exist or has been removed。');
   });
 
   it('remembers the selected mode independently for each Thread', () => {
@@ -207,8 +207,8 @@ describe('capability store', () => {
     expect(store.selectedSkillName).toBe('sql-assistant');
     expect(store.selectedModeUnavailableReason).toBe('permission_required');
     expect(store.pendingApprovalDraft).toBeNull();
-    expect(() => store.composeExecutionMessage('再次运行')).toThrowError(
-      '所选能力当前不可用，不能启动 Run。'
+    expect(() => store.composeExecutionMessage('Run again')).toThrowError(
+      'The selected capabilities are not currently available, they cannot be started Run。'
     );
   });
 
@@ -216,17 +216,17 @@ describe('capability store', () => {
     const store = useCapabilityStore();
     store.catalog = catalog();
 
-    expect(store.composeExecutionMessage('  普通问题  ')).toEqual({
-      message: '普通问题',
+    expect(store.composeExecutionMessage('  General issues  ')).toEqual({
+      message: 'General issues',
       approvedTools: [],
     });
 
     store.selectSkill('web-research');
-    expect(store.composeExecutionMessage('调查今天的发布信息')).toEqual({
-      message: '/web-research\n调查今天的发布信息',
+    expect(store.composeExecutionMessage('I am investigating today release.')).toEqual({
+      message: '/web-research\nI am investigating today release.',
       approvedTools: [],
     });
-    expect(store.composeExecutionMessage('调查今天的发布信息').message.startsWith('/')).toBe(true);
+    expect(store.composeExecutionMessage('I am investigating today release.').message.startsWith('/')).toBe(true);
   });
 
   it('activates an available SQL Assistant without requesting write approval', () => {
@@ -241,8 +241,8 @@ describe('capability store', () => {
 
     store.selectSkill('sql-assistant');
 
-    expect(store.composeExecutionMessage('分析最近 30 天核心指标')).toEqual({
-      message: '/sql-assistant\n分析最近 30 天核心指标',
+    expect(store.composeExecutionMessage('Analysis of recent 30 Day core indicator')).toEqual({
+      message: '/sql-assistant\nAnalysis of recent 30 Day core indicator',
       approvedTools: [],
     });
     expect(store.pendingApprovalDraft).toBeNull();
@@ -255,7 +255,7 @@ describe('capability store', () => {
     store.setSandboxLanguage('sh');
 
     expect(() => store.composeExecutionMessage('printf "ok"')).toThrowError(
-      '该能力需要先确认高风险工具审批。'
+      'This capability requires first-hand confirmation of approval of high-risk tools。'
     );
 
     store.openApproval();
@@ -265,7 +265,7 @@ describe('capability store', () => {
     const composed = store.composeExecutionMessage('printf "ok"');
     expect(composed.approvedTools).toEqual(['sandbox_execute']);
     expect(composed.message).toBe(
-      '/sandbox\n请调用 sandbox_execute，并严格使用以下 JSON 参数执行隔离代码：\n' +
+      '/sandbox\nPlease call sandbox_execute，and strictly use the following: JSON Parameters perform quarantine code：\n' +
         '{\n  "language": "sh",\n  "source": "printf \\"ok\\""\n}'
     );
   });
@@ -280,7 +280,7 @@ describe('capability store', () => {
       confirmed: false,
     };
 
-    expect(() => store.confirmPendingApproval()).toThrowError('当前没有可确认的工具审批。');
+    expect(() => store.confirmPendingApproval()).toThrowError('Currently no identifiable tool approvals。');
     expect(store.selectedApprovedTools).toEqual([]);
   });
 
@@ -302,8 +302,8 @@ describe('capability store', () => {
 
     expect(store.selectedSkillName).toBe('web-research');
     expect(store.selectedModeUnavailableReason).toBe('not_configured');
-    expect(() => store.composeExecutionMessage('继续研究')).toThrowError(
-      '所选能力当前不可用，不能启动 Run。'
+    expect(() => store.composeExecutionMessage('Keep working.')).toThrowError(
+      'The selected capabilities are not currently available, they cannot be started Run。'
     );
   });
 

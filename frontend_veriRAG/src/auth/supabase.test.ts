@@ -16,7 +16,7 @@ describe('Supabase browser client', () => {
     vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', '');
     const { getSupabaseClient } = await import('./supabase');
 
-    expect(() => getSupabaseClient()).toThrow('Supabase 尚未配置');
+    expect(() => getSupabaseClient()).toThrow('Supabase is not configured.');
     expect(createClient).not.toHaveBeenCalled();
   });
 

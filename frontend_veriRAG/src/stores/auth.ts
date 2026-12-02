@@ -75,7 +75,7 @@ export const useAuthStore = defineStore('auth', () => {
       } catch (error) {
         const publicError = getPublicError(error);
         if (publicError.code !== 'AUTHENTICATION_REQUIRED') {
-          authNotice.value = `登录状态恢复失败：${publicError.message}`;
+          authNotice.value = `Login Status RestoreFailed：${publicError.message}`;
         }
         clearAuthSession();
       } finally {
@@ -91,7 +91,7 @@ export const useAuthStore = defineStore('auth', () => {
     const username = authForm.username.trim();
     const password = authForm.password;
     if (!username || !password.trim()) {
-      throw new Error('用户名和密码不能为空');
+      throw new Error('Username andPasswordIt cannot be empty');
     }
 
     authLoading.value = true;
@@ -127,7 +127,7 @@ export const useAuthStore = defineStore('auth', () => {
       await revokeRefreshSession();
     } catch (error) {
       const publicError = getPublicError(error);
-      authNotice.value = `本机已退出，但服务端凭据撤销失败：${publicError.message}。系统会在下次打开页面时继续撤销。`;
+      authNotice.value = `Sign-out completed, but session cleanup failed: ${publicError.message}. The system will remove it on the next page visit.`;
     } finally {
       clearSession();
       authLoading.value = false;

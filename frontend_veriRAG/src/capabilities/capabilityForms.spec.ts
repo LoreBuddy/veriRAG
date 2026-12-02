@@ -78,14 +78,14 @@ describe('capability form payloads', () => {
       enabled: true,
     };
 
-    expect(() => buildManagedHttpToolPayload(base)).toThrow('Endpoint 必须使用 HTTPS');
+    expect(() => buildManagedHttpToolPayload(base)).toThrow('Endpoint Must use HTTPS');
     expect(() =>
       buildManagedHttpToolPayload({
         ...base,
         endpoint: 'https://api.vendor.dev/releases',
         staticHeaders: '{"X-Retry":3}',
       })
-    ).toThrow('静态 Headers的键和值都必须是字符串');
+    ).toThrow('Static HeadersKeys and values must be string');
   });
 
   it('builds SQL Assistant allowlists and validates the Secret reference', () => {
@@ -115,7 +115,7 @@ describe('capability form payloads', () => {
 
     expect(() =>
       buildSqlAssistantPayload({ ...payloadToDraft(payload), dsnSecretName: 'dsn-value' })
-    ).toThrow('DSN Secret 名称必须使用大写字母、数字和下划线');
+    ).toThrow('DSN Secret Names must be capital letters, numbers and underlined');
   });
 });
 

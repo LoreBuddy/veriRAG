@@ -9,33 +9,33 @@ interface SkillPresentation {
 
 const presentations: Record<string, SkillPresentation> = {
   'knowledge-base': {
-    label: 'Knowledge Base问答',
+    label: 'Knowledge BaseQuestions and answers',
     compactLabel: 'Knowledge Base',
-    summary: '根据已上传文档和引用证据回答',
+    summary: 'Based on uploaded documents and referencesEvidenceAnswer!',
     icon: 'fa-regular fa-bookmark',
   },
   'web-research': {
-    label: '网页调研',
-    compactLabel: '网页调研',
-    summary: '检索公开网页并提供可核验来源',
+    label: 'NetworkpageResearch',
+    compactLabel: 'NetworkpageResearch',
+    summary: 'RetrievalOpen WebpageAnd provide authentication.Sources',
     icon: 'fa-solid fa-globe',
   },
   'sql-assistant': {
-    label: '数据分析',
-    compactLabel: '数据分析',
-    summary: '对授权数据进行安全的只读分析',
+    label: 'Data analysis',
+    compactLabel: 'Data analysis',
+    summary: 'Secure read-only analysis of authorized data',
     icon: 'fa-solid fa-database',
   },
   sandbox: {
-    label: '代码沙盒',
-    compactLabel: '代码沙盒',
-    summary: '在隔离环境中安全执行代码',
+    label: 'Code Sandbox',
+    compactLabel: 'Code Sandbox',
+    summary: 'Safely enforce code in quarantine.',
     icon: 'fa-solid fa-terminal',
   },
   weather: {
-    label: '天气查询',
-    compactLabel: '天气查询',
-    summary: '查询天气、气温和未来预报',
+    label: 'Organisation',
+    compactLabel: 'Organisation',
+    summary: 'Query weather, temperature and future forecasts',
     icon: 'fa-solid fa-cloud-sun',
   },
 };
@@ -57,7 +57,7 @@ export const skillDisplayName = (name: string, description = '') => {
   const presentation = presentations[name];
   if (presentation) return presentation.label;
   const summary = chineseSummary(description);
-  if (!summary) return '自定义能力';
+  if (!summary) return 'Customised Capabilities';
   const firstClause = summary.split(/[，,、：:]/u)[0]?.trim() || summary;
   return shorten(firstClause, 10);
 };
@@ -68,7 +68,7 @@ export const skillCompactName = (name: string, description = '') =>
 export const skillDisplaySummary = (skill: Pick<CapabilitySkill, 'name' | 'description'>) =>
   presentations[skill.name]?.summary ||
   shorten(chineseSummary(skill.description), 32) ||
-  '专用能力';
+  'Specialized capacity';
 
 export const skillDisplayIcon = (name: string) =>
   presentations[name]?.icon || 'fa-solid fa-wand-magic-sparkles';

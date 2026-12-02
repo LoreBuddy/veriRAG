@@ -262,7 +262,7 @@ function hitlState(data: UnknownRecord): RunHitlState {
   return {
     hitlToken: safeString(data.hitl_token),
     checkpointId: safeString(data.checkpoint_id),
-    prompt: safeString(data.prompt) || '请补充一个关键信息后继续。',
+    prompt: safeString(data.prompt) || 'Please add a key message and continue.。',
     options: rawOptions
       .map((value) => safeString(value))
       .filter((value): value is string => value !== null),
@@ -339,7 +339,7 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
           id: `run:created:${event.sequence}`,
           kind: 'run',
           status: 'pending',
-          title: 'Run 已创建',
+          title: 'Run AlreadyCreate',
         })
       );
       break;
@@ -353,7 +353,7 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
           id: `run:started:${event.sequence}`,
           kind: 'run',
           status: 'running',
-          title: '开始执行',
+          title: 'Started',
         })
       );
       break;
@@ -376,7 +376,7 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
           id: `run:terminal:${event.sequence}`,
           kind: 'run',
           status: 'completed',
-          title: 'Run 已完成',
+          title: 'Run Completed',
         })
       );
       break;
@@ -395,7 +395,7 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
           id: `run:terminal:${event.sequence}`,
           kind: 'run',
           status: 'failed',
-          title: 'Run 执行失败',
+          title: 'Run ImplementationFailed',
         }),
         error: next.error,
       });
@@ -418,7 +418,7 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
           id: `run:terminal:${event.sequence}`,
           kind: 'run',
           status: 'failed',
-          title: 'Run 已取消',
+          title: 'Run AlreadyCancel',
         }),
         error: next.error,
       });
@@ -459,10 +459,10 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
           kind: 'warning',
           status: 'warning',
           title: isRerankFallback(data)
-            ? '相关性排序已降级'
+            ? 'Relevance Sorted down'
             : data.code === 'CONTEXT_TRIMMED'
-              ? '上下文已整理'
-              : safeString(data.message) || '执行警告',
+              ? 'Context collated'
+              : safeString(data.message) || 'Execute the warning',
         }),
         error: warning,
       });
@@ -484,7 +484,7 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
             id: toolTimelineId(data, event.sequence),
             kind: 'tool',
             status: 'running',
-            title: safeString(step.label) || `${safeString(data.tool_name) || '工具'}执行中`,
+            title: safeString(step.label) || `${safeString(data.tool_name) || 'Tools'}Under implementation`,
           })
         );
       }
@@ -511,8 +511,8 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
           status: event.type === 'tool.denied' ? 'denied' : 'failed',
           title:
             event.type === 'tool.denied'
-              ? `${safeString(data.tool_name) || '工具'}未获允许`
-              : `${safeString(data.tool_name) || '工具'}执行失败`,
+              ? `${safeString(data.tool_name) || 'Tools'}Not permitted`
+              : `${safeString(data.tool_name) || 'Tools'}ImplementationFailed`,
         }),
         error: next.toolFailures[next.toolFailures.length - 1].error,
       });
@@ -524,7 +524,7 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
           id: 'planner',
           kind: 'planner',
           status: 'running',
-          title: '正在规划执行路径',
+          title: 'Planning implementation path',
         })
       );
       break;
@@ -535,7 +535,7 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
           id: 'planner',
           kind: 'planner',
           status: 'completed',
-          title: '执行路径已确定',
+          title: 'Executing Path AlreadyConfirm',
         })
       );
       break;
@@ -546,7 +546,7 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
           id: toolTimelineId(data, event.sequence),
           kind: 'tool',
           status: 'running',
-          title: `${safeString(data.tool_name) || '工具'}开始执行`,
+          title: `${safeString(data.tool_name) || 'Tools'}Started`,
         })
       );
       break;
@@ -557,7 +557,7 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
           id: toolTimelineId(data, event.sequence),
           kind: 'tool',
           status: 'completed',
-          title: `${safeString(data.tool_name) || '工具'}执行完成`,
+          title: `${safeString(data.tool_name) || 'Tools'}Execution complete`,
         })
       );
       break;
@@ -572,10 +572,10 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
           status: 'running',
           title:
             event.type === 'retrieval.started'
-              ? '开始检索证据'
+              ? 'Action.RetrievalEvidence'
               : event.type === 'retrieval.candidates'
-                ? '正在整理候选证据'
-                : '证据精排已完成',
+                ? 'Collating candidateEvidence'
+                : 'EvidencePrefectureCompleted',
         })
       );
       break;
@@ -586,7 +586,7 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
           id: 'retrieval',
           kind: 'retrieval',
           status: 'completed',
-          title: '证据检索已完成',
+          title: 'Evidence retrieval complete',
         })
       );
       break;
@@ -603,7 +603,7 @@ export function applyRunEvent(state: RunEventState, event: RuntimeRunEvent): Run
             id: `artifact:${artifact.artifactId}`,
             kind: 'artifact',
             status: 'completed',
-            title: `生成 Artifact：${artifact.name}`,
+            title: `Generate Artifact：${artifact.name}`,
           })
         );
       }

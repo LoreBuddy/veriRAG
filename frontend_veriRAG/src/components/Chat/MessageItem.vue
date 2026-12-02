@@ -15,7 +15,7 @@
           {{ skillCompactName(msg.skillName) }}
         </small>
         <small v-if="msg.ragTrace?.retrieved_chunks?.length">
-          已引用 {{ msg.ragTrace.retrieved_chunks.length }} 个来源
+          Referenced {{ msg.ragTrace.retrieved_chunks.length }} individualSources
         </small>
       </div>
 
@@ -26,7 +26,7 @@
       <template v-else>
         <div v-if="msg.hitlResumeText" class="hitl-resume-note">
           <i class="fa-solid fa-rotate-right"></i>
-          <span>已补充：{{ msg.hitlResumeText }}，正在继续原流程</span>
+          <span>Supplemented：{{ msg.hitlResumeText }}，Continues the original process</span>
         </div>
 
         <ThinkingTrace v-if="msg.isThinking && !msg.text" :msg="msg" :msg-index="msgIndex" />
@@ -53,19 +53,19 @@
         >
           <details :open="msg.isThinking" @toggle="loadInspector">
             <summary>
-              <span><i class="fa-solid fa-route"></i> 任务执行记录</span>
+              <span><i class="fa-solid fa-route"></i> Task execution records</span>
               <small>
                 {{
                   msg.runTimeline?.length
-                    ? `${msg.runTimeline.length} 个公开 Event`
+                    ? `${msg.runTimeline.length} Public Event`
                     : msg.isThinking
-                      ? '等待公开 Event'
-                      : '展开后按需加载'
+                      ? 'Waiting for publicity Event'
+                      : 'Load as needed after expansion'
                 }}
               </small>
             </summary>
             <p v-if="inspectorLoading" class="message-inspector-state" role="status">
-              <i class="fa-solid fa-spinner fa-spin"></i> 正在重放 Event Journal…
+              <i class="fa-solid fa-spinner fa-spin"></i> Replaying Event Journal…
             </p>
             <p v-else-if="inspectorError" class="message-inspector-state is-error" role="status">
               {{ inspectorError }}
@@ -133,7 +133,7 @@ const loadInspector = async (event: Event) => {
   try {
     await chatStore.restoreRunProjection(props.msg.runId);
   } catch (error) {
-    inspectorError.value = `任务记录加载失败：${getPublicError(error).message}`;
+    inspectorError.value = `Task RecordFailed to load：${getPublicError(error).message}`;
   } finally {
     inspectorLoading.value = false;
   }

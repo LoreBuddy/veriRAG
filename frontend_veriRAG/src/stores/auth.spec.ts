@@ -187,7 +187,7 @@ describe('authentication store lifecycle', () => {
     expect(store.isAuthenticated).toBe(false);
     expect(store.token).toBe('');
     expect(authSession.getAuthSession()).toBeNull();
-    expect(store.authNotice).toContain('本机已退出');
-    expect(store.authNotice).toContain('服务端凭据撤销失败');
+    expect(store.authNotice).toContain('We are out of here.');
+    expect(store.authNotice).toContain('Service certificate revoked.Failed');
   });
 });

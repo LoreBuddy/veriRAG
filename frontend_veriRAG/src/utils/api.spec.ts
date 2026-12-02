@@ -9,7 +9,7 @@ describe('getPublicError', () => {
         data: {
           error: {
             code: 'MODEL_RATE_LIMITED',
-            message: '上游模型服务当前繁忙，请稍后重试',
+            message: 'The model provider is busy. Please try again later.',
             retryable: true,
             category: 'provider',
             stage: 'generation',
@@ -22,7 +22,7 @@ describe('getPublicError', () => {
 
     expect(error).toMatchObject({
       code: 'MODEL_RATE_LIMITED',
-      message: '上游模型服务当前繁忙，请稍后重试',
+      message: 'The model provider is busy. Please try again later.',
       retryable: true,
       category: 'provider',
       stage: 'generation',
@@ -45,7 +45,7 @@ describe('getPublicError', () => {
     expect(error.code).toBe('INTERNAL_ERROR');
     expect(error.retryable).toBe(true);
     expect(error.message).not.toContain('secret');
-    expect(error.message).toBe('服务暂时不可用，请稍后重试');
+    expect(error.message).toBe('The service is temporarily unavailable.');
   });
 
   it('uses the local stable message even if a provider envelope contains raw text', () => {
@@ -63,7 +63,7 @@ describe('getPublicError', () => {
       },
     });
 
-    expect(error.message).toBe('知识检索服务暂时不可用，请稍后重试');
+    expect(error.message).toBe('The knowledge retrieval service is temporarily unavailable.');
     expect(error.message).not.toContain('secret');
   });
 
@@ -76,7 +76,7 @@ describe('getPublicError', () => {
     expect(error).toMatchObject({
       code: 'REQUEST_TIMEOUT',
       retryable: true,
-      message: '请求超时，请稍后重试',
+      message: 'The request timed out. Please try again.',
     });
   });
 
@@ -129,7 +129,7 @@ describe('getPublicError', () => {
 
     expect(error).toMatchObject({
       code: 'RERANK_TIMEOUT',
-      message: '相关性排序服务响应超时',
+      message: 'The reranking service timed out.',
       retryable: true,
     });
   });

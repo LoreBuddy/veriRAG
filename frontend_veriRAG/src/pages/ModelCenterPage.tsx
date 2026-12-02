@@ -13,10 +13,10 @@ import { getPublicError } from '@/utils/api';
 import './model-center-page.css';
 
 const ROLES: Array<{ key: ModelRole; label: string; description: string }> = [
-  { key: 'answer', label: 'Answer', description: '生成面向用户的流式回答。' },
-  { key: 'fast', label: 'Fast', description: '负责快速分类与结构化分析。' },
-  { key: 'grader', label: 'Grader', description: '评估检索证据与回答条件。' },
-  { key: 'evaluator', label: 'Evaluator', description: '运行离线 Evaluation。' },
+  { key: 'answer', label: 'Answer', description: 'Generate a flow-oriented answer to the user。' },
+  { key: 'fast', label: 'Fast', description: 'Responsible for rapid classification and structured analysis。' },
+  { key: 'grader', label: 'Grader', description: 'EvaluationRetrievalEvidenceThe answer to the question.。' },
+  { key: 'evaluator', label: 'Evaluator', description: 'Run Offline Evaluation。' },
 ];
 
 const EMPTY_PROFILE: ModelProfilePayload = {
@@ -78,7 +78,7 @@ export default function ModelCenterPage() {
     setNotice('');
     try {
       setControlPlane(await assignModelRole(role, { profile_id: profileId }));
-      setNotice(`已更新 ${role} 模型；新 Assignment 仅影响后续 Run`);
+      setNotice(`Updated ${role} models; new Assignment Impact follow-up only Run`);
     } catch (reason: unknown) {
       setError(getPublicError(reason).message);
     } finally {
@@ -103,7 +103,7 @@ export default function ModelCenterPage() {
       );
       setFormOpen(false);
       setProfileForm(EMPTY_PROFILE);
-      setNotice(`已创建 Model Profile「${profileForm.display_name.trim()}」`);
+      setNotice(`AlreadyCreate Model Profile「${profileForm.display_name.trim()}」`);
     } catch (reason: unknown) {
       setError(getPublicError(reason).message);
     } finally {
@@ -117,11 +117,11 @@ export default function ModelCenterPage() {
         <div>
           <span className="panel-eyebrow">Model control plane</span>
           <h1>LLM Models</h1>
-          <p>管理模型配置，并为新 Run 分配 Answer、Fast、Grader 与 Evaluator。</p>
+          <p>Manage model configurations for new Run Allocation Answer、Fast、Grader with Evaluator。</p>
         </div>
         <div className="model-center-actions">
           <button type="button" className="model-secondary-button" onClick={() => void refresh()}>
-            <i className="fa-solid fa-rotate" aria-hidden="true" /> 刷新目录
+            <i className="fa-solid fa-rotate" aria-hidden="true" /> RefreshContents
           </button>
           <button
             type="button"
@@ -132,7 +132,7 @@ export default function ModelCenterPage() {
               setFormOpen(true);
             }}
           >
-            <i className="fa-solid fa-plus" aria-hidden="true" /> 新建 Model Profile
+            <i className="fa-solid fa-plus" aria-hidden="true" /> New model profile
           </button>
         </div>
       </header>
@@ -141,7 +141,7 @@ export default function ModelCenterPage() {
         <div className="model-center-alert is-error" role="alert">
           <span>{error}</span>
           <button type="button" onClick={() => void refresh()}>
-            重试
+            Retry
           </button>
         </div>
       )}
@@ -153,42 +153,42 @@ export default function ModelCenterPage() {
 
       {loading && !controlPlane ? (
         <div className="model-center-empty" role="status">
-          正在同步模型目录…
+          Synchronizing model directory…
         </div>
       ) : controlPlane ? (
         <>
-          <section className="model-center-summary" aria-label="模型控制面状态">
+          <section className="model-center-summary" aria-label="Model control face state">
             <article>
               <small>API Key</small>
-              <strong>{controlPlane.api_key_configured ? '服务端已配置' : '服务端未配置'}</strong>
-              <p>仅从 ARK_API_KEY 读取，前端不可录入或查看。</p>
+              <strong>{controlPlane.api_key_configured ? 'Configured on the server' : 'Service not configured'}</strong>
+              <p>Read only from ARK_API_KEY，Do Not Record or View Frontend。</p>
             </article>
             <article>
               <small>Model Profiles</small>
-              <strong>{controlPlane.profiles.length} 个</strong>
-              <p>{controlPlane.profiles.filter((profile) => profile.enabled).length} 个已启用</p>
+              <strong>{controlPlane.profiles.length} individual</strong>
+              <p>{controlPlane.profiles.filter((profile) => profile.enabled).length} NumbersEnabled</p>
             </article>
             <article>
               <small>Assignments</small>
               <strong>
                 {assignedCount} / {ROLES.length}
               </strong>
-              <p>新分配仅影响后续 Run。</p>
+              <p>The new allocation only affects follow-up Run。</p>
             </article>
             <article>
               <small>Catalog Hash</small>
               <strong>{controlPlane.catalog_hash.slice(0, 12)}</strong>
-              <p>Run 创建时冻结模型快照。</p>
+              <p>Run CreateFreezing Modelshots。</p>
             </article>
           </section>
 
           <section className="model-center-section">
             <div className="model-center-section-heading">
               <div>
-                <h2>模型角色</h2>
-                <p>选择兼容的 Model Profile；正在运行的 Run 保持原模型快照。</p>
+                <h2>Model Role</h2>
+                <p>Select Compatible Model Profile；Running Run Keep the original model snapshot.。</p>
               </div>
-              <span>新 Run 生效</span>
+              <span>New Run Entry into force</span>
             </div>
             <div className="model-role-grid">
               {ROLES.map((role) => {
@@ -203,13 +203,13 @@ export default function ModelCenterPage() {
                         <p>{role.description}</p>
                       </div>
                       <span className={assignment ? 'is-ready' : 'is-missing'}>
-                        {assignment ? '已分配' : '待配置'}
+                        {assignment ? 'Distributed' : 'To be configured'}
                       </span>
                     </div>
                     <label className="model-assignment-select">
-                      <span>当前 Model Profile</span>
+                      <span>Current Model Profile</span>
                       <select
-                        aria-label={`${role.label} 模型`}
+                        aria-label={`${role.label} Model`}
                         value={assignment?.id || ''}
                         disabled={saving || profiles.length === 0}
                         onChange={(event) =>
@@ -217,7 +217,7 @@ export default function ModelCenterPage() {
                         }
                       >
                         <option value="" disabled>
-                          {profiles.length ? '选择兼容的 Model Profile' : '没有兼容的 Profile'}
+                          {profiles.length ? 'Select Compatible Model Profile' : 'It is not compatible. Profile'}
                         </option>
                         {profiles.map((profile) => (
                           <option value={profile.id} key={profile.id}>
@@ -227,8 +227,8 @@ export default function ModelCenterPage() {
                       </select>
                     </label>
                     <small className="model-role-requirements">
-                      {requirement.supports_stream ? '需要 Stream · ' : ''}
-                      {requirement.supports_structured_output ? '需要 Structured Output · ' : ''}
+                      {requirement.supports_stream ? 'Yes. Stream · ' : ''}
+                      {requirement.supports_structured_output ? 'Yes. Structured Output · ' : ''}
                       Temperature {requirement.temperature}
                     </small>
                   </article>
@@ -240,8 +240,8 @@ export default function ModelCenterPage() {
           <section className="model-center-section">
             <div className="model-center-section-heading">
               <div>
-                <h2>Model Profile 目录</h2>
-                <p>API Key 保留在服务端环境，不会保存到 Profile 或发送到浏览器。</p>
+                <h2>Model Profile Contents</h2>
+                <p>API Key Keep in service environment, no.SavePresent. Profile Or send to browser。</p>
               </div>
             </div>
             {controlPlane.profiles.length ? (
@@ -255,23 +255,23 @@ export default function ModelCenterPage() {
                       <div>
                         <strong>{profile.display_name}</strong>
                         <span>
-                          {profile.model_name} · {profile.base_url || '默认 Provider Endpoint'}
+                          {profile.model_name} · {profile.base_url || 'Default Provider Endpoint'}
                         </span>
                       </div>
                       <div className="model-profile-tags">
                         {profile.supports_stream && <span>Stream</span>}
                         {profile.supports_structured_output && <span>Structured Output</span>}
-                        <span>{profile.enabled ? '已启用' : '已停用'}</span>
+                        <span>{profile.enabled ? 'AlreadyEnabled' : 'Disabled'}</span>
                       </div>
                       <div className="model-profile-roles">
-                        {roles.length ? roles.map((role) => role.label).join(' · ') : '未分配'}
+                        {roles.length ? roles.map((role) => role.label).join(' · ') : 'Unallocated'}
                       </div>
                     </article>
                   );
                 })}
               </div>
             ) : (
-              <div className="model-center-empty">还没有 Model Profile。</div>
+              <div className="model-center-empty">Not yet. Model Profile。</div>
             )}
           </section>
         </>
@@ -293,12 +293,12 @@ export default function ModelCenterPage() {
             <header>
               <div>
                 <span className="panel-eyebrow">Create profile</span>
-                <h2 id="create-model-profile-title">新建 Model Profile</h2>
-                <p>只保存无 Secret 的模型连接配置。</p>
+                <h2 id="create-model-profile-title">New model profile</h2>
+                <p>OnlySaveNone Secret , and then click the。</p>
               </div>
               <button
                 type="button"
-                aria-label="关闭 Model Profile 表单"
+                aria-label="Close Model Profile Forms"
                 disabled={saving}
                 onClick={() => setFormOpen(false)}
               >
@@ -307,17 +307,17 @@ export default function ModelCenterPage() {
             </header>
             <form onSubmit={(event) => void handleCreateProfile(event)}>
               <label>
-                <span>显示名称</span>
+                <span>Display name</span>
                 <input
                   autoFocus
-                  aria-label="显示名称"
+                  aria-label="Display name"
                   required
                   maxLength={120}
                   value={profileForm.display_name}
                   onChange={(event) =>
                     setProfileForm({ ...profileForm, display_name: event.currentTarget.value })
                   }
-                  placeholder="例如：生产回答模型"
+                  placeholder="For example: Production answer model"
                 />
               </label>
               <label>
@@ -327,16 +327,16 @@ export default function ModelCenterPage() {
                 </select>
               </label>
               <label>
-                <span>模型标识</span>
+                <span>Model ID</span>
                 <input
-                  aria-label="模型标识"
+                  aria-label="Model ID"
                   required
                   maxLength={160}
                   value={profileForm.model_name}
                   onChange={(event) =>
                     setProfileForm({ ...profileForm, model_name: event.currentTarget.value })
                   }
-                  placeholder="例如：doubao-seed-1-6"
+                  placeholder="For example:：doubao-seed-1-6"
                 />
               </label>
               <label>
@@ -349,13 +349,13 @@ export default function ModelCenterPage() {
                   onChange={(event) =>
                     setProfileForm({ ...profileForm, base_url: event.currentTarget.value })
                   }
-                  placeholder="留空使用服务端默认 Endpoint"
+                  placeholder="Save service defaults Endpoint"
                 />
               </label>
               <label>
-                <span>超时（秒）</span>
+                <span>Timeout (seconds)）</span>
                 <input
-                  aria-label="超时（秒）"
+                  aria-label="Timeout (seconds)）"
                   type="number"
                   min={1}
                   max={600}
@@ -382,7 +382,7 @@ export default function ModelCenterPage() {
                       })
                     }
                   />
-                  支持 Stream
+                  Support streaming
                 </label>
                 <label>
                   <input
@@ -395,7 +395,7 @@ export default function ModelCenterPage() {
                       })
                     }
                   />
-                  支持 Structured Output
+                  Support structured output
                 </label>
               </div>
               {error && <p className="model-form-error" role="alert">{error}</p>}
@@ -406,10 +406,10 @@ export default function ModelCenterPage() {
                   disabled={saving}
                   onClick={() => setFormOpen(false)}
                 >
-                  取消
+                  Cancel
                 </button>
                 <button type="submit" className="model-primary-button" disabled={saving}>
-                  {saving ? '正在创建…' : '创建 Profile'}
+                  {saving ? 'OngoingCreate…' : 'Create profile'}
                 </button>
               </footer>
             </form>

@@ -60,41 +60,41 @@ export const useCapabilityAdminStore = defineStore('capability-admin', {
     createSkill(name: string, payload: ManagedSkillPayload) {
       return this.runMutation(
         () => createManagedSkill({ name, ...payload }),
-        `已创建 Skill「${name}」`
+        `AlreadyCreate Skill「${name}」`
       );
     },
 
     updateSkill(name: string, payload: ManagedSkillPayload) {
-      return this.runMutation(() => updateManagedSkill(name, payload), `已更新 Skill「${name}」`);
+      return this.runMutation(() => updateManagedSkill(name, payload), `Updated Skill「${name}」`);
     },
 
     async deleteSkill(name: string) {
-      return this.runDelete(() => deleteManagedSkill(name), `已删除 Skill「${name}」`);
+      return this.runDelete(() => deleteManagedSkill(name), `AlreadyDelete Skill「${name}」`);
     },
 
     createTool(name: string, payload: ManagedHttpToolPayload) {
       return this.runMutation(
         () => createManagedTool({ name, ...payload }),
-        `已创建 Tool「${name}」`
+        `AlreadyCreate Tool「${name}」`
       );
     },
 
     updateTool(name: string, payload: ManagedHttpToolPayload) {
-      return this.runMutation(() => updateManagedTool(name, payload), `已更新 Tool「${name}」`);
+      return this.runMutation(() => updateManagedTool(name, payload), `Updated Tool「${name}」`);
     },
 
     async deleteTool(name: string) {
-      return this.runDelete(() => deleteManagedTool(name), `已删除 Tool「${name}」`);
+      return this.runDelete(() => deleteManagedTool(name), `AlreadyDelete Tool「${name}」`);
     },
 
     updateSqlAssistant(payload: SqlAssistantConfigPayload) {
-      return this.runMutation(() => updateSqlAssistantConfig(payload), 'SQL Assistant 配置已保存');
+      return this.runMutation(() => updateSqlAssistantConfig(payload), 'SQL Assistant ConfiguredSave');
     },
 
     updateWebResearch(enabled: boolean) {
       return this.runMutation(
         () => updateWebResearchConfig(enabled),
-        `Tavily Keyless Web Research 已${enabled ? '启用' : '停用'}`
+        `Tavily Keyless Web Research Already${enabled ? 'Enabled' : 'Disable'}`
       );
     },
 

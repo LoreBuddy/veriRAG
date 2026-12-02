@@ -1,170 +1,170 @@
 # Frontend AGENTS.md
 
-本文件适用于 `frontend/`，并继承仓库根目录 `AGENTS.md`。同级 `CLAUDE.md` 仅导入本文件。修改 `src/events/` 时继续读取 `src/events/AGENTS.md`；跨端字段变化先读取 `../contracts/AGENTS.md`。
+This document applies to `frontend/`，And inherit the repository root directory. `AGENTS.md`。Peer `CLAUDE.md` Imports only this document. `src/events/` Keep reading `src/events/AGENTS.md`；Cross-end field changes read first `../contracts/AGENTS.md`。
 
-## 技术栈
+## Technology
 
 - Vue 3.5、TypeScript 5.9、Pinia、Axios、Vite 8、Sass。
-- Markdown/代码展示使用现有 `marked`、DOMPurify、Highlight.js 路径；不要新增未经清洗的 `v-html`。
-- 测试：Vitest + jsdom；浏览器 E2E：Playwright Chromium。
-- Node：`^20.19.0 || >=22.12.0`；CI 使用 Node 22；包管理器为锁定的 npm 10。
+- Markdown/Code Display Usage Existing `marked`、DOMPurify、Highlight.js paths;do not add uncleaned `v-html`。
+- Test：Vitest + jsdom；Browser E2E：Playwright Chromium。
+- Node：`^20.19.0 || >=22.12.0`；CI Use Node 22；The package manager is locked npm 10。
 
-## 命令
+## Command
 
 ```bash
 cd frontend
 npm ci
 npm run dev
 
-# 聚焦/常规质量
+# Focus/General quality
 npm run format:check
 npm run lint
 npm run typecheck
 npm run test:unit
 npm run build:check
 
-# 浏览器流程
+# Browser Processes
 npm run test:e2e:install
 npm run test:e2e
 ```
 
-依赖必须通过 npm 更新 `package.json` 与 `package-lock.json`，不要手改 lockfile。生产依赖变更运行 `npm audit --omit=dev --audit-level=high`。
+Dependency must be passed. npm Update `package.json` with `package-lock.json`，Do not change your hands. lockfile。Production dependent on change of operation `npm audit --omit=dev --audit-level=high`。
 
-## 目录与状态所有权
+## Catalogue and status ownership
 
 ```text
 frontend/src/
-├── App.vue                     # 根 Shell 与按需页面
-├── auth/session.ts             # 内存 Access Token、refresh 协调、退出撤销
-├── stores/auth.ts              # 登录主体和认证视图状态
-├── stores/threads.ts           # Thread 列表、切换、删除
-├── stores/runs.ts              # durable Run、cursor、重放、HITL、取消
-├── stores/chat.ts              # Run Event → assistant Message/RAG 步骤投影
-├── stores/documents.ts         # Document 与构建/清理 Job
+├── App.vue                     # Root Shell and as required page
+├── auth/session.ts             # Memory Access Token、refresh Coordination, withdrawal and revocation
+├── stores/auth.ts              # Login Subject and Authentication View Status
+├── stores/threads.ts           # Thread List, Switch, Delete
+├── stores/runs.ts              # durable Run、cursor、Replay、HITL、Cancel
+├── stores/chat.ts              # Run Event → assistant Message/RAG Step Projection
+├── stores/documents.ts         # Document And build/Cleaning Job
 ├── stores/models.ts            # Model control plane
-├── stores/capabilityAdmin.ts   # Skill/Tool 管理状态
-├── stores/evaluations.ts       # Dataset/Job/Case/趋势
-├── events/runEventStream.ts    # Event v1 SSE 解析和恢复
-├── events/runEventReducer.ts   # sequence 验证、去重与确定性投影
+├── stores/capabilityAdmin.ts   # Skill/Tool Management Status
+├── stores/evaluations.ts       # Dataset/Job/Case/Trends
+├── events/runEventStream.ts    # Event v1 SSE Parsing and Restoration
+├── events/runEventReducer.ts   # sequence Validate, weight and certainty projection
 ├── runs/runClient.ts           # Run HTTP Interface
-├── threads/                    # Thread ID 与 client helpers
-├── capabilities/              # 能力目录客户端与类型
-├── components/                # 页面/组件
-├── types/generated/           # 从 contracts 生成，禁止手改
-└── utils/                     # API/公开错误等通用 helper
+├── threads/                    # Thread ID with client helpers
+├── capabilities/              # Competency Directory Client & Type
+├── components/                # Page/Component
+├── types/generated/           # From contracts Generate, no hand-change.
+└── utils/                     # API/Public error etc. common helper
 ```
 
-Server state、认证和长生命周期 timer 由 Store/专用 Module 拥有。组件负责渲染和用户事件，不在多个组件中复制 refresh、SSE、轮询、重试或取消状态机。
+Server state、Certification and long life cycle timer By Store/Special purpose Module owns. Component is responsible for dyeing and user events and is not copied in multiple components refresh、SSE、Rotation, retry or cancel the status machine。
 
-## 浏览器认证
+## Browser Authentication
 
-- 注册/登录通过 Supabase Auth；浏览器只配置 `VITE_SUPABASE_URL` 与
-  `VITE_SUPABASE_PUBLISHABLE_KEY`，Supabase session 不持久化。后端 `/auth/supabase/exchange`
-  验证 Supabase 身份、按 `users.zid` 映射本地用户并签发应用会话；不得信任客户端提交的 role。
-- Access Token 只保存在 `auth/session.ts` 的内存状态，通过 `Authorization: Bearer` 使用。
-- 页面恢复调用 `/auth/refresh`，Refresh Token 只由 HttpOnly Cookie 携带。
-- 允许 `sessionStorage` 保存的只是“待撤销 tombstone”等非 credential 协调标志；不得保存 token。
-- 同标签页 refresh 使用共享 Promise；支持 Web Locks 时跨标签串行。获得锁后重检 generation、tombstone、旧 token 和 username subject。
-- Axios 对 401 最多重试一次，并且只在请求仍属于同一 access token/username 时使用刷新结果。
-- 登录主体变化或退出时清理 Thread、Run、Document、Model、Capability、Evaluation 状态以及 timer/AbortController；不能让 A 用户请求落入 B 用户状态。
+- Registration/Login Passes Supabase Auth；Browser only configured `VITE_SUPABASE_URL` with
+  `VITE_SUPABASE_PUBLISHABLE_KEY`，Supabase session Do not last. Backend `/auth/supabase/exchange`
+  Authentication Supabase Identity, press `users.zid` Map local users and issue application sessions; client submissions cannot be trusted role。
+- Access Token Save only in `auth/session.ts` , by `Authorization: Bearer` Use。
+- Page Call Restore `/auth/refresh`，Refresh Token Only by HttpOnly Cookie Carry。
+- Allow `sessionStorage` All that's left to save is...“To be withdrawn tombstone”Wait, wait, wait. credential Coordinated emblems;not to be kept token。
+- Same Tab refresh Use share Promise；Support Web Locks . Recheck after locking generation、tombstone、Old token and username subject。
+- Axios Yeah. 401 Most multiple attempts, and only one request remains the same access token/username Use refreshing results。
+- Cleanup on login subject change or exit Thread、Run、Document、Model、Capability、Evaluation Status and timer/AbortController；I cannot let you. A User Request Into B User Status。
 
-后端认证协议变化同时读取 `../backend/auth/AGENTS.md` 并补前后端竞态测试。
+Backend authentication protocol changes and read at the same time `../backend/auth/AGENTS.md` And complete the back and back competitive test.。
 
-## Thread、Run 与 Event 数据流
+## Thread、Run with Event Data stream
 
-正式流程是：
+The formal process is...：
 
 ```text
 create/reserve Run
-→ 接收 Event v1 SSE
-→ 校验 run_id/thread_id/schema/sequence
-→ reducer 成功投影
-→ 推进 cursor
-→ Message/Timeline/Artifact 视图
+→ Receive Event v1 SSE
+→ Validation run_id/thread_id/schema/sequence
+→ reducer Projection Success
+→ Push! cursor
+→ Message/Timeline/Artifact View
 ```
 
-- 使用 `/v1/threads/{thread_id}/runs/stream` 创建并取得 `X-Run-ID`、`X-Thread-Version`；恢复时使用 `Last-Event-ID`。
-- Event 必须连续。重复 sequence 去重；缺口触发可重试协议错误/补放，不能跳过后继续推进 cursor。
-- 只有 `onEvent`/reducer 成功后才更新 `lastSequence` 和持久 cursor。
-- `run.completed`、`run.failed`、`run.cancelled` 是 terminal；`message.completed` 负责 assistant Message 正文/状态，两者不可互相替代。
-- 关闭 reader、AbortController、切换页面或浏览器断网只停止观察，不取消后端 Run。
-- “停止”操作先请求后端 cancel，UI 可显示 `cancelling`，但必须等待权威 terminal Event 才显示 cancelled。
-- HITL 清除/恢复的是同一 Run；不要把补充答案作为新普通消息创建第二个 Run。
+- Use `/v1/threads/{thread_id}/runs/stream` Create and get `X-Run-ID`、`X-Thread-Version`；Use on Restore `Last-Event-ID`。
+- Event It must be continuous. Repeat. sequence heavy; gap triggers retryable protocol error/We cannot jump and push. cursor。
+- Just... `onEvent`/reducer Update after success `lastSequence` and sustainability cursor。
+- `run.completed`、`run.failed`、`run.cancelled` Yes. terminal；`message.completed` Responsible assistant Message Text/State, there is no substitute for one another.。
+- Close reader、AbortController、Toggle page or browser breakup only to stop observing and not cancel the backend Run。
+- “Stop”Operation Request Backend cancel，UI Displayable `cancelling`，But we must wait for authority. terminal Event Show only cancelled。
+- HITL Clear/It is the same thing. Run；Do not create a second alternative as a new regular message. Run。
 
-## Event 投影
+## Event Projection
 
-`src/events/AGENTS.md` 拥有具体协议规则。跨端 Event 类型或 data 形状变化必须：
+`src/events/AGENTS.md` Have specific protocol rules. Cross-end Event Type or data Shape changes must：
 
-1. 修改 `../contracts/run_event_v1.json` 或新增 schema version；
-2. 运行生成器；
-3. 更新 parser、reducer、store/组件；
-4. 增加后端 contract/event 测试和前端 stream/reducer 测试。
+1. Modify `../contracts/run_event_v1.json` Or add schema version；
+2. Run Generator；
+3. Update parser、reducer、store/Component；
+4. Add Backend contract/event Test & Frontend stream/reducer Test。
 
-未知 Event 类型可以记录以便前向观察，但不能破坏已知状态；未知 schema version 应 fail-closed。
+Unknown Event Type can be recorded for forward observation, but cannot disrupt the known state; unknown schema version Response fail-closed。
 
-## Store 与组件约定
+## Store Agreed with component
 
-- Store action 负责请求生命周期、并发去重、AbortController、timer 和 typed error；组件不直接散落 fetch/axios 状态机。
-- 账号作用域 Store 必须提供清理入口，并在 auth subject 变化时调用。
-- 组件 props/emits 和跨模块对象使用明确 TypeScript 类型；避免 `any`、双重断言和把后端原始 JSON 直接渲染。
-- 使用现有公开错误映射；用户文案不显示 endpoint、原始异常、Secret、policy 细节或模型私有推理。
-- Thinking/Retrieval 组件只展示公开 RAG Trace：路线、阶段、来源、评分、降级与耗时，不展示 chain of thought。
-- Tool timeline 正常 `ALLOW` 不作为告警；仅展示可操作的拒绝、待审批、失败和显式降级。
+- Store action Responsible for the life cycle of the request and its heavyness、AbortController、timer and typed error；Component does not simply disperse fetch/axios Status machine。
+- Account Field Store It must be provided for the clean-up of the entrance and auth subject Call on Change。
+- Component props/emits Use clear and cross-modular objects TypeScript types;avoidance `any`、Double assertion and back-end original. JSON Directly dyed.。
+- Use existing open error map; user files are not shown endpoint、Original anomaly、Secret、policy Details or model private reasoning。
+- Thinking/Retrieval Component displays are public only RAG Trace：Route, stage, source, rating, downgrade and time-consuming, not displayed chain of thought。
+- Tool timeline Normal `ALLOW` Not to act as a warning; to display only actionable refusals, pending approvals, failures and visible downgrading。
 
-## HTML、Markdown 与 URL 安全
+## HTML、Markdown with URL Clear.
 
-- 复用现有 Markdown sanitizer 和 URL 处理路径；禁止直接把模型/Tool/文档 HTML 交给 `v-html`。
-- 外部 URL、artifact URI 和下载地址由后端授权身份产生；前端不从任意字符串拼接受保护下载或 fetch 目标。
-- 不把服务器绝对路径、opaque internal URI 或 raw Tool argument 暴露给用户。
-- 新窗口链接使用适当 `rel`；下载和 artifact 视图仍需服务端鉴权。
+- Reuse Existing Markdown sanitizer and URL processing path;prohibiting direct modeling/Tool/Document HTML Give it to me. `v-html`。
+- External URL、artifact URI and downloading address is generated by backend authorized identity; frontend does not accept protected download from any string or fetch Objective。
+- No absolute path to the server、opaque internal URI or raw Tool argument Exposure to User。
+- Use new window links appropriately `rel`；Download and artifact View still requires service recognition。
 
-## 性能与构建
+## Performance and Construction
 
-`npm run build:check` 同时执行类型检查、Vite build 和 bundle budget。当前门禁限制入口 JS、单 chunk、stylesheet 和初始 gzip 总量。失败时优先修复静态 import、路由 ownership、代码分割或语言包；不要仅调高阈值。
+`npm run build:check` Perform type checks simultaneously、Vite build and bundle budget。Current gate restricted entrances JS、Single chunk、stylesheet And initial gzip Total. Prioritize static when failure import、Route ownership、code split or language package;not to raise the threshold only。
 
-管理员控制面和重页面应继续按需加载；不要把LLM Models、Capability 管理或 Evaluation Workbench 拉回首屏 bundle。
+Administrator control and heavy pages should continue to be loaded as required; do not loadLLM Models、Capability Management or administration Evaluation Workbench Pull back the headscreen. bundle。
 
-## 测试策略
+## Test Policy
 
-- 纯状态/协议逻辑使用同目录 `*.spec.ts`，覆盖成功、畸形输入、重复/缺口、终态与竞态。
-- Store 测试使用 fake API/timer，验证账号切换、轮询取消、重试次数和 stale response。
-- 组件测试验证用户可见行为，不依赖私有实现细节。
-- Playwright E2E 使用 route mock，覆盖未登录 Shell 与 `create Run → Event stream → reducer → assistant Message` 的真实浏览器投影，不依赖本地模型/数据库/Redis/Milvus。
-- 不用随意 `setTimeout` 修复 flaky；等待明确 DOM、Store 或 Promise 条件，并使用 fake timers 处理退避。
+- Pure Status/Protocol Logic Use Same Directory `*.spec.ts`，Override success, malformation input, repetition/Gaps, Finals and Competitions。
+- Store Test Usage fake API/timer，Validation of account switching, rounding off, number of retries and stale response。
+- Component test to verify the user ' s visible behaviour, not dependent on private realization details。
+- Playwright E2E Use route mock，Overwrite Unlogged Shell with `create Run → Event stream → reducer → assistant Message` The real browser projector, not dependent on local models/Database/Redis/Milvus。
+- Do not make yourself comfortable. `setTimeout` Rehabilitation flaky；Wait for clarity. DOM、Store or Promise conditions, and use fake timers Deal with retreat。
 
-## 按变更类型验证
+## Validate by Change Type
 
-| 变更           | 最低验证                                                         |
+| Change           | Minimum Authentication                                                         |
 | -------------- | ---------------------------------------------------------------- |
-| Auth/session   | `session.spec.ts` + auth Store/401 测试                          |
+| Auth/session   | `session.spec.ts` + auth Store/401 Test                          |
 | Event/Run      | `runEventStream.spec.ts` + `runEventReducer.spec.ts` + Run Store |
-| Store          | 对应 Store 单测，含 cleanup/stale response                       |
-| 组件           | 组件单测 + typecheck；关键流程加 E2E                             |
-| 样式/路由/依赖 | format/lint/typecheck/build:check                                |
-| Contract       | 生成器 + 前后端 consumer 测试                                    |
+| Store          | Correspond Store Single measure, en cleanup/stale response                       |
+| Component           | Component Single Measure + typecheck；Key processes plus E2E                             |
+| Styles/Route/Dependency | format/lint/typecheck/build:check                                |
+| Contract       | Generator + Back and Back consumer Test                                    |
 
-## 文档更新
+## Document Update
 
-用户入口、操作方式或控制面行为变化更新 `../README.md`。前端数据流、命令、Store ownership 或安全约束变化才更新本文件；不要在 AGENTS 中复制组件清单的每个细节。
+Update of user access, mode of operation or control behaviour `../README.md`。Front-end data streams, commands、Store ownership or changes in security constraints; not in AGENTS to copy each detail of the list of components。
 
 ## Code Review Rules
 
-### 本地状态冒充服务端事实
+### Local state impersonating service-based fact
 
-- 阻止 UI 在 Event 前把 Run/Message 标记 terminal、把断流当取消、或在重连时清空权威内容。
-  安全路径：Event reducer 单向投影，cursor 重放，cancel 仅显示过渡状态。
+- Stop UI Yes. Event Front Run/Message Tags terminal、Quit the flow and clear the authoritative content when it is reconnected。
+  Secure Path：Event reducer One-way Projection，cursor Replay，cancel Show Transition Status Only。
 
-### 跨账号 stale response
+### Cross-account stale response
 
-- 阻止旧账号的 refresh、401 retry、轮询或 Event 回调写入新账号 Store。
-  安全路径：generation/subject/token 检查、AbortController、Store cleanup 和竞态测试。
+- Stops old accounts. refresh、401 retry、Interrogation or other Event Backup to New Account Store。
+  Secure Path：generation/subject/token Inspection、AbortController、Store cleanup And competitive tests.。
 
-### 协议被宽松解析
+### The protocol is loosely deciphered.
 
-- 阻止缺 schema/run/thread/sequence 的 Event 被接受、缺口后继续推进 cursor、或 unknown schema 猜测解析。
-  安全路径：边界严格验证，已知 version 内对 unknown type 前向兼容。
+- Stop Missing schema/run/thread/sequence It is... Event Acceptable, move on after the gap cursor、or unknown schema Guess Parsing。
+  Safe path: border is strictly verified, known version Internal pair unknown type Forward Compatibility。
 
-### 未清洗内容渲染
+### No contents cleaned
 
-- 阻止 raw model/Tool/Document HTML、任意 URL 或内部路径进入 DOM。
-  安全路径：现有 sanitizer、服务端授权 URI 和用户可见脱敏模型。
+- Stop raw model/Tool/Document HTML、Any URL or internal path entry DOM。
+  Secure path: existing sanitizer、Service-end authorization URI And the user visible dissensitization model。
