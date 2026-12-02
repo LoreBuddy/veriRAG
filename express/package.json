@@ -8,12 +8,12 @@
     "main": "index.js",
     "scripts": {
         "test": "tsx --test src/app.test.ts",
-        "start": "tsx --env-file=.env src/server.ts",
-        "dev": "tsx watch --env-file=.env src/server.ts",
-        "migrate": "tsx --env-file=.env node_modules/migrate-mongo/bin/migrate-mongo.js up --file migrations/migrate-mongo-config.js",
-        "migrate:down": "tsx --env-file=.env node_modules/migrate-mongo/bin/migrate-mongo.js down --file migrations/migrate-mongo-config.js",
-        "migrate:status": "tsx --env-file=.env node_modules/migrate-mongo/bin/migrate-mongo.js status --file migrations/migrate-mongo-config.js",
-        "migrate:create": "tsx node_modules/migrate-mongo/bin/migrate-mongo.js create --file migrations/migrate-mongo-config.js",
+        "start": "tsx --env-file-if-exists=.env src/server.ts",
+        "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+        "migrate": "tsx --env-file-if-exists=.env node_modules/migrate-mongo/bin/migrate-mongo.js up --file migrations/migrate-mongo-config.js",
+        "migrate:down": "tsx --env-file-if-exists=.env node_modules/migrate-mongo/bin/migrate-mongo.js down --file migrations/migrate-mongo-config.js",
+        "migrate:status": "tsx --env-file-if-exists=.env node_modules/migrate-mongo/bin/migrate-mongo.js status --file migrations/migrate-mongo-config.js",
+        "migrate:create": "tsx --env-file-if-exists=.env node_modules/migrate-mongo/bin/migrate-mongo.js create --file migrations/migrate-mongo-config.js",
         "seed:support": "tsx --env-file=.env src/scripts/seed-support-tickets.ts",
         "mcp:stdio": "tsx --env-file=.env src/support/mcp/stdio.ts",
         "mcp:http": "tsx --env-file=.env src/support/mcp/local-http.ts"
