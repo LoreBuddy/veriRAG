@@ -80,7 +80,7 @@
 import { useChatStore } from '@/stores/chat';
 import { useThreadStore } from '@/stores/threads';
 import { useRunsStore } from '@/stores/runs';
-import emptyHistory from '@/assets/images/empty-history.webp';
+import emptyHistory from '@/assets/images/empty-history.jpg';
 
 const chatStore = useChatStore();
 const threadStore = useThreadStore();

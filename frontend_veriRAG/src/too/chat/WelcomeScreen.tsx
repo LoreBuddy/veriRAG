@@ -1,4 +1,4 @@
-import veriRAGMascot from '@/assets/images/veriRAG-mascot.webp';
+import veriRAGMascot from '@/assets/images/supermew-mascot.jpg';
 import { useWebResearchStore } from '@/stores/web-research-store';
 
 export default function WelcomeScreen() {

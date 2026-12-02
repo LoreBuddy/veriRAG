@@ -1,4 +1,4 @@
-import veriRAGMascot from '@/assets/images/veriRAG-mascot.webp';
+import veriRAGMascot from '@/assets/images/supermew-mascot.jpg';
 import type { Capabilities } from '@/hooks/useCapabilities';
 import ModeCard from './ModeCard';
 

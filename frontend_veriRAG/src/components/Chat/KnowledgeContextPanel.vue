@@ -85,7 +85,7 @@ import ExecutionTimeline from '@/components/Run/ExecutionTimeline.vue';
 import ArtifactShelf from '@/components/Artifacts/ArtifactShelf.vue';
 import type { RunTimelineItem } from '@/events/runEventReducer';
 import type { RetrievedChunk } from '@/types/chat';
-import emptyEvidence from '@/assets/images/empty-evidence.webp';
+import emptyEvidence from '@/assets/images/empty-evidence.png';
 
 interface RunStepView {
   key: string;

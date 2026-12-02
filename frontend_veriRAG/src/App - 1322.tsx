@@ -23,9 +23,9 @@ import type {
 import type { ThreadMessage, ThreadSummary } from '@/types/threads';
 import type { EvidenceMessage } from '@/components/Chat/LiveEvidencePanel';
 import LiveEvidencePanel from '@/components/Chat/LiveEvidencePanel';
-import veriRAGMark from '@/assets/images/veriRAG-mark.png';
-import veriRAGMascot from '@/assets/images/veriRAG-mascot.webp';
-import emptyHistory from '@/assets/images/empty-history.webp';
+import veriRAGMark from '@/assets/images/supermew-mark.png';
+import veriRAGMascot from '@/assets/images/supermew-mascot.jpg';
+import emptyHistory from '@/assets/images/empty-history.jpg';
 
 const CapabilityAdminPage = lazy(() => import('@/components/Capabilities/CapabilityAdminPage'));
 const KnowledgeBasePage = lazy(() => import('@/components/Documents/KnowledgeBasePage'));

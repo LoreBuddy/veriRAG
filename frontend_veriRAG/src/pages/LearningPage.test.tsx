@@ -4,10 +4,10 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { wikiGet } = vi.hoisted(() => ({ wikiGet: vi.fn() }));
+const { wikiGet, wikiPost } = vi.hoisted(() => ({ wikiGet: vi.fn(), wikiPost: vi.fn() }));
 
 vi.mock('@/utils/wikiApi', () => ({
-    wikiApi: { get: wikiGet },
+    wikiApi: { get: wikiGet, post: wikiPost },
     wikiApiBaseUrl: 'https://wiki.example.test',
 }));
 
@@ -43,6 +43,9 @@ describe('LearningPage lazy hierarchy loading', () => {
             };
             if (!(url in dataByUrl)) throw new Error(`Unexpected request: ${url}`);
             return Promise.resolve({ data: dataByUrl[url] });
+        });
+        wikiPost.mockResolvedValue({
+            data: node('article-new', 'topic-a', 4, 'New article', 'New article content'),
         });
     });
 
@@ -98,5 +101,64 @@ describe('LearningPage lazy hierarchy loading', () => {
         expect(wikiGet.mock.calls.map(([url]) => url)).toContain('/nodes/subcategory-b/children');
         expect(wikiGet.mock.calls.map(([url]) => url)).toContain('/nodes/topic-b/children');
         expect(container.textContent).toContain('Article B');
+    });
+
+    it('creates an article under the selected topic and adds it to the cached list', async () => {
+        await act(async () => {
+            root.render(<LearningPage />);
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        const createButton = Array.from(container.querySelectorAll('button')).find((button) =>
+            button.textContent?.includes('Create article')
+        );
+        await act(async () => {
+            createButton?.click();
+        });
+
+        const titleInput = container.querySelector<HTMLInputElement>('.learning-editor input');
+        const contentInput = container.querySelector<HTMLTextAreaElement>('.learning-editor textarea');
+        expect(titleInput).toBeTruthy();
+        expect(contentInput).toBeTruthy();
+
+        await act(async () => {
+            if (titleInput) {
+                const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+                setter?.call(titleInput, 'New article');
+                titleInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            if (contentInput) {
+                const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+                setter?.call(contentInput, 'New article content');
+                contentInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        });
+
+        const submitButton = Array.from(container.querySelectorAll('button')).find((button) =>
+            button.textContent?.includes('Create article')
+        );
+        await act(async () => {
+            submitButton?.click();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        expect(wikiPost).toHaveBeenCalledWith('/nodes', {
+            parentId: 'topic-a',
+            name: 'New article',
+            content: 'New article content',
+            sortOrder: 2,
+        });
+        expect(container.textContent).toContain('New article');
+
+        const backButton = Array.from(container.querySelectorAll('button')).find((button) =>
+            button.textContent?.includes('Back to articles')
+        );
+        await act(async () => {
+            backButton?.click();
+        });
+        expect(Array.from(container.querySelectorAll('.learning-article-card')).map((card) => card.textContent)).toEqual([
+            expect.stringContaining('Article A'),
+            expect.stringContaining('New article'),
+        ]);
     });
 });

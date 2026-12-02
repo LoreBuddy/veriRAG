@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { RunEventState, RunTimelineItem } from '@/events/runEventReducer';
 import type { RagTrace } from '@/types/chat';
-import emptyEvidence from '@/assets/images/empty-evidence.webp';
+import emptyEvidence from '@/assets/images/empty-evidence.png';
 
 interface EvidenceSource {
   filename: string;

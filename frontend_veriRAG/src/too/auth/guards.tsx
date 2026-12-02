@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from 'react-router';
-import veriRAGMark from '@/assets/images/veriRAG-mark.png';
+import veriRAGMark from '@/assets/images/supermew-mark.png';
 import { useAuthStore } from '@/stores/auth-store';
 
 function RestoringSession() {
@@ -10,7 +10,7 @@ function RestoringSession() {
                     <img src={veriRAGMark} className="brand-mark-image" alt="" />
                 </span>
                 <i className="fa-solid fa-spinner fa-spin" />
-                <h1>Restoring sign-in...</h1>
+                <h1>Restoring session...</h1>
                 <p>I am trying to reach you safely.PrivateKnowledge space…</p>
             </div>
         </section>

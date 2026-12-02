@@ -1,5 +1,5 @@
 import type { ThreadSummary } from '@/types/threads';
-import emptyHistory from '@/assets/images/empty-history.webp';
+import emptyHistory from '@/assets/images/empty-history.jpg';
 
 interface HistoryDrawerProps {
     open: boolean;

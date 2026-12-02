@@ -29,6 +29,13 @@ interface WikiNodeUpdateResponse {
     };
 }
 
+interface CreateWikiNodeInput {
+    parentId: string;
+    name: string;
+    content: string;
+    sortOrder: number;
+}
+
 type ChildLoadResult = { ok: true; nodes: WikiNode[] } | { ok: false; error: string };
 
 const ROOT_PARENT_KEY = '__root__';
@@ -102,6 +109,7 @@ export default function LearningPage() {
     const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [selectedArticle, setSelectedArticle] = useState<LearningArticle | null>(null);
+    const [creatingArticle, setCreatingArticle] = useState(false);
     const [titleDraft, setTitleDraft] = useState('');
     const [contentDraft, setContentDraft] = useState('');
     const [editing, setEditing] = useState(false);
@@ -237,6 +245,7 @@ export default function LearningPage() {
         setSelectedTopicId('');
         setExpandedCategories((current) => new Set(current).add(categoryId));
         setSelectedArticle(null);
+        setCreatingArticle(false);
         setEditing(false);
         setSaveError('');
 
@@ -252,6 +261,7 @@ export default function LearningPage() {
         selectionAttempt.current += 1;
         setSelectedTopicId(topicId);
         setSelectedArticle(null);
+        setCreatingArticle(false);
         setEditing(false);
         setSaveError('');
         void loadChildren(topicId);
@@ -259,6 +269,7 @@ export default function LearningPage() {
 
     const openArticle = (article: LearningArticle) => {
         setSelectedArticle(article);
+        setCreatingArticle(false);
         setTitleDraft(article.title);
         setContentDraft(article.content);
         setEditing(false);
@@ -267,16 +278,65 @@ export default function LearningPage() {
 
     const closeArticle = () => {
         setSelectedArticle(null);
+        setCreatingArticle(false);
         setEditing(false);
         setSaveError('');
     };
 
+    const startNewArticle = () => {
+        if (!selectedTopic) return;
+        setSelectedArticle(null);
+        setCreatingArticle(true);
+        setTitleDraft('');
+        setContentDraft('');
+        setEditing(true);
+        setSaveError('');
+    };
+
     const saveArticle = async () => {
-        if (!selectedArticle || !titleDraft.trim()) return;
+        if (!titleDraft.trim()) return;
 
         setSaving(true);
         setSaveError('');
         try {
+            if (creatingArticle) {
+                if (!selectedTopic) throw new Error('Select a topic before creating an article.');
+                const input: CreateWikiNodeInput = {
+                    parentId: selectedTopic.id,
+                    name: titleDraft.trim(),
+                    content: contentDraft,
+                    sortOrder: articles.reduce((nextOrder, article) => Math.max(nextOrder, article.sortOrder + 1), 1),
+                };
+                const response = await wikiApi.post<unknown>('/nodes', input);
+                const createdNode = normalizeWikiNode(response.data);
+                if (createdNode.parentId !== selectedTopic.id || createdNode.level !== 4) {
+                    throw new Error('The server returned an invalid article.');
+                }
+
+                const createdArticle: LearningArticle = {
+                    id: createdNode.id,
+                    title: createdNode.name,
+                    content: createdNode.content ?? '',
+                    tag: createdNode.tag ?? '',
+                };
+                setChildrenByParent((current) => {
+                    const next = new Map(current);
+                    const updatedNodes = [...(current.get(selectedTopic.id) ?? []), createdNode].sort(
+                        (left, right) => left.sortOrder - right.sortOrder || left.id.localeCompare(right.id)
+                    );
+                    next.set(selectedTopic.id, updatedNodes);
+                    childrenCache.current.set(selectedTopic.id, updatedNodes);
+                    return next;
+                });
+                setSelectedArticle(createdArticle);
+                setCreatingArticle(false);
+                setTitleDraft(createdArticle.title);
+                setContentDraft(createdArticle.content);
+                setEditing(false);
+                return;
+            }
+
+            if (!selectedArticle) return;
             const response = await wikiApi.put<WikiNodeUpdateResponse>(
                 `/wiki/node/${encodeURIComponent(selectedArticle.id)}`,
                 { name: titleDraft.trim(), content: contentDraft }
@@ -486,6 +546,7 @@ export default function LearningPage() {
                                             key={topic.id}
                                             className={`learning-topic-tab${active ? ' is-active' : ''}`}
                                             aria-current={active ? 'page' : undefined}
+                                            disabled={saving}
                                             onClick={() => selectTopic(topic.id)}
                                         >
                                             <i className="fa-regular fa-bookmark" aria-hidden="true" />
@@ -497,12 +558,17 @@ export default function LearningPage() {
                         )}
 
                         <div className="learning-scroll-area">
-                            {selectedArticle ? (
+                            {selectedArticle || creatingArticle ? (
                                 <article className="learning-article">
                                     <div className="learning-article-actions">
-                                        <button type="button" className="learning-text-button" onClick={closeArticle}>
+                                        <button
+                                            type="button"
+                                            className="learning-text-button"
+                                            disabled={saving}
+                                            onClick={closeArticle}
+                                        >
                                             <i className="fa-solid fa-arrow-left" aria-hidden="true" />
-                                            BackArticle List
+                                            Back to articles
                                         </button>
                                         {editing ? (
                                             <div className="learning-action-group">
@@ -511,10 +577,14 @@ export default function LearningPage() {
                                                     className="learning-button is-secondary"
                                                     disabled={saving}
                                                     onClick={() => {
-                                                        setEditing(false);
-                                                        setTitleDraft(selectedArticle.title);
-                                                        setContentDraft(selectedArticle.content);
-                                                        setSaveError('');
+                                                        if (creatingArticle) {
+                                                            closeArticle();
+                                                        } else if (selectedArticle) {
+                                                            setEditing(false);
+                                                            setTitleDraft(selectedArticle.title);
+                                                            setContentDraft(selectedArticle.content);
+                                                            setSaveError('');
+                                                        }
                                                     }}
                                                 >
                                                     Cancel
@@ -525,19 +595,19 @@ export default function LearningPage() {
                                                     disabled={saving || !titleDraft.trim()}
                                                     onClick={() => void saveArticle()}
                                                 >
-                                                    {saving ? 'SaveMedium…' : 'Save'}
+                                                    {saving ? (creatingArticle ? 'Creating…' : 'Saving…') : creatingArticle ? 'Create article' : 'Save'}
                                                 </button>
                                             </div>
-                                        ) : (
+                                        ) : selectedArticle ? (
                                             <button
                                                 type="button"
                                                 className="learning-button is-secondary"
                                                 onClick={() => setEditing(true)}
                                             >
                                                 <i className="fa-solid fa-pen" aria-hidden="true" />
-                                                EditArticles
+                                                Edit article
                                             </button>
-                                        )}
+                                        ) : null}
                                     </div>
 
                                     {editing ? (
@@ -562,14 +632,14 @@ export default function LearningPage() {
                                     ) : (
                                         <>
                                             <header className="learning-article-heading">
-                                                {selectedArticle.tag && <span>{selectedArticle.tag}</span>}
-                                                <h2>{selectedArticle.title}</h2>
+                                                {selectedArticle?.tag && <span>{selectedArticle.tag}</span>}
+                                                <h2>{selectedArticle?.title}</h2>
                                                 <small>
                                                     <i className="fa-regular fa-file-lines" aria-hidden="true" />
                                                     Knowledge-base articles
                                                 </small>
                                             </header>
-                                            <ArticleBody content={selectedArticle.content || 'This article is not yet available.。'} />
+                                            <ArticleBody content={selectedArticle?.content || 'This article is not yet available.'} />
                                         </>
                                     )}
                                     {saveError && (
@@ -596,6 +666,16 @@ export default function LearningPage() {
                                 </div>
                             ) : selectedTopic && childrenByParent.has(selectedTopic.id) ? (
                                 <>
+                                    <div className="learning-article-list-actions">
+                                        <button
+                                            type="button"
+                                            className="learning-button is-primary"
+                                            onClick={startNewArticle}
+                                        >
+                                            <i className="fa-solid fa-plus" aria-hidden="true" />
+                                            Create article
+                                        </button>
+                                    </div>
                                     <div className="learning-article-grid">
                                         {articles.map((article) => (
                                             <button

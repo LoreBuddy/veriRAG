@@ -91,7 +91,7 @@ import ExecutionTimeline from '@/components/Run/ExecutionTimeline.vue';
 import type { Message } from '@/types/chat';
 import { useChatStore } from '@/stores/chat';
 import { getPublicError } from '@/utils/api';
-import veriRAGMark from '@/assets/images/veriRAG-mark.png';
+import veriRAGMark from '@/assets/images/supermew-mark.png';
 
 const props = defineProps<{
   msg: Message;

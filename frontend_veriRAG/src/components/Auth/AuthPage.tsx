@@ -1,4 +1,4 @@
-import veriRAGMark from '@/assets/images/veriRAG-mark.png';
+import veriRAGMark from '@/assets/images/supermew-mark.png';
 import type { useAuth } from '@/hooks/useAuth';
 
 type Auth = ReturnType<typeof useAuth>;

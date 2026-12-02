@@ -1,4 +1,4 @@
-import veriRAGMark from '@/assets/images/veriRAG-mark.png';
+import veriRAGMark from '@/assets/images/supermew-mark.png';
 import { useAuthForm } from './useAuthForm';
 
 export default function LoginPage() {

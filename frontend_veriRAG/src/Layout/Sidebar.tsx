@@ -1,7 +1,7 @@
 import type { AuthSession } from '@/auth/session';
 import type { ThreadSummary } from '@/types/threads';
 import type { AdminNav, Nav, Theme } from '@/types/app';
-import veriRAGMark from '@/assets/images/veriRAG-mark.png';
+import veriRAGMark from '@/assets/images/supermew-mark.png';
 import NavButton from './NavButton';
 import ThemeToggle from './ThemeToggle';
 

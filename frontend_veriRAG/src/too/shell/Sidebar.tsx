@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import veriRAGMark from '@/assets/images/veriRAG-mark.png';
+import veriRAGMark from '@/assets/images/supermew-mark.png';
 import { logout } from '@/too/auth/logout';
 import { useChatStore } from '@/too/chat/chat-store';
 import { useAuthStore } from '@/stores/auth-store';

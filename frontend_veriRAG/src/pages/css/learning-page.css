@@ -360,6 +360,12 @@
   gap: 14px;
 }
 
+.learning-article-list-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
 .learning-article-card {
   display: flex;
   min-width: 0;

@@ -8,7 +8,7 @@ import {
   type DragEvent,
 } from 'react';
 import api, { getPublicError } from '@/utils/api';
-import emptyKnowledge from '@/assets/images/empty-knowledge.webp';
+import emptyKnowledge from '@/assets/images/empty-knowledge.jpg';
 import type {
   ActiveDeleteJob,
   DeleteJob,

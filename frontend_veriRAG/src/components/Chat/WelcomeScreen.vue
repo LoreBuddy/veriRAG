@@ -50,7 +50,7 @@ import {
 } from '@/capabilities/skillPresentation';
 import { useCapabilityStore } from '@/stores/capabilities';
 import type { CapabilitySkill } from '@/types/capabilities';
-import veriRAGMascot from '@/assets/images/veriRAG-mascot.webp';
+import veriRAGMascot from '@/assets/images/supermew-mascot.jpg';
 
 const capabilityStore = useCapabilityStore();
 const featuredNames = ['knowledge-base', 'web-research', 'sql-assistant', 'sandbox'];
