@@ -28,7 +28,7 @@ export default function WelcomeScreen() {
             <span className="welcome-eyebrow">
                 <i className="fa-solid fa-sparkles" /> veriRAG is ready
             </span>
-            <h2>Hi, I am veriRAG.</h2>
+            {/* <h2>Hi, I am veriRAG.</h2> */}
             <p>I’ll search your Knowledge Base, show the process, and link key conclusions to the original evidence.</p>
             <div className="welcome-mode-grid" aria-label="Choose a mode">
                 <button

@@ -55,7 +55,19 @@ export default function Sidebar({
                 </div>
             </div>
 
-            <div className="workspace-switcher">
+            <div
+                className="workspace-switcher"
+                role="button"
+                tabIndex={0}
+                aria-label="Open History"
+                onClick={onOpenHistory}
+                onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onOpenHistory();
+                    }
+                }}
+            >
                 <span className="workspace-orb" aria-hidden="true" />
                 <span className="workspace-copy">
                     <strong>veri Knowledge Base</strong>
