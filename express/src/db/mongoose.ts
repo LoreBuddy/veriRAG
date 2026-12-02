@@ -4,8 +4,8 @@ import { env } from "../config/env.ts";
 
 mongoose.set("strictQuery", true);
 
-export async function connectDB(): Promise<void> {
-    mongoose.connection.on("connected", () => console.log("MongoDB connected"));
+export async function connectDB(log: (message: string) => void = console.log): Promise<void> {
+    mongoose.connection.on("connected", () => log("MongoDB connected"));
     mongoose.connection.on("error", (err) => console.error("MongoDB error:", err));
     mongoose.connection.on("disconnected", () => console.warn("MongoDB disconnected"));
 

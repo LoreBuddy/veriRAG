@@ -46,3 +46,9 @@ test("does not grant CORS access to unlisted origins", async () => {
     });
     assert.equal(response.headers.has("access-control-allow-origin"), false);
 });
+
+test("validates Support pagination before querying the ticket database", async () => {
+    const response = await fetch(`${baseUrl}/support/tickets?page=0`);
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, "Validation failed");
+});

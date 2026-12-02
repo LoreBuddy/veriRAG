@@ -25,6 +25,7 @@ const ADMIN_NAV: { nav: AdminNav; icon: string; label: string; ariaLabel?: strin
     { nav: 'capabilities', icon: 'fa-solid fa-puzzle-piece', label: 'Skill / Tool' },
     { nav: 'evaluations', icon: 'fa-solid fa-flask-vial', label: 'Evaluation' },
     { nav: 'learning', icon: 'fa-solid fa-graduation-cap', label: 'Learning' },
+    { nav: 'support', icon: 'fa-solid fa-headset', label: 'Support' },
 ];
 
 const RECENT_LIMIT = 8;

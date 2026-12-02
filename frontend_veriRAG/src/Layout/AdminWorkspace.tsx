@@ -6,6 +6,7 @@ const KnowledgeBasePage = lazy(() => import('@/pages/KnowledgeBasePage'));
 const ModelCenterPage = lazy(() => import('@/pages/ModelCenterPage'));
 const EvaluationsPage = lazy(() => import('@/pages/EvaluationsPage'));
 const LearningPage = lazy(() => import('@/pages/LearningPage'));
+const SupportPage = lazy(() => import('@/pages/SupportPage'));
 
 const PAGE_META: Record<AdminNav, { hostClass: string; Loading : string }> = {
     capabilities: { hostClass: 'capability-admin-host', Loading : 'Loading Abilities…' },
@@ -13,6 +14,7 @@ const PAGE_META: Record<AdminNav, { hostClass: string; Loading : string }> = {
     models: { hostClass: 'model-center-host', Loading : 'Loading LLM Models…' },
     evaluations: { hostClass: 'evaluation-host', Loading : 'Loading Evaluation…' },
     learning: { hostClass: 'learning-host', Loading : 'Loading Learning…' },
+    support: { hostClass: 'support-host', Loading : 'Loading Support…' },
 };
 
 interface AdminWorkspaceProps {
@@ -35,6 +37,7 @@ export default function AdminWorkspace({ nav, username, onWebResearchUpdated }: 
                 {nav === 'models' && <ModelCenterPage key={username} />}
                 {nav === 'evaluations' && <EvaluationsPage key={username} />}
                 {nav === 'learning' && <LearningPage key={username} />}
+                {nav === 'support' && <SupportPage key={username} />}
             </Suspense>
         </section>
     );

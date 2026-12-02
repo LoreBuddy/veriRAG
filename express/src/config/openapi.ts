@@ -5,6 +5,10 @@ import {
     IdParamsSchema, ListNodesQuerySchema, CreateNodeBodySchema,
     KnowledgeNodeSchema, KnowledgeNodeTreeSchema, ErrorSchema,
 } from "@/schemas/schema_wiki.ts";
+import {
+    ListSupportTicketsQuerySchema, SupportTicketSchema, SupportTicketPageSchema,
+    QueueSummarySchema,
+} from "@/schemas/schema_support.ts";
 
 const registry = new OpenAPIRegistry();
 const json = <T extends z.ZodType>(schema: T, description: string) =>
@@ -48,6 +52,23 @@ registry.registerPath({
         200: json(z.object({ deleted: KnowledgeNodeSchema }), "Deleted"),
         404: err("Not found"), 409: err("Node has children"),
     },
+});
+
+registry.registerPath({
+    method: "get", path: "/support/tickets", tags: ["Support"], summary: "List support tickets",
+    request: { query: ListSupportTicketsQuerySchema },
+    responses: { 200: json(SupportTicketPageSchema, "Paged issue-backed support tickets"), 400: err("Invalid query") },
+});
+
+registry.registerPath({
+    method: "get", path: "/support/queue-summary", tags: ["Support"], summary: "Summarize the support queue",
+    responses: { 200: json(QueueSummarySchema, "Current local ticket status counts") },
+});
+
+registry.registerPath({
+    method: "get", path: "/support/tickets/{id}", tags: ["Support"], summary: "Get a support ticket",
+    request: { params: IdParamsSchema },
+    responses: { 200: json(SupportTicketSchema, "Ticket details"), 404: err("Ticket not found") },
 });
 
 export const openapiSpec = new OpenApiGeneratorV3(registry.definitions).generateDocument({

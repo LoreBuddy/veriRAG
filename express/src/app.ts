@@ -4,6 +4,7 @@ import cors from "cors";
 import swaggerUi from "swagger-ui-express";
 
 import { wikiRouter } from "./routes/route_wiki.ts";
+import { supportRouter } from "./routes/route_support.ts";
 import { errorHandler } from "./middleware/errorHandler.ts";
 import { openapiSpec } from "./config/openapi.ts";
 
@@ -32,6 +33,7 @@ app.use(
 app.use(express.json());
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 app.use("/nodes", wikiRouter);
+app.use("/support", supportRouter);
 app.use(errorHandler);
 app.get("/openapi.json", (_req, res) => res.json(openapiSpec));
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapiSpec));
