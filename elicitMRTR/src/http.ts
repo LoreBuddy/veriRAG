@@ -4,6 +4,7 @@ import { createServer } from "./server.js";
 import { authenticate, metadataPath, protectedResourceMetadataResponse } from "./oauth21/auth.js";
 
 const mcpHandler = createMcpHandler(() => createServer());
+const metadataPaths = new Set([metadataPath, "/.well-known/oauth-protected-resource"]);
 const allowedHosts = ["localhost", "127.0.0.1", "elicitmrtr.onrender.com", process.env.RENDER_EXTERNAL_HOSTNAME,
     ...(process.env.ALLOWED_HOSTS?.split(",") ?? [])].filter((h): h is string => Boolean(h));
 
@@ -12,7 +13,7 @@ export default {
     async fetch(request: Request) {
         const url = new URL(request.url);
         if (url.pathname === "/health") return new Response("ok");
-        if (url.pathname === metadataPath) return protectedResourceMetadataResponse();
+        if (metadataPaths.has(url.pathname)) return protectedResourceMetadataResponse();
 
         if (url.pathname === "/mcp") {
 
