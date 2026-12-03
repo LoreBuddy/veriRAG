@@ -10,6 +10,7 @@ export const authenticate = requireBearerAuth({
     verifier: auth0Verifier,
     expectedResource: authConfig.mcpUrl,
     resourceMetadataUrl: metadataUrl,
+    requiredScopes: ["tickets:read"],
 });
 
 let asMetadata: unknown;
