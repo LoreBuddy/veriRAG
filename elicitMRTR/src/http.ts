@@ -6,10 +6,19 @@ import { createServer } from "./server.js";
 // McpServer instance. Shared app dependencies should live outside this factory.
 const mcpHandler = createMcpHandler(() => createServer());
 
+const allowedHosts = [
+    "localhost",
+    "127.0.0.1",
+    process.env.RENDER_EXTERNAL_HOSTNAME, // set automatically by Render
+    ...(process.env.ALLOWED_HOSTS?.split(",") ?? []), // e.g. your custom domain
+].filter((h): h is string => Boolean(h));
+
 // Example using standard Web Fetch API (e.g., Cloudflare Workers, Bun, Deno)
 export default {
     async fetch(request: Request) {
         const url = new URL(request.url);
+        if (url.pathname === "/health") return new Response("ok");
+        
         if (url.pathname === "/mcp") {
 
             // Perform essential host header validation
