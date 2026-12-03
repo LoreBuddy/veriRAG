@@ -4,7 +4,7 @@ import * as svc from "@/services/service_wiki.ts";
 import { validate } from "@/middleware/validate.ts";
 import {
     IdParamsSchema, ListNodesQuerySchema, CreateNodeBodySchema,
-    type ListNodesQuery, type CreateNodeBody,
+    UpdateNodeBodySchema, type ListNodesQuery, type CreateNodeBody, type UpdateNodeBody,
 } from "@/schemas/schema_wiki.ts";
 
 export const wikiRouter = Router();
@@ -32,6 +32,14 @@ wikiRouter.get("/:id/tree", validate({ params: IdParamsSchema }),
 wikiRouter.post("/", validate({ body: CreateNodeBodySchema }),
     async (_req: Request, res: Response) => {
         res.status(201).json(await svc.createNode(res.locals.body as CreateNodeBody));
+    });
+
+wikiRouter.put("/:id", validate({ params: IdParamsSchema, body: UpdateNodeBodySchema }),
+    async (_req: Request, res: Response) => {
+        res.json(await svc.updateNode(
+            res.locals.params.id,
+            res.locals.body as UpdateNodeBody
+        ));
     });
 
 wikiRouter.delete("/:id", validate({ params: IdParamsSchema }),

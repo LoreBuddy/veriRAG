@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "weather": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["tsx", "elicitMRTR/src/index.ts"]
+    }
+  }
+}

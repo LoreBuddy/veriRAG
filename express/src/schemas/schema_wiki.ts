@@ -32,6 +32,14 @@ export const CreateNodeBodySchema = z
     .strict() // reject unknown fields, including "level" (it's computed from the parent)
     .openapi("CreateKnowledgeNode");
 
+export const UpdateNodeBodySchema = z
+    .object({
+        name: z.string().trim().min(1).max(200),
+        content: z.string().nullable(),
+    })
+    .strict()
+    .openapi("UpdateKnowledgeNode");
+
 // ---- Responses ----
 export const KnowledgeNodeSchema = z
     .object({
@@ -58,3 +66,4 @@ export const ErrorSchema = z
 
 export type ListNodesQuery = z.infer<typeof ListNodesQuerySchema>;
 export type CreateNodeBody = z.infer<typeof CreateNodeBodySchema>;
+export type UpdateNodeBody = z.infer<typeof UpdateNodeBodySchema>;

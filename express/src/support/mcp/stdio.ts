@@ -4,7 +4,7 @@ import { createSupportMcpServer } from "./server.ts";
 
 async function main() {
     await connectDB(console.error);
-    const handle = serveStdio(createSupportMcpServer, { legacy: "reject" });
+    const handle = serveStdio(createSupportMcpServer, { legacy: "serve" });
     try {
         await new Promise<void>((resolve, reject) => {
             const cleanup = () => {

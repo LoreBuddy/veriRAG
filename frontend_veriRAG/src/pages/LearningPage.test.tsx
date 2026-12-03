@@ -4,10 +4,14 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { wikiGet, wikiPost } = vi.hoisted(() => ({ wikiGet: vi.fn(), wikiPost: vi.fn() }));
+const { wikiGet, wikiPost, wikiPut } = vi.hoisted(() => ({
+    wikiGet: vi.fn(),
+    wikiPost: vi.fn(),
+    wikiPut: vi.fn(),
+}));
 
 vi.mock('@/utils/wikiApi', () => ({
-    wikiApi: { get: wikiGet, post: wikiPost },
+    wikiApi: { get: wikiGet, post: wikiPost, put: wikiPut },
     wikiApiBaseUrl: 'https://wiki.example.test',
 }));
 
@@ -93,6 +97,10 @@ describe('LearningPage lazy hierarchy Loading ', () => {
                 data: node('article-new', input.parentId, level, input.name, input.content ?? null),
             });
         });
+        wikiPut.mockImplementation((
+            _url: string,
+            input: { name: string; content: string }
+        ) => Promise.resolve({ data: node('article-a', 'topic-a', 4, input.name, input.content) }));
     });
 
     afterEach(async () => {
@@ -275,6 +283,46 @@ describe('LearningPage lazy hierarchy Loading ', () => {
             expect.stringContaining('Article A'),
             expect.stringContaining('New article'),
         ]);
+    });
+
+    it('saves article edits through the nodes API and updates the article view', async () => {
+        await act(async () => {
+            root.render(<LearningPage />);
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+        await act(async () => {
+            container.querySelector<HTMLButtonElement>('.learning-article-card')?.click();
+        });
+        await act(async () => {
+            container.querySelector<HTMLButtonElement>('.learning-article-actions .learning-button.is-secondary')?.click();
+        });
+
+        const titleInput = container.querySelector<HTMLInputElement>('.learning-editor input');
+        const contentInput = container.querySelector<HTMLTextAreaElement>('.learning-editor textarea');
+        await act(async () => {
+            if (titleInput) {
+                const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+                setter?.call(titleInput, 'Updated article');
+                titleInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            if (contentInput) {
+                const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+                setter?.call(contentInput, 'Updated content');
+                contentInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        });
+        await act(async () => {
+            Array.from(container.querySelectorAll<HTMLButtonElement>('button'))
+                .find((button) => button.textContent?.trim() === 'Save')
+                ?.click();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        expect(wikiPut).toHaveBeenCalledWith('/nodes/article-a', {
+            name: 'Updated article',
+            content: 'Updated content',
+        });
+        expect(container.querySelector('.learning-article-heading h2')?.textContent).toBe('Updated article');
     });
 
     it('adds an article under the topic whose plus button was clicked', async () => {

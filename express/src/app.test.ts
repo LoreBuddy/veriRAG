@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import type { AddressInfo } from "node:net";
 import { app } from "./app.ts";
+import { WikiNodeModel } from "./models/model_wiki.ts";
 import { updateTicket as updateSupportTicket } from "./support/mcp/api_client.ts";
 
 let server: ReturnType<typeof app.listen>;
@@ -52,6 +53,51 @@ test("validates Support pagination before querying the ticket database", async (
     const response = await fetch(`${baseUrl}/support/tickets?page=0`);
     assert.equal(response.status, 400);
     assert.equal((await response.json()).error, "Validation failed");
+});
+
+test("validates knowledge node updates before querying the database", async () => {
+    const response = await fetch(`${baseUrl}/nodes/507f1f77bcf86cd799439011`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, "Validation failed");
+});
+
+test("updates a knowledge node and returns the persisted representation", async (t) => {
+    const nodeId = "507f1f77bcf86cd799439011";
+    const updatedNode = {
+        _id: nodeId,
+        parentId: "507f1f77bcf86cd799439010",
+        level: 4,
+        name: "Updated article",
+        icon: null,
+        content: "Updated content",
+        tag: null,
+        sortOrder: 1,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-02T00:00:00.000Z",
+    };
+    const update = t.mock.method(
+        WikiNodeModel,
+        "findByIdAndUpdate",
+        (() => ({ lean: async () => updatedNode })) as typeof WikiNodeModel.findByIdAndUpdate
+    );
+
+    const response = await fetch(`${baseUrl}/nodes/${nodeId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: updatedNode.name, content: updatedNode.content }),
+    });
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), updatedNode);
+    assert.equal(String(update.mock.calls[0].arguments[0]), nodeId);
+    assert.deepEqual(update.mock.calls[0].arguments[1], {
+        $set: { name: updatedNode.name, content: updatedNode.content },
+    });
+    assert.equal(update.mock.calls[0].arguments[2]?.runValidators, true);
 });
 
 test("protects Support ticket updates and validates the edit payload", async () => {

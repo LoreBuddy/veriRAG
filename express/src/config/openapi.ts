@@ -3,7 +3,7 @@ import { OpenAPIRegistry, OpenApiGeneratorV3 } from "@asteasolutions/zod-to-open
 import { z } from "@/config/zod.ts";
 import {
     IdParamsSchema, ListNodesQuerySchema, CreateNodeBodySchema,
-    KnowledgeNodeSchema, KnowledgeNodeTreeSchema, ErrorSchema,
+    UpdateNodeBodySchema, KnowledgeNodeSchema, KnowledgeNodeTreeSchema, ErrorSchema,
 } from "@/schemas/schema_wiki.ts";
 import {
     ListSupportTicketsQuerySchema, SupportTicketSchema, SupportTicketPageSchema,
@@ -47,6 +47,19 @@ registry.registerPath({
     method: "post", path: "/nodes", tags: ["Nodes"], summary: "Create a node (level derived from parent)",
     request: { body: { content: { "application/json": { schema: CreateNodeBodySchema } } } },
     responses: { 201: json(KnowledgeNodeSchema, "Created"), 400: err("Validation failed"), 404: err("Parent not found") },
+});
+
+registry.registerPath({
+    method: "put", path: "/nodes/{id}", tags: ["Nodes"], summary: "Update a node's name and content",
+    request: {
+        params: IdParamsSchema,
+        body: { content: { "application/json": { schema: UpdateNodeBodySchema } } },
+    },
+    responses: {
+        200: json(KnowledgeNodeSchema, "Updated node"),
+        400: err("Validation failed"),
+        404: err("Node not found"),
+    },
 });
 
 registry.registerPath({

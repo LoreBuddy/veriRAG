@@ -22,13 +22,6 @@ interface LearningArticle {
     tag: string;
 }
 
-interface WikiNodeUpdateResponse {
-    node?: {
-        name?: string;
-        content?: string | null;
-    };
-}
-
 interface CreateWikiNodeInput {
     parentId: string | null;
     name: string;
@@ -463,13 +456,13 @@ export default function LearningPage() {
             }
 
             if (!selectedArticle) return;
-            const response = await wikiApi.put<WikiNodeUpdateResponse>(
-                `/wiki/node/${encodeURIComponent(selectedArticle.id)}`,
+            const response = await wikiApi.put<unknown>(
+                `/nodes/${encodeURIComponent(selectedArticle.id)}`,
                 { name: titleDraft.trim(), content: contentDraft }
             );
-            const savedNode = response.data?.node;
-            if (!savedNode || typeof savedNode.name !== 'string') {
-                throw new Error('The server did not return the saved article.');
+            const savedNode = normalizeWikiNode(response.data);
+            if (savedNode.id !== selectedArticle.id) {
+                throw new Error('The server returned a different article.');
             }
 
             const savedArticle = {

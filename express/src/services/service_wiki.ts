@@ -2,7 +2,7 @@
 import { Types, isValidObjectId } from "mongoose";
 import { WikiNodeModel } from "../models/model_wiki.ts";
 import { HttpError } from "../errors.ts";
-import type { ListNodesQuery, CreateNodeBody } from "@/schemas/schema_wiki.ts";
+import type { ListNodesQuery, CreateNodeBody, UpdateNodeBody } from "@/schemas/schema_wiki.ts";
 
 const MAX_LEVEL = 4;
 
@@ -88,6 +88,17 @@ export async function createNode(input: CreateNodeBody) {
 
     const doc = await WikiNodeModel.create({ ...input, parentId, level });
     return doc.toObject();
+}
+
+// PUT /nodes/:id
+export async function updateNode(id: string, input: UpdateNodeBody) {
+    const node = await WikiNodeModel.findByIdAndUpdate(
+        toObjectId(id),
+        { $set: input },
+        { new: true, runValidators: true }
+    ).lean();
+    if (!node) throw new HttpError(404, "Node not found");
+    return node;
 }
 
 // DELETE /nodes/:id: refuse to orphan children

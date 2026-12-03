@@ -1,0 +1,1 @@
+npx -y @modelcontextprotocol/inspector npx tsx src/stdio.ts
