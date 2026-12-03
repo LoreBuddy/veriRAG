@@ -24,7 +24,11 @@ export const auth0Verifier: OAuthTokenVerifier = {
                 expiresAt: payload.exp, // required: the SDK rejects tokens without it
                 resource: new URL(audience), // GUESS: may need to be a string, see below
             };
-        } catch {
+        } catch (error) {
+            console.error(
+                "Auth0 access token validation failed:",
+                error instanceof Error ? error.message : String(error),
+            );
             throw new OAuthError(OAuthErrorCode.InvalidToken, "Invalid or expired token"); // GUESS: constructor signature
         }
     },

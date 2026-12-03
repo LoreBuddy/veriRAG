@@ -22,7 +22,14 @@ export default {
             if (hostValidation instanceof Response) { return hostValidation }
 
             const auth = await authenticate(request);
-            if (auth instanceof Response) return auth;
+            if (auth instanceof Response) {
+                console.warn("MCP authentication rejected", {
+                    status: auth.status,
+                    authorizationHeaderPresent: request.headers.has("authorization"),
+                    challenge: auth.headers.get("www-authenticate"),
+                });
+                return auth;
+            }
 
             return mcpHandler.fetch(request, {authInfo: auth});
         }
