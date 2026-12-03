@@ -4,7 +4,6 @@
         "module": "nodenext",
         "types": ["node"],
         "allowImportingTsExtensions": true,   // replaces rewriteRelativeImportExtensions
-        "erasableSyntaxOnly": true,
         "verbatimModuleSyntax": true,
         "noEmit": true,
         "strict": true,

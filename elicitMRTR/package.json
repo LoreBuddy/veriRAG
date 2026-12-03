@@ -10,14 +10,17 @@
     "keywords": [],
     "type": "module",
     "dependencies": {
+        "@auth0/auth0-hono": "^1.2.6",
         "@hono/node-server": "^2.1.11",
         "@modelcontextprotocol/client": "^2.4.0",
         "@modelcontextprotocol/server": "^2.4.0",
         "hono": "^4.13.23",
+        "jose": "^6.2.19",
         "tsx": "^4.23.15",
         "zod": "^4.6.7"
     },
     "devDependencies": {
-        "@types/node": "^26.6.11"
+        "@types/node": "^26.6.11",
+        "dotenv": "^18.0.10"
     }
 }
