@@ -9,6 +9,7 @@ const mcpHandler = createMcpHandler(() => createServer());
 const allowedHosts = [
     "localhost",
     "127.0.0.1",
+    "elicitmrtr.onrender.com",
     process.env.RENDER_EXTERNAL_HOSTNAME, // set automatically by Render
     ...(process.env.ALLOWED_HOSTS?.split(",") ?? []), // e.g. your custom domain
 ].filter((h): h is string => Boolean(h));
