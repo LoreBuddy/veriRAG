@@ -23,7 +23,7 @@ export default {
         if (url.pathname === "/mcp") {
 
             // Perform essential host header validation
-            const hostValidation = hostHeaderValidationResponse(request, ["api.supportdesk.com", "localhost", "127.0.0.1"]);
+            const hostValidation = hostHeaderValidationResponse(request, allowedHosts);
             if (hostValidation instanceof Response) {
                 return hostValidation; // Returns 400 Bad Request if host header is invalid
             }
