@@ -2,11 +2,7 @@
 
 ### **About Fable**
 
-Global enterprises work with Fable to make products more accessible for over one billion people who live with disabilities. Our customers include global leaders like Walmart, Slack, and Shopify. Fable was featured on the Forbes Accessibility 100 list in 2025, awarded Fast Company’s Most Innovative Companies in Design, and has received accolades from global entities like the World Summit Awards and the UN-endorsed Zero Project.
-
-### **About the role**
-
-Fable is looking for a Software Engineer with hands-on AI experience to join our Product and Engineering team on a **4-month, full-time fixed-term contract**, with possibility to extend based on project needs. You’ll design and build AI integrations using the Model Context Protocol (MCP) and related technologies, working across Fable’s platform and APIs.
+build AI integrations using the Model Context Protocol (MCP) and related technologies, working across Fable’s platform and APIs.
 
 By the end of the 4-month contract, you will have:
 
