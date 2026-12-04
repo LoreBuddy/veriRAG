@@ -31,3 +31,8 @@ Backend APIs
 | Tenant isolation
 v
 Customer Data
+
+Ticket status updates require the caller's `tickets:write` scope. The MCP server
+also sends its server-side `SUPPORT_API_WRITE_TOKEN` to the Express Support API;
+never pass that token as a tool argument. Repeating a request to set the current
+status returns the existing ticket without changing its `updatedAt` timestamp.

@@ -54,6 +54,7 @@ export interface TicketSearch {
 export interface SupportApi {
     searchTickets(filters?: TicketSearch): Promise<TicketPage>;
     getTicket(id: string): Promise<SupportTicket>;
+    updateTicketStatus(id: string, status: TicketStatus): Promise<SupportTicket>;
     getQueueSummary(): Promise<QueueSummary>;
 }
 
@@ -174,12 +175,42 @@ export class ExpressSupportApiClient implements SupportApi {
         );
     }
 
+    async updateTicketStatus(id: string, status: TicketStatus): Promise<SupportTicket> {
+        const writeToken = process.env.SUPPORT_API_WRITE_TOKEN;
+        if (!writeToken) {
+            throw new Error("SUPPORT_API_WRITE_TOKEN is not configured.");
+        }
+
+        return this.request(
+            `/support/tickets/${encodeURIComponent(id)}`,
+            SupportTicketSchema,
+            {
+                method: "PATCH",
+                headers: {
+                    authorization: `Bearer ${writeToken}`,
+                    "content-type": "application/json",
+                },
+                body: JSON.stringify({ status }),
+            },
+            false,
+        );
+    }
+
     getQueueSummary(): Promise<QueueSummary> {
         return this.request("/support/queue-summary", QueueSummarySchema);
     }
 
-    private async request<T>(path: string, schema: z.ZodType<T>): Promise<T> {
+    private async request<T>(
+        path: string,
+        schema: z.ZodType<T>,
+        init: RequestInit = {},
+        retryable = true,
+    ): Promise<T> {
         const url = new URL(path.replace(/^\/+/, ""), this.baseUrl);
+        if (!retryable) {
+            return this.parseResponse(await this.fetchOnce(url, init), schema);
+        }
+
         let attempt = 0;
 
         while (true) {
@@ -187,12 +218,7 @@ export class ExpressSupportApiClient implements SupportApi {
             let response: Response;
 
             try {
-                response = await supportApiRequestLimiter.run(() =>
-                    this.fetcher(url, {
-                        headers: { accept: "application/json" },
-                        signal: AbortSignal.timeout(15_000),
-                    }),
-                );
+                response = await this.fetchOnce(url, init);
             } catch (error) {
                 if (!isRetryableNetworkError(error) || attempt >= MAX_ATTEMPTS) {
                     throw error;
@@ -203,8 +229,7 @@ export class ExpressSupportApiClient implements SupportApi {
             }
 
             if (response.ok) {
-                const payload: unknown = await response.json();
-                return schema.parse(payload);
+                return this.parseResponse(response, schema);
             }
 
             const retryAfter = response.status === 429
@@ -230,5 +255,31 @@ export class ExpressSupportApiClient implements SupportApi {
             await response.body?.cancel();
             await this.wait(delayMs);
         }
+    }
+
+    private fetchOnce(url: URL, init: RequestInit): Promise<Response> {
+        const headers = new Headers(init.headers);
+        if (!headers.has("accept")) headers.set("accept", "application/json");
+
+        return supportApiRequestLimiter.run(() =>
+            this.fetcher(url, {
+                ...init,
+                headers,
+                signal: AbortSignal.timeout(15_000),
+            }),
+        );
+    }
+
+    private async parseResponse<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
+        if (!response.ok) {
+            const detail = await response.text();
+            throw new SupportApiError(
+                response.status,
+                `Support API request failed (${response.status}): ${detail || response.statusText}`,
+            );
+        }
+
+        const payload: unknown = await response.json();
+        return schema.parse(payload);
     }
 }

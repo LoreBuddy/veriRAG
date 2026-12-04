@@ -21,6 +21,9 @@ pages. REST endpoints are `GET /support/tickets`,
 `GET /support/tickets/:id`, `GET /support/queue-summary`, and
 `PATCH /support/tickets/:id`. The PATCH endpoint accepts local `title`,
 `description`, `priority`, and/or `status` changes and requires a bearer token.
+Status-only PATCH requests are idempotent by value: setting the current status
+again returns the ticket without changing `updatedAt`. This is not a general
+idempotency-key mechanism for arbitrary edits.
 Set `SUPPORT_API_WRITE_TOKEN` for the Express API. The Support page asks for
 this token when editing; it keeps it in memory for the current page only.
 Use a long, random value and keep it out of source control. For local PowerShell

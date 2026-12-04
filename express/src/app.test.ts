@@ -3,6 +3,7 @@ import { after, before, test } from "node:test";
 import type { AddressInfo } from "node:net";
 import { app } from "./app.ts";
 import { WikiNodeModel } from "./models/model_wiki.ts";
+import { SupportTicketModel } from "./models/model_support.ts";
 import { updateTicket as updateSupportTicket } from "./support/mcp/api_client.ts";
 
 let server: ReturnType<typeof app.listen>;
@@ -121,6 +122,95 @@ test("protects Support ticket updates and validates the edit payload", async () 
         });
         assert.equal(invalid.status, 400);
         assert.equal((await invalid.json()).error, "Validation failed");
+    } finally {
+        if (previousToken === undefined) delete process.env.SUPPORT_API_WRITE_TOKEN;
+        else process.env.SUPPORT_API_WRITE_TOKEN = previousToken;
+    }
+});
+
+test("replaying a status update does not write or advance updatedAt", async (t) => {
+    const previousToken = process.env.SUPPORT_API_WRITE_TOKEN;
+    process.env.SUPPORT_API_WRITE_TOKEN = "test-support-write-token";
+    const storedTicket = {
+        id: "sdk-123",
+        title: "Test ticket",
+        description: "Test description",
+        sourceRepository: "typescript-sdk",
+        sourceUrl: "https://example.test/issues/sdk-123",
+        sourceState: "open",
+        status: "open",
+        priority: null,
+        labels: [],
+        sourceCreatedAt: "2026-01-01T00:00:00.000Z",
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-02T00:00:00.000Z",
+    };
+    let persistedStatus = storedTicket.status;
+    let persistedUpdatedAt = storedTicket.updatedAt;
+    let writes = 0;
+    const conditionalUpdate = t.mock.method(
+        SupportTicketModel,
+        "findOneAndUpdate",
+        (() => ({
+            select: () => ({
+                lean: async () => {
+                    if (persistedStatus === "resolved") return null;
+                    persistedStatus = "resolved";
+                    persistedUpdatedAt = "2026-01-03T00:00:00.000Z";
+                    writes += 1;
+                    return {
+                        ...storedTicket,
+                        status: persistedStatus,
+                        updatedAt: persistedUpdatedAt,
+                    };
+                },
+            }),
+        })) as unknown as typeof SupportTicketModel.findOneAndUpdate,
+    );
+    const readCurrentTicket = t.mock.method(
+        SupportTicketModel,
+        "findOne",
+        (() => ({
+            select: () => ({
+                lean: async () => ({
+                    ...storedTicket,
+                    status: persistedStatus,
+                    updatedAt: persistedUpdatedAt,
+                }),
+            }),
+        })) as unknown as typeof SupportTicketModel.findOne,
+    );
+
+    try {
+        const request = () => fetch(`${baseUrl}/support/tickets/sdk-123`, {
+            method: "PATCH",
+            headers: {
+                Authorization: "Bearer test-support-write-token",
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ status: "resolved" }),
+        });
+
+        const firstResponse = await request();
+        const replayResponse = await request();
+
+        assert.equal(firstResponse.status, 200);
+        assert.equal(replayResponse.status, 200);
+        const firstTicket = await firstResponse.json();
+        const replayTicket = await replayResponse.json();
+        assert.deepEqual(firstTicket, replayTicket);
+        assert.equal(firstTicket.status, "resolved");
+        assert.equal(firstTicket.updatedAt, "2026-01-03T00:00:00.000Z");
+        assert.equal(writes, 1);
+        assert.equal(conditionalUpdate.mock.callCount(), 2);
+        assert.equal(readCurrentTicket.mock.callCount(), 1);
+        assert.deepEqual(conditionalUpdate.mock.calls[0].arguments[0], {
+            id: "sdk-123",
+            status: { $ne: "resolved" },
+        });
+        assert.deepEqual(conditionalUpdate.mock.calls[0].arguments[1], {
+            $set: { status: "resolved" },
+        });
     } finally {
         if (previousToken === undefined) delete process.env.SUPPORT_API_WRITE_TOKEN;
         else process.env.SUPPORT_API_WRITE_TOKEN = previousToken;

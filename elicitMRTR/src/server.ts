@@ -9,7 +9,8 @@ export function createServer() {
         { name: "SupportDesk", version: "1.0.0" },
         {
             instructions:
-                "Use search_tickets before get_ticket unless the user already provided an exact ticket ID.",
+                "Use search_tickets before get_ticket unless the user already provided an exact ticket ID. " +
+                "Only change a ticket's local status when explicitly asked. Repeating the same status has no additional effect. HTTP callers need tickets:write, and the server needs SUPPORT_API_WRITE_TOKEN; status changes do not affect the source issue.",
         },
     );
 

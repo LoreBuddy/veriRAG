@@ -1,12 +1,13 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-// import * as svc from "../support-service.js";
-import {SupportApiError,TICKET_PRIORITIES,TICKET_STATUSES,type SupportApi,} from "../api/support-api.js";
-
 import { requireScope, type AppContext } from "../auth.js";
+import {
+    SupportApiError,
+    TICKET_PRIORITIES,
+    TICKET_STATUSES,
+    type SupportApi,
+} from "../api/support-api.js";
 import { json, toolError } from "../responses.js";
-
-// const Status = z.enum(["open", "in_progress", "resolved"]);
 
 export function registerTicketTools(server: McpServer, supportApi: SupportApi) {
     server.registerTool(
@@ -38,6 +39,32 @@ export function registerTicketTools(server: McpServer, supportApi: SupportApi) {
         async ({ id }) => {
             try {
                 return json(await supportApi.getTicket(id));
+            } catch (error) {
+                if (error instanceof SupportApiError && error.status === 404) {
+                    return toolError(`Ticket ${id} was not found.`);
+                }
+
+                throw error;
+            }
+        },
+    );
+
+    server.registerTool(
+        "update_ticket_status",
+        {
+            description:
+                "Update a ticket's local Support status; repeating the same status has no additional effect. This does not change the source issue. HTTP callers need tickets:write, and the server needs SUPPORT_API_WRITE_TOKEN.",
+            annotations: { destructiveHint: true, idempotentHint: true },
+            inputSchema: z.object({
+                id: z.string().trim().min(1).max(100),
+                status: z.enum(TICKET_STATUSES),
+            }),
+        },
+        async ({ id, status }, context: AppContext | undefined) => {
+            requireScope(context, "tickets:write");
+
+            try {
+                return json(await supportApi.updateTicketStatus(id, status));
             } catch (error) {
                 if (error instanceof SupportApiError && error.status === 404) {
                     return toolError(`Ticket ${id} was not found.`);

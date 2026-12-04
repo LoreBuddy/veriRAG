@@ -80,6 +80,10 @@ export async function getTicket(id: string) {
 }
 
 export async function updateTicket(id: string, changes: TicketUpdate) {
+    if (Object.keys(changes).length === 1 && changes.status !== undefined) {
+        return updateTicketStatus(id, changes.status);
+    }
+
     return SupportTicketModel.findOneAndUpdate(
         { id },
         { $set: changes },
@@ -90,7 +94,16 @@ export async function updateTicket(id: string, changes: TicketUpdate) {
 }
 
 export async function updateTicketStatus(id: string, status: TicketStatus) {
-    return updateTicket(id, { status });
+    const updatedTicket = await SupportTicketModel.findOneAndUpdate(
+        { id, status: { $ne: status } },
+        { $set: { status } },
+        { new: true, runValidators: true },
+    )
+        .select("-_id")
+        .lean();
+
+    if (updatedTicket) return updatedTicket;
+    return SupportTicketModel.findOne({ id }).select("-_id").lean();
 }
 
 export async function getQueueSummary() {

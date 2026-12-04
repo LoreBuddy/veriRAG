@@ -274,3 +274,82 @@ test("limits the number of concurrent Support API requests", async () => {
     assert.equal(calls, 6);
     assert.equal(maxActive, 5);
 });
+
+test("updateTicketStatus sends a protected PATCH and validates the response", async () => {
+    const previousToken = process.env.SUPPORT_API_WRITE_TOKEN;
+    process.env.SUPPORT_API_WRITE_TOKEN = "test-support-write-token";
+    let requestUrl = "";
+    let requestInit: RequestInit | undefined;
+    const fetcher: typeof fetch = async (input, init) => {
+        requestUrl = String(input);
+        requestInit = init;
+        return jsonResponse({ ...ticket, status: "resolved" });
+    };
+    const client = new ExpressSupportApiClient("https://support.example.test/", fetcher);
+
+    try {
+        const updated = await client.updateTicketStatus("ticket-123", "resolved");
+
+        assert.equal(updated.status, "resolved");
+        assert.equal(new URL(requestUrl).pathname, "/support/tickets/ticket-123");
+        assert.equal(requestInit?.method, "PATCH");
+        assert.equal(
+            new Headers(requestInit?.headers).get("authorization"),
+            "Bearer test-support-write-token",
+        );
+        assert.equal(new Headers(requestInit?.headers).get("content-type"), "application/json");
+        assert.deepEqual(JSON.parse(String(requestInit?.body)), { status: "resolved" });
+    } finally {
+        if (previousToken === undefined) delete process.env.SUPPORT_API_WRITE_TOKEN;
+        else process.env.SUPPORT_API_WRITE_TOKEN = previousToken;
+    }
+});
+
+test("updateTicketStatus fails explicitly when the write token is missing", async () => {
+    const previousToken = process.env.SUPPORT_API_WRITE_TOKEN;
+    delete process.env.SUPPORT_API_WRITE_TOKEN;
+    let calls = 0;
+    const client = new ExpressSupportApiClient(
+        "https://support.example.test/",
+        async () => {
+            calls += 1;
+            return jsonResponse(ticket);
+        },
+    );
+
+    try {
+        await assert.rejects(
+            client.updateTicketStatus("ticket-123", "resolved"),
+            /SUPPORT_API_WRITE_TOKEN is not configured/,
+        );
+        assert.equal(calls, 0);
+    } finally {
+        if (previousToken === undefined) delete process.env.SUPPORT_API_WRITE_TOKEN;
+        else process.env.SUPPORT_API_WRITE_TOKEN = previousToken;
+    }
+});
+
+test("does not automatically retry status mutations", async () => {
+    const previousToken = process.env.SUPPORT_API_WRITE_TOKEN;
+    process.env.SUPPORT_API_WRITE_TOKEN = "test-support-write-token";
+    let calls = 0;
+    const client = new ExpressSupportApiClient(
+        "https://support.example.test/",
+        async () => {
+            calls += 1;
+            return new Response("temporarily unavailable", { status: 503 });
+        },
+        async () => {},
+    );
+
+    try {
+        await assert.rejects(
+            client.updateTicketStatus("ticket-123", "resolved"),
+            (error) => error instanceof SupportApiError && error.status === 503,
+        );
+        assert.equal(calls, 1);
+    } finally {
+        if (previousToken === undefined) delete process.env.SUPPORT_API_WRITE_TOKEN;
+        else process.env.SUPPORT_API_WRITE_TOKEN = previousToken;
+    }
+});
