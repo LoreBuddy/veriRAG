@@ -10,6 +10,8 @@
         "test": "tsx --test src/app.test.ts",
         "start": "tsx --env-file-if-exists=.env src/server.ts",
         "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+        "llm:gemini": "tsx --env-file=.env LLM/gemini.ts",
+        "llm:groq": "tsx --env-file=.env LLM/groq.ts",
         "migrate": "tsx --env-file-if-exists=.env node_modules/migrate-mongo/bin/migrate-mongo.js up --file migrations/migrate-mongo-config.js",
         "migrate:down": "tsx --env-file-if-exists=.env node_modules/migrate-mongo/bin/migrate-mongo.js down --file migrations/migrate-mongo-config.js",
         "migrate:status": "tsx --env-file-if-exists=.env node_modules/migrate-mongo/bin/migrate-mongo.js status --file migrations/migrate-mongo-config.js",
