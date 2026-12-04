@@ -2,9 +2,31 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ExpressSupportApiClient } from "./support-api.js";
 
+const ticket = {
+    id: "ticket-123",
+    title: "VPN access issue",
+    description: "Cannot connect to the company VPN.",
+    sourceRepository: "support",
+    sourceUrl: "https://example.test/tickets/ticket-123",
+    sourceState: "open",
+    status: "open",
+    priority: "medium",
+    labels: ["network"],
+    sourceCreatedAt: "2026-01-01T10:00:00.000Z",
+    createdAt: "2026-01-01T10:00:00.000Z",
+    updatedAt: "2026-01-01T10:00:00.000Z",
+};
+
+function jsonResponse(body: unknown): Response {
+    return new Response(JSON.stringify(body), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+    });
+}
+
 test("searchTickets requests the selected page and preserves pagination metadata", async () => {
     const page = {
-        tickets: [],
+        tickets: [ticket],
         total: 3,
         page: 2,
         pageSize: 2,
@@ -13,10 +35,7 @@ test("searchTickets requests the selected page and preserves pagination metadata
     let requestUrl: URL | undefined;
     const fetcher: typeof fetch = async (input) => {
         requestUrl = new URL(String(input));
-        return new Response(JSON.stringify(page), {
-            status: 200,
-            headers: { "content-type": "application/json" },
-        });
+        return jsonResponse(page);
     };
     const client = new ExpressSupportApiClient("https://support.example.test/", fetcher);
 
@@ -42,15 +61,12 @@ test("searchTickets defaults to the first page with seven tickets per page", asy
     let requestUrl: URL | undefined;
     const fetcher: typeof fetch = async (input) => {
         requestUrl = new URL(String(input));
-        return new Response(JSON.stringify({
+        return jsonResponse({
             tickets: [],
             total: 0,
             page: 1,
             pageSize: 7,
             pageCount: 0,
-        }), {
-            status: 200,
-            headers: { "content-type": "application/json" },
         });
     };
     const client = new ExpressSupportApiClient("https://support.example.test/", fetcher);
@@ -65,4 +81,15 @@ test("searchTickets defaults to the first page with seven tickets per page", asy
     assert.equal(result.total, 0);
     assert.equal(result.pageCount, 0);
     assert.deepEqual(result.tickets, []);
+});
+
+test("API responses are rejected when they do not match their schemas", async () => {
+    const client = new ExpressSupportApiClient(
+        "https://support.example.test/",
+        async () => jsonResponse({}),
+    );
+
+    await assert.rejects(client.searchTickets(), { name: "ZodError" });
+    await assert.rejects(client.getTicket("ticket-123"), { name: "ZodError" });
+    await assert.rejects(client.getQueueSummary(), { name: "ZodError" });
 });

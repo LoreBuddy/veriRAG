@@ -1,39 +1,47 @@
+import { z } from "zod";
+
 export const TICKET_STATUSES = ["open", "in_progress", "resolved"] as const;
 export const TICKET_PRIORITIES = ["low", "medium", "high"] as const;
 
 export type TicketStatus = (typeof TICKET_STATUSES)[number];
 export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
 
-export interface SupportTicket {
-    id: string;
-    title: string;
-    description: string;
-    sourceRepository: string;
-    sourceUrl: string;
-    sourceState: "open" | "closed";
-    status: TicketStatus;
-    priority: TicketPriority | null;
-    labels: string[];
-    sourceCreatedAt: string;
-    createdAt: string;
-    updatedAt: string;
-}
+export const SupportTicketSchema = z.object({
+    id: z.string(),
+    title: z.string(),
+    description: z.string(),
+    sourceRepository: z.string(),
+    sourceUrl: z.string().url(),
+    sourceState: z.enum(["open", "closed"]),
+    status: z.enum(TICKET_STATUSES),
+    priority: z.enum(TICKET_PRIORITIES).nullable(),
+    labels: z.array(z.string()),
+    sourceCreatedAt: z.string().datetime(),
+    createdAt: z.string().datetime(),
+    updatedAt: z.string().datetime(),
+});
 
-export interface TicketPage {
-    tickets: SupportTicket[];
-    total: number;
-    page: number;
-    pageSize: number;
-    pageCount: number;
-}
+export type SupportTicket = z.infer<typeof SupportTicketSchema>;
 
-export interface QueueSummary {
-    total: number;
-    open: number;
-    in_progress: number;
-    resolved: number;
-    high_priority: number;
-}
+export const TicketPageSchema = z.object({
+    tickets: z.array(SupportTicketSchema),
+    total: z.number().int().nonnegative(),
+    page: z.number().int().positive(),
+    pageSize: z.number().int().positive(),
+    pageCount: z.number().int().nonnegative(),
+});
+
+export type TicketPage = z.infer<typeof TicketPageSchema>;
+
+export const QueueSummarySchema = z.object({
+    total: z.number().int().nonnegative(),
+    open: z.number().int().nonnegative(),
+    in_progress: z.number().int().nonnegative(),
+    resolved: z.number().int().nonnegative(),
+    high_priority: z.number().int().nonnegative(),
+});
+
+export type QueueSummary = z.infer<typeof QueueSummarySchema>;
 
 export interface TicketSearch {
     query?: string;
@@ -83,18 +91,21 @@ export class ExpressSupportApiClient implements SupportApi {
         if (filters.status) params.set("status", filters.status);
         if (filters.priority) params.set("priority", filters.priority);
 
-        return this.request(`/support/tickets?${params}`);
+        return this.request(`/support/tickets?${params}`, TicketPageSchema);
     }
 
     getTicket(id: string): Promise<SupportTicket> {
-        return this.request(`/support/tickets/${encodeURIComponent(id)}`);
+        return this.request(
+            `/support/tickets/${encodeURIComponent(id)}`,
+            SupportTicketSchema,
+        );
     }
 
     getQueueSummary(): Promise<QueueSummary> {
-        return this.request("/support/queue-summary");
+        return this.request("/support/queue-summary", QueueSummarySchema);
     }
 
-    private async request<T>(path: string): Promise<T> {
+    private async request<T>(path: string, schema: z.ZodType<T>): Promise<T> {
         const url = new URL(path.replace(/^\/+/, ""), this.baseUrl);
         const response = await this.fetcher(url, {
             headers: { accept: "application/json" },
@@ -109,6 +120,7 @@ export class ExpressSupportApiClient implements SupportApi {
             );
         }
 
-        return await response.json() as T;
+        const payload: unknown = await response.json();
+        return schema.parse(payload);
     }
 }
