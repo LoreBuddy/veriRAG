@@ -1,6 +1,6 @@
 #### Full job description
 
-### **About Fable**
+### 1.TestFable**
 
 build AI integrations using the Model Context Protocol (MCP) and related technologies, working across Fable’s platform and APIs.
 
@@ -43,7 +43,7 @@ Security and access
 
 Delivery and engineering excellence
 
-* Write clean, well-tested code, with unit and integration tests, and take part in code reviews.
+* Write clean, well-tested code, with **unit and integration tests**, and take part in code reviews.
 * Deploy and run services on AWS through CI/CD pipelines.
 * Monitor tool latency, failure rates and usage, not just overall server health.
 * Write clear setup guides and technical documentation.

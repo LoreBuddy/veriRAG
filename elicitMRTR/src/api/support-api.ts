@@ -76,7 +76,7 @@ export class ExpressSupportApiClient implements SupportApi {
     async searchTickets(filters: TicketSearch = {}): Promise<TicketPage> {
         const params = new URLSearchParams({
             page: String(filters.page ?? 1),
-            pageSize: String(filters.pageSize ?? 25),
+            pageSize: String(filters.pageSize ?? 7),
         });
 
         if (filters.query) params.set("query", filters.query);
