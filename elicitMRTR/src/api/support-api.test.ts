@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ExpressSupportApiClient } from "./support-api.js";
+import { ExpressSupportApiClient, SupportApiError } from "./support-api.js";
 
 const ticket = {
     id: "ticket-123",
@@ -92,4 +92,185 @@ test("API responses are rejected when they do not match their schemas", async ()
     await assert.rejects(client.searchTickets(), { name: "ZodError" });
     await assert.rejects(client.getTicket("ticket-123"), { name: "ZodError" });
     await assert.rejects(client.getQueueSummary(), { name: "ZodError" });
+});
+
+test("retries a transient server failure before succeeding", async () => {
+    let calls = 0;
+    const delays: number[] = [];
+    const fetcher: typeof fetch = async () => {
+        calls += 1;
+        if (calls === 1) return new Response("temporarily unavailable", { status: 503 });
+        return jsonResponse({
+            total: 0,
+            open: 0,
+            in_progress: 0,
+            resolved: 0,
+            high_priority: 0,
+        });
+    };
+    const client = new ExpressSupportApiClient(
+        "https://support.example.test/",
+        fetcher,
+        async (delayMs) => { delays.push(delayMs); },
+    );
+
+    const result = await client.getQueueSummary();
+
+    assert.equal(result.total, 0);
+    assert.equal(calls, 2);
+    assert.equal(delays.length, 1);
+    assert.ok(delays[0] >= 0 && delays[0] < 250);
+});
+
+test("retries a network failure before succeeding", async () => {
+    let calls = 0;
+    const delays: number[] = [];
+    const fetcher: typeof fetch = async () => {
+        calls += 1;
+        if (calls === 1) throw new TypeError("fetch failed");
+        return jsonResponse({
+            total: 0,
+            open: 0,
+            in_progress: 0,
+            resolved: 0,
+            high_priority: 0,
+        });
+    };
+    const client = new ExpressSupportApiClient(
+        "https://support.example.test/",
+        fetcher,
+        async (delayMs) => { delays.push(delayMs); },
+    );
+
+    await client.getQueueSummary();
+
+    assert.equal(calls, 2);
+    assert.equal(delays.length, 1);
+});
+
+test("retries rate limits after the server's Retry-After delay", async () => {
+    let calls = 0;
+    const delays: number[] = [];
+    const fetcher: typeof fetch = async () => {
+        calls += 1;
+        if (calls === 1) {
+            return new Response("rate limited", {
+                status: 429,
+                headers: { "retry-after": "2" },
+            });
+        }
+        return jsonResponse({
+            total: 0,
+            open: 0,
+            in_progress: 0,
+            resolved: 0,
+            high_priority: 0,
+        });
+    };
+    const client = new ExpressSupportApiClient(
+        "https://support.example.test/",
+        fetcher,
+        async (delayMs) => { delays.push(delayMs); },
+    );
+
+    await client.getQueueSummary();
+
+    assert.equal(calls, 2);
+    assert.deepEqual(delays, [2_000]);
+});
+
+test("does not retry before an excessive Retry-After delay", async () => {
+    let calls = 0;
+    const client = new ExpressSupportApiClient(
+        "https://support.example.test/",
+        async () => {
+            calls += 1;
+            return new Response("rate limited", {
+                status: 429,
+                headers: { "retry-after": "60" },
+            });
+        },
+        async () => {},
+    );
+
+    await assert.rejects(
+        client.getQueueSummary(),
+        (error) => error instanceof SupportApiError && error.status === 429,
+    );
+    assert.equal(calls, 1);
+});
+
+test("does not retry permanent client errors", async () => {
+    let calls = 0;
+    const client = new ExpressSupportApiClient(
+        "https://support.example.test/",
+        async () => {
+            calls += 1;
+            return new Response("bad request", { status: 400 });
+        },
+        async () => {},
+    );
+
+    await assert.rejects(
+        client.getQueueSummary(),
+        (error) => error instanceof SupportApiError && error.status === 400,
+    );
+    assert.equal(calls, 1);
+});
+
+test("stops after the maximum number of attempts", async () => {
+    let calls = 0;
+    const client = new ExpressSupportApiClient(
+        "https://support.example.test/",
+        async () => {
+            calls += 1;
+            return new Response("temporarily unavailable", { status: 503 });
+        },
+        async () => {},
+    );
+
+    await assert.rejects(
+        client.getQueueSummary(),
+        (error) => error instanceof SupportApiError && error.status === 503,
+    );
+    assert.equal(calls, 3);
+});
+
+test("limits the number of concurrent Support API requests", async () => {
+    let calls = 0;
+    let active = 0;
+    let maxActive = 0;
+    let releaseRequests!: () => void;
+    let resolveFiveStarted!: () => void;
+    const requestGate = new Promise<void>((resolve) => { releaseRequests = resolve; });
+    const fiveStarted = new Promise<void>((resolve) => { resolveFiveStarted = resolve; });
+    const fetcher: typeof fetch = async () => {
+        calls += 1;
+        active += 1;
+        maxActive = Math.max(maxActive, active);
+        if (calls === 5) resolveFiveStarted();
+        await requestGate;
+        active -= 1;
+        return jsonResponse({
+            total: 0,
+            open: 0,
+            in_progress: 0,
+            resolved: 0,
+            high_priority: 0,
+        });
+    };
+    const client = new ExpressSupportApiClient("https://support.example.test/", fetcher);
+
+    const requests = Array.from({ length: 6 }, () => client.getQueueSummary());
+    try {
+        await fiveStarted;
+        assert.equal(calls, 5);
+        assert.equal(maxActive, 5);
+    } finally {
+        releaseRequests();
+    }
+
+    await Promise.all(requests);
+    assert.equal(calls, 6);
+    assert.equal(maxActive, 5);
 });
